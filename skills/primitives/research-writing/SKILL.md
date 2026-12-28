@@ -9,6 +9,11 @@ Build an **argument** in which each paragraph earns the next claim. Write from v
 
 ## Default academic prose
 
+For full papers select a field and review-stage template using
+[manuscript format](references/manuscript-format.md). Run the rendered PDF
+check and compare a clean rebuild. Distinguish author draft, venue compliance
+and publisher typesetting. Do not apply paper layout to isolated text edits.
+
 Read [academic-prose.md](references/academic-prose.md) before drafting or revising academic text in any language. Apply it without requiring the user to repeat a style prompt: connected scholarly paragraphs, clear and economical sentences, consistent precise terms, and explicit evidence-to-inference links. Use the verified user, institution or venue style, then the selected field convention, with APA author-date as the generic default. Preserve necessary tables, equations, hypotheses, method steps, uncertainty, and limitations. Borrow ASD-STE100 clarity principles without imposing its controlled-English vocabulary or word limits, claiming formal compliance, or simplifying an association into causation.
 
 Keep the academic body in the discipline's language. Explain sampling, measurement, transformations, estimators, assumptions and diagnostics without exposing skill names, workflow states, executors, paths, code identifiers or test logs. Put implementation and reproduction details in a separately identified technical appendix or companion. Preserve an appropriate AI-assistance statement; moving operational details must not conceal how the work was produced. Read [body-language-examples.md](references/body-language-examples.md) when revising a mixed academic/operational draft, and run `scripts/check_academic_body.py <manuscript.md>` as a non-mutating leak check. Its findings require located review; a clean result is not proof of scholarly quality or research validity.

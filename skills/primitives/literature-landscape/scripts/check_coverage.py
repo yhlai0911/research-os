@@ -23,6 +23,11 @@ def check(record):
     needed = {(kind, seed) for seed in seeds for kind in ("backward", "forward")}
     needed.add(("reformulated", ""))
     pending = needed.copy()
+    limits = record.get("access_limits", [])
+    if not isinstance(limits, list):
+        raise ValueError("access_limits must be a list")
+    for item in limits:
+        required(item, "source", "query", "locator", "reason", "impact")
     failed, additions = [], []
     last = None
     if not isinstance(record["passes"], list):
@@ -62,6 +67,8 @@ def check(record):
         else:
             pending.discard(key)
     return {"bounded_saturation": not pending, "additional_passes": sorted(pending),
+            "external_limits": limits, "novelty_verified": False,
+            "coverage": "pending" if pending else ("restricted" if limits else "bounded"),
             "access_gaps": failed, "material_additions": additions, "scope": record["scope"]}
 
 

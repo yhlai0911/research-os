@@ -1,0 +1,80 @@
+\documentclass[12pt,letterpaper]{article}
+\usepackage[left=1in,right=1in,top=1.5in,bottom=1.5in]{geometry}
+\usepackage{fontspec,amsmath,booktabs,graphicx,setspace}
+\setmainfont{Liberation Serif}
+\setlength{\parindent}{.5in}
+\setlength{\parskip}{0pt}
+\setlength{\emergencystretch}{1em}
+\raggedbottom
+\clubpenalty=10000
+\widowpenalty=10000
+\pagestyle{plain}
+\usepackage[authoryear,round]{natbib}
+\usepackage{titlesec}
+\usepackage{indentfirst}
+\usepackage[hidelinks,pdfauthor={}]{hyperref}
+% For English remove this CJK block and translate the labels.
+\setmainfont[ItalicFont={Liberation Serif Italic}]{Noto Serif CJK TC}
+\XeTeXlinebreaklocale "zh"
+\XeTeXlinebreakskip=0pt plus 1pt
+\setlength{\parindent}{2em}
+\renewcommand{\tablename}{表}
+\renewcommand{\figurename}{圖}
+\renewcommand{\refname}{參考文獻}
+% End CJK block
+\titleformat{\section}{\normalsize\bfseries}{\thesection.}{.75em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{.75em}{}
+\titlespacing*{\section}{0pt}{12pt}{2pt}
+\titlespacing*{\subsection}{0pt}{8pt}{2pt}
+\setlength{\bibsep}{0pt}
+\newcommand{\papertitle}{研究題名}
+\begin{document}
+\onehalfspacing
+\thispagestyle{empty}
+\begin{center}
+{\Large\bfseries\papertitle\par}
+\vspace{12pt}
+作者全名與機構\\[24pt]
+{\bfseries 摘要}
+\end{center}
+\noindent 交代研究問題、樣本與估計方法，報告核心結果及其不確定性，說明解釋界線。
+\clearpage
+\section*{作者揭露聲明}
+依期刊最新規定逐一列出每位作者姓名及經其確認的揭露事項。
+\clearpage
+\onehalfspacing
+\section{緒論}
+從經濟問題切入，交代最接近研究已知的事實與本文增加的證據。
+
+\section{相關文獻與可檢驗的預期}
+對照兩種競爭解釋，說明能區分它們的觀察。
+
+\section{資料與研究方法}
+界定母體、時間順序、比較基準、估計量及推論單位。
+% Use \begin{equation} ... \end{equation} and explain each term.
+
+\section{實證結果}
+先解讀數量級與區間，再討論競爭解釋。
+% Replace example cells. Define the sample, units, errors and controls in the note.
+\begin{table}[htbp]
+\centering
+\caption{主要估計與比較基準}\label{tab:main}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrr@{}}
+\toprule
+規格 & 估計值 & 信賴區間 \\
+\midrule
+主要規格 & --- & --- \\
+\bottomrule
+\end{tabular*}
+\par\noindent\raggedright 註：填入期間、觀測單位、控制項與標準誤估計方式。
+\end{table}
+% Clearly label every graph and variable.
+
+\section{穩健性與限制}
+說明替代規格改變了哪些比較及推論。
+\section{結論}
+用非技術語言回答原來的問題，保留未能識別的部分。
+\clearpage
+\bibliographystyle{plainnat}
+\bibliography{refs}
+\end{document}

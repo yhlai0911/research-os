@@ -83,6 +83,11 @@ When the brief is `conditional` or `blocked`, do not upgrade it in a downstream 
 
 ## Produce the requested artifact
 
+For full manuscripts select a review-stage layout before drafting from
+[manuscript format](../../primitives/research-writing/references/manuscript-format.md).
+Use the primary field's draft template when no venue is named. Record the
+authority, adaptations, rendered-page audit and independent rebuild.
+
 For an authorized empirical manuscript with new analysis, apply steps 4 and 5
 before drafting findings. Freeze hypotheses and reporting versus stopping rules,
 verify the execution receipt and use only supported dependencies. Carry the

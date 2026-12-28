@@ -27,7 +27,7 @@ def text(value):
     return value.strip()
 
 
-def check(target, author, records, packet=None):
+def check(target, author, records, packet=None, pdf=None, previous=None, base=None, response=None):
     author = text(author).casefold()
     sha = digest(target)
     packet_sha = digest(packet) if packet else None
@@ -40,7 +40,20 @@ def check(target, author, records, packet=None):
             part = (root / name).resolve()
             if not part.is_relative_to(root) or (digest(part) if part.exists() else None) != hashes[1]:
                 raise ValueError("stale comparison input")
-    reports, reviewers = {}, set()
+    pdf_sha = digest(pdf) if pdf else None
+    if pdf and not pdf.read_bytes().startswith(b"%PDF-"):
+        raise ValueError("not a PDF")
+    open_ids = set()
+    if previous or base or response:
+        if not all([previous, base, packet, response, pdf]):
+            raise ValueError("recheck needs base, previous records, packet, PDF and response")
+        if digest(base) != delta["base"]["sha256"]:
+            raise ValueError("stale base")
+        prior = check(base, author, previous)
+        if prior["missing"]:
+            raise ValueError("incomplete initial panel")
+        open_ids = set(prior["issues"])
+    reports, reviewers, issues, resolved = {}, set(), set(), set()
     for path in records:
         row = json.loads(path.read_text("utf-8"), object_pairs_hook=unique)
         reviewer = text(row["reviewer"]).casefold()
@@ -48,6 +61,18 @@ def check(target, author, records, packet=None):
             raise ValueError("author overlap or stale review")
         if row.get("packet_sha256") != packet_sha:
             raise ValueError("wrong comparison packet")
+        if pdf and row.get("pdf_sha256") != pdf_sha:
+            raise ValueError("wrong rendered PDF")
+        if previous:
+            if row.get("response_sha256") != digest(response):
+                raise ValueError("wrong response")
+            for item in row["resolved"]:
+                issue = text(item["id"])
+                text(item["locator"])
+                text(item["evidence"])
+                if issue not in open_ids or issue in resolved:
+                    raise ValueError("unknown or duplicate resolution")
+                resolved.add(issue)
         if not isinstance(row["axes"], dict) or not row["axes"]:
             raise ValueError("empty review")
         reviewers.add(reviewer)
@@ -62,10 +87,20 @@ def check(target, author, records, packet=None):
             if verdict != "pass":
                 for k in ("id", "owner", "retest"):
                     text(result[k])
+                issue = text(result["id"])
+                if issue in issues:
+                    raise ValueError("duplicate issue ID")
+                issues.add(issue)
             reports[axis] = dict(reviewer=reviewer, verdict=verdict, record_sha256=digest(path))
     missing = sorted(set(AXES) - reports.keys())
     worst = "blocked" if missing else max((r["verdict"] for r in reports.values()), key=VERDICTS.index)
+    if issues & resolved:
+        raise ValueError("an issue cannot be open and resolved")
+    if open_ids - resolved and worst == "pass":
+        worst = "blocked"
     return dict(target_sha256=sha, packet_sha256=packet_sha, missing=missing, axes=reports,
+                pdf_sha256=pdf_sha, resolved=sorted(resolved), issues=sorted(issues),
+                unreconciled=sorted(open_ids - resolved), closure_checked=bool(previous),
                 reviewers=sorted(reviewers), verdict=worst, identity_authenticated=False)
 
 
@@ -74,10 +109,15 @@ if __name__ == "__main__":
     p.add_argument("--author", required=True)
     p.add_argument("--target", required=True, type=Path)
     p.add_argument("--packet", type=Path)
+    p.add_argument("--pdf", type=Path)
+    p.add_argument("--base", type=Path)
+    p.add_argument("--previous", action="append", type=Path)
+    p.add_argument("--response", type=Path)
     p.add_argument("records", type=Path, nargs="+")
     args = p.parse_args()
     try:
-        result = check(args.target, args.author, args.records, args.packet)
+        result = check(args.target, args.author, args.records, args.packet, args.pdf,
+                       args.previous, args.base, args.response)
     except (ValueError, AttributeError, TypeError, OSError, KeyError, IndexError) as exc:
         p.error(str(exc))
     print(json.dumps(result, indent=2))

@@ -1,0 +1,39 @@
+\documentclass[journal,10pt]{IEEEtran}
+\usepackage{amsmath,booktabs,graphicx}
+\title{Paper Title}
+\author{}
+\begin{document}
+\maketitle
+\begin{abstract}
+Identify the task, constraint, approach, measured gain and key failure condition.
+\end{abstract}
+\begin{IEEEkeywords}
+Robot learning, evaluation, reproducibility
+\end{IEEEkeywords}
+\section{Introduction}
+Define the setting, the deployment constraint and the performance gap.
+Explain what can be observed at inference time and how a reader could
+distinguish an improvement in learning from a change in instrumentation.
+\section{Related Work}
+Identify the strongest comparable baseline. Document differences in
+training budget, supervision and access to privileged information.
+\section{Method}
+Describe the observation space, action space and objective. State the
+assumptions behind each simplification. Distinguish training from deployment
+costs. Define notation where it first appears.
+% Remove this example column break once the full text flows naturally.
+\newpage
+\section{Evaluation}
+Describe splits, hardware, random seeds, metrics and uncertainty. Identify the
+unit of replication. Report the test distribution, the number of independent
+runs, the selection rule for checkpoints and any excluded trials.
+\subsection{Ablation and Failure Analysis}
+Change one component at a time under a matched budget. Explain the failure
+conditions, including any intervention by a human operator. Include a
+comparison against the most plausible alternative explanation.
+\section{Conclusion}
+Bound the result to the tested conditions. Discuss the remaining uncertainty
+when transferring the method to new environments.
+\bibliographystyle{IEEEtran}
+\bibliography{refs}
+\end{document}

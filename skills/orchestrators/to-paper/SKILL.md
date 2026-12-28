@@ -5,6 +5,10 @@ description: Draft an academic paper from verified research artifacts.
 
 # To Paper
 
+For a manuscript load [manuscript format](../../primitives/research-writing/references/manuscript-format.md)
+before typesetting. A primary discipline supplies the default author draft,
+never an automatic claim of journal compliance.
+
 Run `$render-research-deliverable` with:
 
 - destination: `paper blueprint` when required analyses or results are missing;
