@@ -124,14 +124,16 @@ def compose(core, args):
         if args.stage and stage not in args.stage:
             continue
         row = dict(base)
-        if stage == "analysis" and args.destination != "paper":
+        if stage == "analysis" and args.destination in ("plan", "proposal", "blueprint"):
             row["owner"] = "methodology-designer"
             row["output"] = "Analysis plan and open prerequisites"
-            row["gate"] = (
-                destination["analysis"]
-                if destination
-                else "Clarify the destination before choosing execution or drafting."
-            )
+            row["gate"] = destination["analysis"]
+            row["check_mode"] = "prospective-only"
+        elif stage == "analysis" and not destination:
+            row["check_mode"] = "unspecified"
+            row["gate"] = "Check the approved package and scope before inferring work status or authority."
+        elif stage == "analysis" and args.destination == "note":
+            row["gate"] += " " + destination["analysis"]
         if stage == "data":
             row["routes"] = {key: core["data_routes"][key] for key in args.data}
         if stage == "writing" and destination:
@@ -139,8 +141,6 @@ def compose(core, args):
             row["deliverable"] = destination["deliverable"]
             row["results_rule"] = destination["analysis"]
         row["discipline_checks"] = {name: checks[stage] for name, checks in modules.items()}
-        if stage == "analysis" and args.destination != "paper":
-            row["check_mode"] = "prospective-only"
         rows[stage] = row
     return {
         "status": "checklist-only",

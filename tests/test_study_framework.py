@@ -78,6 +78,7 @@ def test_each_track_has_checks_and_reusable_material(field):
         ("proposal", "to-proposal", "methodology-designer"),
         ("blueprint", "to-paper", "methodology-designer"),
         ("paper", "to-paper", "research-5-run"),
+        ("note", "research-5-run", "research-5-run"),
     ],
 )
 def test_planning_does_not_dispatch_execution(destination, workflow, owner):
@@ -86,6 +87,15 @@ def test_planning_does_not_dispatch_execution(destination, workflow, owner):
     assert result["stages"]["analysis"]["owner"] == owner
     assert result["stages"]["writing"]["workflow"] == workflow
     assert result["stages"]["writing"]["results_rule"]
+
+
+def test_an_empirical_note_is_not_a_plan():
+    args = ["--module", "finance-social-science", "--stage", "analysis"]
+    assert compose(*args)["stages"]["analysis"]["check_mode"] == "unspecified"
+    note = compose(*args, "--destination", "note")
+    assert "negative findings" in note["stages"]["analysis"]["gate"]
+    assert note["stages"]["analysis"].get("check_mode") != "prospective-only"
+    assert note["status"] == "checklist-only"
 
 
 def test_project_choice_is_read_only_and_ordered(tmp_path):

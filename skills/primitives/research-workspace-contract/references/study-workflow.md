@@ -76,7 +76,10 @@ uv run --no-project python <research-workspace-contract>/scripts/compose_study.p
   full study and post hoc exploration. A failed premise reopens its dependents.
 - **Writing and review.** Route verified designs to the appropriate output.
   A plan or proposal can precede execution. Read analysis checks prospectively
-  in plans, proposals and blueprints. Write supported sections while other work
+  in plans, proposals and blueprints. For an empirical short report inside an
+  approved workpackage use `--destination note`. Report observations and limits
+  even if the hypothesis failed. Omission of a destination does not classify
+  the work as a plan or confer execution authority. Write supported sections while other work
   is pending. For existing evidence inspect provenance before requiring any rerun.
   Use the [section worksheet](../assets/section-worksheet.md) for chapter-level
   handoffs, including revision after review. Finish only the requested scope.

@@ -42,6 +42,8 @@ Keep the ready package byte-for-byte immutable while it is claimed. The atomic c
 
 ## Execute the declared slice
 
+For an empirical short note explicitly required within this workpackage, use `--destination note` in the study composer. Report observed results and limitations within the approved scope. An unspecified destination grants no authority and does not classify an existing result as planned.
+
 Use the analysis guidance in the [academic study workflow](../../primitives/research-workspace-contract/references/study-workflow.md) for the pinned discipline and track. Compare it to the approved envelope. If an unmet requirement changes that envelope, return the decision to planning before executing.
 
 Perform only the package procedure and writes allowed by its context envelope. Verify inputs before use and record commands, source versions, sample or fixture identity, environment, failures, outputs, and zero-cost local transformations needed for reproduction.

@@ -64,6 +64,11 @@
       "analysis": "Describe pending analyses and evidence needed to fill each planned exhibit. Leave outcomes unknown.",
       "deliverable": "Paper blueprint with empty or explicitly planned results and conditional discussion."
     },
+    "note": {
+      "skill": "research-5-run",
+      "analysis": "Require actual observations, methods, checks, limits and a verdict from an authorized workpackage. Keep negative findings.",
+      "deliverable": "A bounded empirical note inside the authorized package, with evidence links and no manuscript-readiness claim."
+    },
     "paper": {
       "skill": "to-paper",
       "analysis": "Require actual registered findings and provenance for every results claim. Downgrade to a blueprint or bounded section if evidence is missing.",
