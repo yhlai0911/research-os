@@ -21,7 +21,7 @@ CUES = {
     "choice": "釐清取捨|clarify tradeoff",
     "conflict": "版本衝突|兩份.*不一致|conflicting versions",
     "handoff": "交接|保存進度|handoff|save progress",
-    "setup": "初始化|建立工作區|initiali[sz]e|set up workspace",
+    "setup": r"初始化|(?:建立|建置|開設|新增)(?:一個)?(?:本機|本地|本地端)?(?:研究|專案)?工作區|initiali[sz]e|set up (?:a |the )?(?:local )?(?:research )?workspace",
     "contract": "工作區契約|workspace contract",
     "challenge": "正式審查|送審|organize review",
     "review": "審稿|審查|盲評|複審|口試委員|peer review|review (my|this)|referee",
@@ -61,8 +61,12 @@ def choose(text):
         matches = [k for k, v in RULES.items() if v["skill"] == direct[1]]
     else:
         matches = [k for k, pattern in CUES.items() if re.search(pattern, text, re.I)]
-        if re.search(r"不要|不用|別再|do not|don't|not now|暫停", text, re.I):
+        if re.search(r"不要|不用|別再|不想|暫時不|先不|請勿|無須|do not|don't|not now|暫停", text, re.I):
             return {"action": "clarify", "candidates": matches}
+        # Do not read the middle of 估計量 (estimator) as a request for econometrics.
+        if "equation" in matches and "method" in matches and not re.search(
+                CUES["method"], text.replace("估計量", ""), re.I):
+            matches.remove("method")
         # A generic noun alone should not obscure a specific bounded request.
         if "data" in matches and "rights" in matches and "資料授權" in text:
             matches.remove("data")
@@ -127,6 +131,12 @@ def project(events, root):
                 academic_approval=False, native_selection_verified=False)
 
 
+def commit_event(db, event):
+    db.execute("INSERT INTO journal VALUES (?, ?)", (event["seq"], json.dumps(event, ensure_ascii=False)))
+    db.commit()
+    return event
+
+
 def transact(db, root, op, text="", actor="", task=0, files=(), depends=()):
     db.execute("BEGIN IMMEDIATE")
     try:
@@ -147,6 +157,12 @@ def transact(db, root, op, text="", actor="", task=0, files=(), depends=()):
                  utc=datetime.now(timezone.utc).isoformat())
         if task:
             e["task"] = task
+        if op == "open":
+            if s["waiting"]:
+                return commit_event(db, dict(e, op="routing", action="wait", waiting=s["waiting"]))
+            r = choose(text)
+            if r["action"] != "inspect":
+                return commit_event(db, dict(e, op="routing", **r))
         if op in ("open", "finish"):
             hashes = {}
             for name in files:
@@ -155,11 +171,6 @@ def transact(db, root, op, text="", actor="", task=0, files=(), depends=()):
                     raise ValueError("empty or self-referential evidence")
                 hashes[str(path.relative_to(root))] = digest(path)
         if op == "open":
-            if s["waiting"]:
-                return {"action": "wait", "waiting": s["waiting"]}
-            r = choose(text)
-            if r["action"] != "inspect":
-                return r
             for dep in depends:
                 if tasks[dep]["status"] != "finish" or dep in s["stale"]:
                     raise ValueError("unfinished or changed prerequisite")
@@ -173,6 +184,8 @@ def transact(db, root, op, text="", actor="", task=0, files=(), depends=()):
             if task not in s["waiting"]:
                 raise ValueError("no such unanswered question")
         elif op in ("finish", "fail", "replace"):
+            if task not in tasks:
+                raise ValueError("unknown journal task: use the seq from open, not a screen or message number")
             t = tasks[task]
             if t["actor"] != actor or t["status"] != ("finish" if op == "replace" else "pending"):
                 raise ValueError("wrong owner or state")
@@ -184,9 +197,7 @@ def transact(db, root, op, text="", actor="", task=0, files=(), depends=()):
                 e.update(files=hashes, interface="followthrough")
         elif op not in ("remember", "ask"):
             raise ValueError("unknown operation")
-        db.execute("INSERT INTO journal VALUES (?, ?)", (e["seq"], json.dumps(e, ensure_ascii=False)))
-        db.commit()
-        return e
+        return commit_event(db, e)
     finally:
         db.rollback()
 

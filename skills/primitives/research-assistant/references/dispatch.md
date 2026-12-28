@@ -29,7 +29,11 @@ claims, decisions and files. Reconcile conflicts before relying on history.
   finish "operation and limits" --task seq --file result (repeat --file as needed).
   Store versioned artifacts. replace "reason" --task seq retires a finished
   receipt and invalidates descendants. Never reuse stale dependencies.
-- history exports chronological records. Keep failed attempts, unresolved
+- history exports chronological records. An open request paused for an answer,
+  excluded or ambiguous leaves a routing entry before any new input is opened.
+  Use the journal seq from open, never a screenshot number. A pending question
+  pauses all open and finish calls in this journal, including separate roles.
+  Keep failed attempts, unresolved
   questions, changes and actual acceptance separate. SQLite serializes local
   writers. It does not authenticate actors or attest native host invocations.
   For read-only tasks use preview alone. If unavailable, follow the manual

@@ -95,6 +95,27 @@ def test_wait_fail_restart(call):
     assert state["decisions"][0]["question"] == "用途？"
 
 
+@pytest.mark.parametrize("text", ["建立本機研究工作區", "建置一個本地專案工作區", "set up a local research workspace"])
+def test_local_setup(text):
+    assert d.choose(text)["need"] == "setup"
+    assert d.choose("先不" + text)["action"] == "clarify"
+
+
+def test_route_trace_before_file_access(call):
+    q = call("ask", "confirm scope")["seq"]
+    assert call("open", "文獻", files=["not-yet-authorized"])["action"] == "wait"
+    call("reply", "yes", "Q", task=q)
+    assert call("open", "資料和文獻", files=["missing"])["action"] == "clarify"
+    assert call("open", "只翻譯論文")["action"] == "exclude"
+    records = call("history")
+    assert [r["action"] for r in records if r["op"] == "routing"] == ["wait", "clarify", "exclude"]
+    assert not call("status")["pending"]
+    with pytest.raises(ValueError, match="journal task"):
+        call("finish", task=223)
+    assert call("open", "推導公式與週榜估計量")["need"] == "equation"
+    assert d.choose("推導公式再比較計量方法")["action"] == "clarify"
+
+
 def test_pipe_cut(tmp_path):
     cmd = [sys.executable, d.__file__, "--root", str(tmp_path), "--journal",
            str(tmp_path/"r.db"), "--actor", "writer"]
