@@ -46,6 +46,10 @@ For a less manual route, `/research-auto` works adaptively on the current bottle
 
 Start with `$research-assistant` in Codex, or ask naturally: “I want to write a thesis, but I have no topic. Where should I start?” The assistant selects `research-1-grill`; that receiving skill asks the first necessary background or interest question. Guidance, recommendations, explicitly delegated technical choices and authorized execution are distinct. The assistant routes and checks; data, analysis, writing and review stay with their respective skills. Consequential research decisions stay with the researcher. Standalone translation or proofreading should not launch a research mission. In Claude Code the assistant is model-invoked and does not have a slash-menu entry.
 
+### Who accepts a workpackage?
+
+Step 4 assigns decision, execution, acceptance and repair responsibilities. Step 5 claims one package and checks the actual files and tests. Only verified `complete` + `continue` with current evidence clears a dependency. A stalled queue calls for the blocking owner and retry condition. Step 6 separately challenges the scientific inference. See [roles and routing](skills/primitives/research-workspace-contract/references/workpackage-gates.md) and the [execution receipt contract](skills/orchestrators/research-5-run/references/execution-contract.md) for the stricter checks and handling of older receipts.
+
 ## English and Traditional Chinese
 
 - Ask `/research-help` in English or Traditional Chinese.

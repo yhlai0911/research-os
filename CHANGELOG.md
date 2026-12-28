@@ -19,6 +19,8 @@ Breaking: every user-invoked orchestrator was renamed. See [`docs/MIGRATION-v2.m
 
 ## Unreleased
 
+- Assigned workpackage decision, execution, acceptance and repair roles. Added read-only dependency verification and guarded against simultaneous claims under different attempt IDs for the same source. New workpackage seals require evidence for completion. Older insufficient receipts remain on disk and require reconciliation before advancing. Map decision claims use `--kind decision`.
+
 - Added English README/quickstart and a shared English/Traditional Chinese output-language convention; corrected v2 invocation and migration counts.
 - Kept the generic 42-skill core unchanged in scope and added an opt-in, separately catalogued finance/social-science profile in the same repository. Its installer verifies the compatible core and keeps a separate receipt.
 - Hardened release packaging against tracked ignored artifacts, credential-like paths, unsafe archive paths, and symlink traversal; added regression coverage for profile installation, documentation links, and release safety.

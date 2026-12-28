@@ -15,7 +15,7 @@ Read [execution-contract.md](references/execution-contract.md) before claiming, 
 
 Resolve `.research/config.yaml` per [writeback-protocol.md](../../primitives/research-workspace-contract/references/writeback-protocol.md). Resolve context, briefs, workpackages, claims, decisions, pilots, reviews, papers, proposals, and handoffs from the canonical entries. Read the current package index and the minimum artifacts needed to verify blockers.
 
-Use the package named by the user. Otherwise select the first current package whose blockers have read-back complete receipts. Do not infer readiness from ordering alone. If multiple eligible packages imply materially different cost, risk, or external authority, recommend one and ask exactly one decision.
+Apply the [workpackage gates](../../primitives/research-workspace-contract/references/workpackage-gates.md) before dispatch and after sealing. Verify every required predecessor. A named package must pass the same checks. If it cannot run, report its blocker and stop. Otherwise respect the requested target or select the first eligible package. If multiple eligible packages imply materially different cost, risk, or external authority, recommend one and ask exactly one decision.
 
 Pin the package ID, file SHA-256, brief version, input versions, completion criterion, falsifier, allowed reads and writes, and expected receipt.
 
@@ -36,7 +36,7 @@ uv run --no-project python <research-workspace-contract>/scripts/atomic_claim.py
 
 Read the receipt. Continue only on `claimed`. On `already-claimed`, stop or select another eligible package. On `already-sealed`, verify the sealed receipt and return `no-op`. Never delete or steal a stale claim automatically; recover it only after the owner, timeout, and current package state are inspected and the user authorizes the recovery when another actor may still be running.
 
-Keep the ready package byte-for-byte immutable while it is claimed. The atomic claim is the sole ownership record. Re-read both the claim and the still-pinned package.
+Keep the ready package byte-for-byte immutable while it is claimed. The atomic claim is the sole ownership record. Read `claim.json` inside the returned `active_claim` directory and recheck the pinned package.
 
 **Complete when:** this execution owns one read-back claim for the pinned package hash.
 
@@ -67,7 +67,7 @@ Do not average away a fatal axis or relabel a failed threshold as a limitation.
 
 Keep the ready package immutable. Write a JSON execution receipt containing at least `claim_id`, `owner`, `status`, `source_sha256`, `domain_verdict`, `outputs`, `checks`, and `readback`, plus pinned inputs, actual operations, output hashes, failed attempts, acceptance and falsifier results, costs when any, claim or artifact IDs, and authorization receipts.
 
-Before sealing, update claims, dependent artifacts, the package index, and the single current `## Artifact index` row through their resolved paths, then read them back and include their hashes or IDs in the execution receipt:
+Before sealing, obtain the declared acceptance check. Have the designated writer serialize updates to claims, dependent artifacts, the package index and the single current `## Artifact index` row. Read them back and include their hashes or IDs in the execution receipt. Treat registration as provisional until the seal verifies. If sealing fails, report the mismatch and reconcile the provisional rows before any successor runs.
 
 Seal the atomic claim:
 
@@ -76,11 +76,11 @@ uv run --no-project python <research-workspace-contract>/scripts/atomic_claim.py
   --state-root <resolved-workpackages-directory> \
   --claim-id <package-id>-v<version>-<sha256-prefix>-a<attempt> \
   --owner <agent-or-task-id> \
-  --result complete \
+  --result <complete-or-partial-or-blocked> \
   --receipt <absolute-receipt-path>
 ```
 
-Use `complete`, `partial`, or `blocked` for the execution receipt independently of the domain verdict. The helper refuses to seal if the ready package changed, the receipt schema or identity differs, or the receipt result differs from `--result`. Re-read the sealed claim receipt, immutable package, outputs, claims, project-level checks, and Artifact-index row. Recompute the unblocked frontier from immutable packages and exact-version sealed receipts; no post-seal mutation is needed to make a dependent eligible.
+Re-read the sealed claim receipt, immutable package, outputs, claims, project-level checks and Artifact-index row. Run `verify` on the returned attempt, including on an `already-sealed` no-op. Recompute eligibility using the workpackage gates. Report execution status separately from the research verdict.
 
 If execution stops before sealing, preserve the active claim and exact continuation state unless safe release is explicitly warranted. An acknowledged owner may run the helper's `release` command with an explicit reason; it archives rather than deletes the claim. Never report completion merely because a package file says `Status: complete`.
 
@@ -95,4 +95,4 @@ If execution stops before sealing, preserve the active claim and exact continuat
 - the next frontier was recomputed; and
 - no commit, push, submission, upload, purchase, message, or institutional commitment occurred without separate authority.
 
-Then hand off explicitly: when the recomputed frontier still holds an eligible package, name `research-5-run` again for that package; when none remains eligible, name `research-6-review` as the next step. Never run either yourself.
+Hand off one eligible package to `research-5-run`, an unresolved gate to its owner, or an accepted set to `research-6-review` according to the routing table. Name the required evidence and stop. Never run either workflow yourself.

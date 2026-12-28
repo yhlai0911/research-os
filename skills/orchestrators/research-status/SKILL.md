@@ -7,7 +7,7 @@ description: Show where the project stands on the mainline, what exists so far, 
 
 > **Not a mainline step.** This reports position; it never advances the project.
 
-Lead with **position**. Answer three questions and nothing else: where am I, what do I have, what is missing.
+Lead with **position**. Report position, existing work, gaps and one next action.
 
 This skill is **read-only**. It never creates, updates, supersedes, or repairs an artifact, and it never asks the user a decision question. When it finds a defect, it names the defect and the skill that repairs it.
 
@@ -25,6 +25,8 @@ Read, at their resolved paths and in this order. All four checks are required be
 Use the index to locate current artifacts; it identifies what is current but does not prove readiness. Limit content reads to the metadata, domain verdict, input identities and acceptance gates needed for this status check. Do not perform a new substantive review. If a pointer is missing, stale, ambiguous, or disagrees with the artifact, report the mismatch and recommend reconciliation; remain read-only. If a referenced artifact cannot be opened, say its content and readiness are unverified rather than repeating the index as established fact.
 
 ## Locate the mainline position
+
+For workpackages apply [ownership and acceptance rules](../../primitives/research-workspace-contract/references/workpackage-gates.md) read-only. Distinguish active, waiting and eligible packages. Include the responsible owner, failed criterion and retry condition for the binding blocker. Never infer review readiness from an empty queue.
 
 Infer the furthest completed task only after matching its index row to the inspected artifact and applicable receipt. The table locates candidates; it does not substitute for their content check:
 

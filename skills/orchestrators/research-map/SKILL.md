@@ -65,6 +65,7 @@ Before reading sources or asking the decision question, pin the decision-record 
 ```bash
 uv run --no-project python <research-workspace-contract>/scripts/atomic_claim.py claim \
   --state-root <resolved-maps-directory> \
+  --kind decision \
   --claim-id <map-id>-<decision-id>-<sha256-prefix>-a<attempt> \
   --source <absolute-decision-record-path> \
   --expected-sha256 <pinned-sha256> \

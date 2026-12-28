@@ -55,6 +55,12 @@ Research OS 是一套可組合的 Agent Skills，用來把一個主題、方向�
 
 不想逐步下指令時，可明確呼叫 `/research-auto`，一次交代研究目標與執行範圍：它每次只解決最影響下游的 frontier，並保留你排除過的領域、方法與資料限制。啟動後由它選用適用的研究技能，不必逐一呼叫內部工具。研究助理仍可解釋產物、核對進度與協助續做。其餘入口見下方「其他入口」。
 
+### 誰負責執行，什麼時候能往下做？
+
+第 4 步先指定決策者、執行角色、驗收者與修補負責人，列出每項檢查的門檻。第 5 步一次認領一個工作包，交付後重新核對檔案與判定。只有 `complete` 且 `continue`、證據仍有效時，相依任務才能開始。若全部任務都卡住，助理會指出誰要補哪項證據。第 6 步另行審查研究推論。
+
+參考[分工與驗收實例](docs/WORKPACKAGE_GUIDE.zh-TW.md)，包含單人自檢、多人複核、平行工作與舊回執的處理方式。
+
 ## 安裝到 Codex（完整 43 skills）
 
 Research OS 是一套 **43 個 skills 的集合**，不是一個可由 repository 根網址當成單一 skill 安裝的 skill。不要對 `https://github.com/yhlai0911/research-os` 直接使用 Codex 的單一 skill GitHub 安裝器；它需要每個 skill 的內部路徑，也不具備本專案的整批 preflight 與 receipt。這條 Codex 安裝流程不需要 `.claude-plugin/plugin.json`。

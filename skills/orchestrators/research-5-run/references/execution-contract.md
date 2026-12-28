@@ -43,4 +43,11 @@ Elapsed time alone does not prove abandonment. Inspect the owner or task, packag
 - claim, decision, and Artifact-index updates;
 - final `complete|partial|blocked` and readback evidence.
 
-The seal helper requires JSON fields `claim_id`, `owner`, `status`, `source_sha256`, `domain_verdict`, `outputs`, `checks`, and `readback`; it recomputes the source hash and matches identity and result before sealing.
+Start from the [receipt shape](../assets/execution-receipt.json). Replace example values with observed facts, add the provenance above and use a new path per attempt. List immutable local inputs under `inputs` with absolute `path` and `sha256` for rechecking. Keep other source versions in provenance. Inspect all paths against the approved envelope before running the helper.
+
+- For `complete`, list at least one immutable output with absolute path and actual SHA-256. For a non-file result, save a versioned evidence record. Keep mutable registries in readback. Record the Artifact index row identity, reviewer ID and review evidence tied to the output versions. With `self` or a legacy package lacking a reviewer line, use the owner ID and disclose self-review.
+- Record each required test with gate, `pass` or `fail`, and evidence. Include at least `local`, `falsifier` and `project`. A falsifier passes when the predeclared stop condition did not fire. Preserve failed checks with `repair` or `kill` when the procedure finished. A completed negative result can inform a redesign.
+- For `partial` or `blocked`, keep available evidence, use empty lists for absent outputs or checks, and include `reason` and `next_action` with the owner and retry condition. Use verdict `blocked` for unavailable evidence. These receipts never clear a dependency.
+- Preserve older receipts. When evidence is insufficient for verification, reconcile or supersede the affected package with a documented recheck. Never backfill an old seal.
+
+Use [workpackage gates](../../../primitives/research-workspace-contract/references/workpackage-gates.md) for post-seal verification and routing.

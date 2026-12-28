@@ -20,6 +20,8 @@ Do not select a successor solely because the preceding skill wrote a file. Inspe
 
 ## Make a real transfer
 
+When assigning or receiving workpackages, apply the [workpackage gates](../../research-workspace-contract/references/workpackage-gates.md). Pass the pinned version, dependencies, writer, reviewer and tests. On return, report what was observed, which branch can proceed and who owns the next action. Preserve negative findings even when execution finished successfully.
+
 Read the selected full SKILL.md and applicable references, then transfer the original user input, objective, scope, accepted choices, unresolved questions, input identities, allowed local operations, stop conditions and expected artifact/readback. A supported independent agent or native skill interface can receive this task. Where no native skill API exists, explicitly execute the loaded receiving discipline as a separate instruction-followthrough phase and retain its actual operations and outputs. Never present that as native invocation. A denied native operation or file read is a stop for that action, not a reason to use this fallback.
 
 `scripts/prepare_workflow_handoff.py` is a non-mutating preflight. Its generated route inventory comes from the catalog. It locates the actual target instructions and checks the workspace contract and local-write grant; `contract_ready` does not mean the research gates passed. Its output is a transfer input, never proof that a skill executed.

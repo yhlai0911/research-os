@@ -19,6 +19,8 @@ This wrapper requires a current canonical artifact to review — a brief, plan, 
 
 ## Report to the user
 
+For package-based findings apply the [workpackage gates](../../primitives/research-workspace-contract/references/workpackage-gates.md). Trace each load-bearing conclusion to the exact accepted output and test. Distinguish self-review from independent review. A targeted review may inspect failures without clearing dependent work. Close a finding only after reading the replacement version, rerun evidence and affected downstream checks. Otherwise keep its ID open.
+
 For every major or fatal finding, give the axis, the reason a referee would raise it, and the smallest repair that would change the failed inference. Separate findings the user must decide on (scope, contribution, commitment) from findings the agent can repair without a decision.
 
 Return finding IDs, target locations, repair owner, evidence needed, acceptance test, and one concrete return route. Recommend `research-auto` for authorized integrated repair, `research-4-tasks` for bounded repair packages when a ready brief exists, or the named primitive for a narrow defect. Do not recommend paper production while an open load-bearing finding invalidates it. A completed review is not an accepted research design.
