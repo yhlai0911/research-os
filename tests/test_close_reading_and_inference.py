@@ -149,3 +149,57 @@ def test_blind_packet_removes_metadata_and_links(tmp_path):
         assert copy[0].get_pixmap(dpi=144).samples == source[0].get_pixmap(dpi=144).samples
     run(tool, original, output, code=2)
     assert digest(output / "paper.pdf") == result["pdf_sha256"]
+
+
+@pytest.mark.parametrize("step,exit_code", [(17.927, 0), (17.8, 3)])
+def test_tex_one_half_spacing_in_pdf_units(tmp_path, step, exit_code):
+    fitz = pytest.importorskip("pymupdf")
+    pdf = tmp_path / "sample.pdf"
+    with fitz.open() as doc:
+        page = doc.new_page()
+        for i in range(4):
+            page.insert_text((72, 150 + step*i),
+                             "This paragraph provides a long enough line to measure the baseline.",
+                             fontsize=12)
+        doc.save(pdf)
+    report = run(WRITING / "scripts/check_manuscript.py", "academic", pdf, code=exit_code)
+    assert ("leading-or-insufficient-sample" in report["findings"]) == bool(exit_code)
+
+
+def test_matched_ratings_preserve_ties_and_unknowns(tmp_path):
+    review = ROOT / "research-review/scripts"
+    sheet = tmp_path / "pairs.json"
+    pair = {}
+
+    def write():
+        sheet.write_text(json.dumps({"kind": "paper", "pairs": [pair]}))
+
+    for side, mark in [("baseline", 2), ("candidate", 3)]:
+        draft = tmp_path / (side + ".txt")
+        draft.write_text("different draft " + side)
+        form = run(review / "score_review.py", "paper", draft)
+        rows = form["ratings"]
+        for row in rows.values():
+            row.update(level=3, status="rated", location="§1", evidence="unit", advice="recheck")
+        rows["literature"]["level"] = mark
+        rows["discussion"]["level"] = 5 - mark
+        if side == "baseline":
+            rows["integrity"].update(level=None, status="unassessed")
+        path = tmp_path / (side + ".json")
+        path.write_text(json.dumps(form))
+        pair[side] = dict(path=draft.name, sha256=digest(draft), code=side,
+                          forms=[dict(path=path.name, reader="R", sha256=digest(path))])
+    write()
+    script = review / "compare_ratings.py"
+    by = run(script, sheet)["by_criterion"]
+    assert by["literature"] == {"higher": 1}
+    assert by["discussion"] == {"lower": 1}
+    assert by["question"] == {"equal": 1}
+    assert by["integrity"] == {"unrated": 1}
+    pair["candidate"]["forms"][0]["reader"] = "other"
+    write()
+    run(script, sheet, code=2)
+    pair["candidate"]["forms"][0]["reader"] = "R"
+    write()
+    path.write_text("modified")
+    run(script, sheet, code=2)

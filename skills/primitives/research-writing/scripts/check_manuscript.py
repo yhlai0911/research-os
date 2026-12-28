@@ -131,7 +131,12 @@ def inspect(pdf, profile, spec, rebuilt=None):
     if not sizes or median(sizes) < spec["minimum_pt"] - .25:
         findings.append("body-size-or-insufficient-sample")
     if spec["columns"] == 1:
-        threshold = 18 if profile in ("finance-jf", "academic") else 22
+        # In the generic 12pt article setspace multiplies a 14.5 TeX point
+        # baseline by 1.241. PDF coordinates use 72, not 72.27, points per inch.
+        # Allow one hundredth of a PDF point for coordinate rounding.
+        threshold = 18 if profile == "finance-jf" else 22
+        if profile == "academic":
+            threshold = 14.5 * 1.241 * 72 / 72.27 - 0.01
         if not leading or median(leading) < threshold:
             findings.append("leading-or-insufficient-sample")
     comparison = None

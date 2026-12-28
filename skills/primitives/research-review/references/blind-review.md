@@ -52,3 +52,13 @@ Count initial judgments as the comparison. Report repair separately.
 Compare within reader, question and pair. Never treat repeated ratings of the
 same text as independent studies. State who knew the key, any identity leaks,
 timing, missing cases, and which conclusions the design permits.
+
+Only after freezing all independent reports, fill the [paired manifest](../assets/paired-review.json)
+outside the blind workspace. Bind each source or transcript and each completed
+score_review.py form by file digest. Use the same reader IDs on both sides of
+a pair. Preserve the original anonymous responses and code assignment separately.
+Run `uv run --no-project python scripts/compare_ratings.py MANIFEST`.
+The tool checks file identities, comparable questions and matching readers.
+It reports higher, equal, lower and unrated within reader, without substituting
+an average or treating a missing criterion as a zero. It cannot verify a
+reader's identity, prior exposure, originality or independence.
