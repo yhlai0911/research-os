@@ -26,6 +26,24 @@ work and preserve the user's original question.
    optional search. Ask only if a necessary private text or scope choice
    remains after public alternatives are exhausted.
 
+## Revisit the least supported sentence
+
+Before drafting, separate consulted full texts from abstracts, metadata and
+unavailable works. Compare sample labels as well as studies. Identify the
+sentence most sensitive to a missing table, definition or rival result.
+Follow that exact dependency through a legal alternate route, such as an
+author manuscript or institutional repository. If blocked, search for an
+independent study that measures the disputed quantity. Check the version
+again. A related study cannot supply the missing paper's estimate.
+
+For each limited central, closest, challenge or measurement entry add a
+`follow_up` string recording the route, outcome and replacement or narrowing.
+Use `limit` for the claim still out of reach. For example, an abstract may
+compare authorized and unauthorized absence without defining a missed day.
+Seek the coding appendix. If unresolved, remove any conversion to hours,
+keep the reported contrast and state which interpretation remains open.
+Report unfinished branches with the draft. Counts describe access only.
+
 ## Reconstruct a finding before relying on it
 
 For each pivotal comparison, open the exact version, read the surrounding
@@ -48,6 +66,15 @@ empirical work, a difference in significance is insufficient evidence of
 a difference in effects. An abstract may support its own explicit statement.
 Do not transfer an unobserved coefficient, sample definition or method from it.
 Metadata alone supports bibliographic claims only.
+
+When citing neighboring models, reconstruct each column separately before
+combining sentences. Check the equation, footnote, scaling, observation count
+and fixed quantities. Holding total hours fixed while increasing hours on one
+task reallocates time. It cannot by itself describe adding an hour. Never
+transfer a within-person comparison to a separate between-person model.
+Distinguish measured event dates from an estimated time window. Check every
+claim about precision against the reported uncertainty on comparable scales.
+For example, a coefficient closer to zero can have a smaller standard error.
 
 In the literature section let studies answer each other. Establish the best
 current answer, identify the exact disagreement left by different measurements

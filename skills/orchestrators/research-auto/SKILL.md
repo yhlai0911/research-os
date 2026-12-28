@@ -61,7 +61,8 @@ For an academic study apply [close reading](../../primitives/literature-landscap
 before design, the [inference audit](../../primitives/methodology-designer/references/inference-audit.md)
 at design and execution, and [section revision](../../primitives/research-writing/references/section-revision.md)
 when drafting. Ask only where the researcher must resolve a consequential
-choice. A restricted search warrants a narrower statement and explicit limits.
+choice. Revisit the least supported consequential claim before drafting.
+Record full-text access, the alternate search and any resulting change in scope.
 
 Clarify what the study will explain, estimate, predict, design, or decide. Require a bounded unit, population, setting, period, construct, estimand or prediction target, mechanism or inferential logic, observable evidence, and failure condition.
 

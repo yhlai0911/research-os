@@ -61,6 +61,33 @@ def test_local_trace(tmp_path):
     run(LIT / "scripts/check_trace.py", trace, code=2)
 
 
+def test_revisit_measurement_source(tmp_path):
+    source = tmp_path / "excerpt.txt"
+    source.write_text("one week")
+    row = dict(id="main", version="1", url="https://example.org", sample="school",
+               central=True, access="full", roles=["closest", "challenge"],
+               file=source.name, sha256=digest(source), anchor="one week",
+               locator="p.2", contrast="age", challenge="season", consequence="narrow")
+    other = dict(row, id="codebook", central=False, access="metadata",
+                 roles=["measurement"], limit="units unclear")
+    path = tmp_path / "trace.json"
+
+    def inspect(code):
+        path.write_text(json.dumps(dict(scope="attendance", works=[row, other])))
+        return run(LIT / "scripts/check_trace.py", path, code=code)
+
+    report = inspect(3)
+    assert report["follow_up_needed"] == ["codebook"]
+    assert report["access_by_work"]["full"] == ["main"]
+    assert report["full_sample_labels"] == ["school"]
+    other["follow_up"] = "<route>"
+    inspect(2)
+    other["follow_up"] = "Repository copy lacks appendix. Remove conversion."
+    assert inspect(3)["missing_full_roles"] == ["measurement"]
+    row["roles"].append("measurement")
+    assert not inspect(0)["follow_up_needed"]
+
+
 def test_contrast(tmp_path):
     form, design, data = [tmp_path / name for name in ("record", "design", "data")]
     design.write_text("frozen")

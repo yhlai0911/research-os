@@ -51,6 +51,19 @@ time and scope. Fix the first broken link. A locator alone cannot establish
 support. Merge repeated paragraphs. Restore reasoning where two adjacent
 statements require the reader to supply a hidden assumption.
 
+Test the opening and ending as a pair. Cover the body. Can a reader say
+which live decision the evidence changes, what the study adds beyond the
+closest result, and which observed pattern would reverse the recommendation?
+Where the paper cannot guide an intervention, specify a defensible change
+in interpretation or measurement. Do not manufacture policy advice.
+
+Check interactions among limitations before listing them separately.
+For example, if extreme scores coincide with a single institution, cross-tabulate
+the extremes by site and rerun the consequential contrast where support
+allows. State which denominator changed. For a change score, check whether
+one subgroup accounts for the apparent change while the overall association
+persists. Label analyses suggested by the results as exploratory.
+
 Use [a revision note](../assets/section-revision.md) on the weakest material
 passage. Preserve the original argument, evidence locator and revised prose.
 Give the user the improved chapter itself. Explain any substantive judgment
