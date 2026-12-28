@@ -25,6 +25,16 @@ Every receipt has stage and level. After selection also carry choice. Values are
 11. challenge — research-3-falsify. Record counterevidence, stopping, repair before examining outcomes.
 12. defense — research-review. Independently inspect design, literature, rival explanations, evidence, analysis plan and the falsifiers. Ready only releases the next existing workflow, including its original permissions and checks.
 
+## Challenge the shared measurement
+
+Before searching, write the learner's words without adding a specific proxy. Search at least two distinct accounts of the phenomenon, including one outside the first measurement family. Compare their strongest direct studies. A search entirely about an assumed indicator is incomplete. Reopen landscape when an overlooked approach could change which questions are viable. For finance distinguish relative performance, predictive links, common exposures and economic value. Do not prescribe an estimator from its reputation.
+
+At screen the independent reviewer must classify the **actual** primary test of every candidate, including rejects. For master, doctoral, journal and proposal recommendations record these fields. Use [contrast.py](../scripts/contrast.py) with options, landscape and screen JSON paths to check the same rules separately.
+
+- Each reviews row adds lens (description, measurement, association, prediction, mechanism, identification, decision, interpretation, theory, design, replication), basis (membership, order, magnitude, timing, relationship, event, text, artifact, experiment, simulation, argument, other), anchor (survey family), locator (passage supporting that approach or documenting its limits).
+- At top level add alternative_search (what outside the initial lens was read), lost_information (information discarded by shared transformations), contrast_test (a concrete case separating competing explanations). Identify a genuine direct comparison with a different operationalization. A rank threshold, its tail, persistence, overlaps and co-membership are all membership when the rest of the observations are discarded. Changing group labels or adding an auxiliary regression does not change the primary test.
+- Compare the actual offers after filtering, not a diverse list padded with known rejects. If one survives, explain why in single_survivor and offer to reopen. If only variations of a ranking or membership proxy were investigated, return earlier. For a user-fixed narrow task honor that scope outside broad topic generation. Codes cannot detect misclassification. Verify the designs against the original sources, data and equations. For a revision return the earlier stage and reason without inventing missing fields.
+
 ## Review contract
 
 Provide reviews[] with id, contribution, level_fit, inference, alternative, weakness, disposition (offer or return) for every option at screen or just the chosen one at defense. Include verdict (recommend with recommendation equal to one offered ID, or revise with return_to equal to an earlier task stage) and reason. On revision recheck affected descendants. Require evidence and a concrete repair test in every assessment.

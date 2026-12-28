@@ -10,8 +10,10 @@ def row(keys, **extra):
 
 def review(ids):
     return dict(reviews=[row("contribution level_fit inference alternative weakness",
-                             id=k, disposition="offer") for k in ids],
-                reason="test reason", verdict="recommend", recommendation="A")
+                             id=k, disposition="offer", lens="description" if k=="A" else "prediction",
+                             basis="membership" if k=="A" else "magnitude", anchor="a", locator="p.5")
+                         for k in ids], contrast_test="case", lost_information="magnitude",
+                alternative_search="prediction", reason="test reason", verdict="recommend", recommendation="A")
 
 
 def evidence():
@@ -102,6 +104,14 @@ def test_order(call, tmp_path):
     with pytest.raises(ValueError):
         run("options", bad)
     run("options")
+    same = review("AB")
+    same["reviews"][1]["basis"] = "membership"
+    with pytest.raises(ValueError, match="common measurement"):
+        run("screen", same)
+    unlinked = review("AB")
+    unlinked["reviews"][1]["anchor"] = "absent"
+    with pytest.raises(ValueError, match="nearest surveyed"):
+        run("screen", unlinked)
     run("screen", dict(review("AB"), verdict="revise", return_to="options"))
     run("options")
     run("screen")

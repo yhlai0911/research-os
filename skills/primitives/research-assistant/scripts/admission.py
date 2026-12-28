@@ -2,6 +2,8 @@
 import json
 import re
 
+import contrast
+
 STEPS = {
     "landscape": "survey", "gaps": "gap", "access": "data", "options": "anchoring",
     "screen": "review", "choice": None, "question": "scope", "focused": "survey",
@@ -149,6 +151,8 @@ def verify(path, stage, state, tasks):
                 raise ValueError("name the earlier stage to redo")
         elif doc["verdict"] != "recommend" or doc.get("recommendation") not in eligible:
             raise ValueError("no supported recommendation")
+        if stage == "screen" and state["level"] in ("master", "doctoral", "journal", "proposal"):
+            contrast.validate(prior("options"), prior("landscape"), doc)
         return dict(doc, eligible=eligible)
     elif stage == "question":
         require(doc, "question limits decision")
