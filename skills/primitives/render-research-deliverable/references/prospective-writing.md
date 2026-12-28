@@ -1,5 +1,10 @@
 # Write a research plan someone can evaluate
 
+Apply [section revision](../../research-writing/references/section-revision.md)
+and [academic layout](../../research-writing/references/manuscript-format.md).
+Unless a destination or user requires another style, use black on white
+with continuous scholarly prose and restrained numbered headings.
+
 First resolve [purpose and topic](../../research-workspace-contract/references/research-dialogue.md).
 Consult the [advisory rubric](../../research-review/references/rubrics.md) before outlining.
 Write connected scholarly prose in the requested language. Expand these functions

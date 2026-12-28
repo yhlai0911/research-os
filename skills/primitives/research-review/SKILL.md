@@ -5,6 +5,9 @@ description: "Review research as a skeptical journal panel across contribution, 
 
 # Research Review
 
+For a requested blind comparison read [blind review](references/blind-review.md).
+Keep the key and ordinary author-facing records separate from the reader packet.
+
 For academic plans and papers, after intake use the [advisory worksheet](references/rubrics.md)
 to guide drafting and review. Honor the user's target and final choice. Give
 section evidence and revision options. Ratings never gate progress or acceptance.
@@ -55,8 +58,13 @@ For a compiled manuscript set pdf_sha256 on every pass. On initial-to-revised
 comparison pin response_sha256, repeat --previous for all first-panel records
 and include each closed ID once across the panel in resolved, each with id,
 locator and evidence. Leave unresolved items open. A historic source-only
-check does not verify the PDF or closure. For further revisions preserve
-the chain and reconcile outstanding issues manually.
+check does not verify the PDF or closure. For further revisions set the last
+revision as base and supply its panel records plus
+`--previous-packet PRIOR_DELTA.json --previous-check PRIOR_CHECK.json`.
+Preserve each earlier check's JSON output, including nonpassing results.
+The check matches prior record digests and carries forward unresolved IDs.
+Verify the archived outputs against the frozen chain separately. The tool
+cannot authenticate prior files or independently judge the repairs.
 Apply [the manuscript review](../research-writing/assets/manuscript-review.md)
 to check actual venue layout, denominators and timing, closest-study column
 and outcome definitions, and inference on dependent estimates.

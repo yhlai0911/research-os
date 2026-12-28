@@ -1,0 +1,24 @@
+{
+  "scope": "<question>",
+  "works": [
+    {
+      "id": "<canonical work>",
+      "version": "<date or edition>",
+      "url": "<persistent source>",
+      "sample": "<corpus or shared cohort>",
+      "access": "full",
+      "central": true,
+      "roles": [
+        "closest",
+        "challenge"
+      ],
+      "file": "<local extract.txt>",
+      "sha256": "<extract digest>",
+      "anchor": "<unique short phrase>",
+      "locator": "<page, passage or exhibit>",
+      "contrast": "<groups, measure, timing, specification or competing witnesses>",
+      "challenge": "<contrary passage or neighboring comparison>",
+      "consequence": "<what this permits and what changes in the manuscript>"
+    }
+  ]
+}

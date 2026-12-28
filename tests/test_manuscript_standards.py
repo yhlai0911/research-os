@@ -63,9 +63,25 @@ def test_recheck_needs_render_response_and_all_repairs(tmp_path):
     def check(code):
         return run(PANEL,'--base',a,'--previous',prev,'--author','writer','--target',b,
                    '--packet',delta,'--pdf',pdf,'--response',reply,new('second',row),code=code)
-    assert check(3)['unreconciled']==['M1']
+    pending = check(3)
+    assert pending['unreconciled']==['M1']
+    prior_check = new('saved',pending)
+    c = new('third','revised again')
+    delta2 = new('delta2',dict(base=dict(sha256=sha(b)),target=dict(sha256=sha(c)),status='changed'))
+    final = dict(row, target_sha256=sha(c),packet_sha256=sha(delta2))
+
+    def third(code):
+        return run(PANEL,'--base',b,'--previous',tmp_path/'second','--author','writer',
+                   '--target',c,'--packet',delta2,'--pdf',pdf,'--response',reply,
+                   '--previous-packet',delta,'--previous-check',prior_check,
+                   new('third-review',final),code=code)
+
+    assert third(3)['unreconciled']==['M1']
+    final['resolved']=[dict(id='M1',locator='p.3',evidence='denominators match')]
+    assert third(0)['previous_check_sha256']==sha(prior_check)
     row['resolved']=[dict(id='M1',locator='p.2',evidence='counts agree')]
     assert check(0)['closure_checked']
+    third(2)  # stored check still points to the earlier second-round record
     row['resolved']*=2
     check(2)
     row['resolved'].pop()

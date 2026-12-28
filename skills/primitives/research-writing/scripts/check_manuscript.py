@@ -31,6 +31,13 @@ def snapshot(pdf):
         return text, images
 
 
+def has_chroma(page):
+    # Inspect painted output too. Colored rules and shaded panels have no text spans.
+    pix = page.get_pixmap(dpi=100, colorspace=pymupdf.csRGB, alpha=False)
+    rgb = pix.samples
+    return not (rgb[0::3] == rgb[1::3] == rgb[2::3])
+
+
 def inspect(pdf, profile, spec, rebuilt=None):
     findings = []
     details = []
@@ -50,6 +57,8 @@ def inspect(pdf, profile, spec, rebuilt=None):
             text = page.get_text()
             pages.append(text)
             width, height = page.rect.width, page.rect.height
+            if profile == "academic" and has_chroma(page):
+                findings.append(f"{i}:color-review")
             if not text.strip():
                 findings.append(f"{i}:empty-or-image-only")
             if (financial or profile == "education-apa") and (
@@ -122,7 +131,12 @@ def inspect(pdf, profile, spec, rebuilt=None):
     if not sizes or median(sizes) < spec["minimum_pt"] - .25:
         findings.append("body-size-or-insufficient-sample")
     if spec["columns"] == 1:
-        threshold = 18 if profile in ("finance-jf", "academic") else 22
+        # In the generic 12pt article setspace multiplies a 14.5 TeX point
+        # baseline by 1.241. PDF coordinates use 72, not 72.27, points per inch.
+        # Allow one hundredth of a PDF point for coordinate rounding.
+        threshold = 18 if profile == "finance-jf" else 22
+        if profile == "academic":
+            threshold = 14.5 * 1.241 * 72 / 72.27 - 0.01
         if not leading or median(leading) < threshold:
             findings.append("leading-or-insufficient-sample")
     comparison = None

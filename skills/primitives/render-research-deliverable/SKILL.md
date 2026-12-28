@@ -5,6 +5,11 @@ description: "Render verified research into plans, proposals, manuscript drafts,
 
 # Render Research Deliverable
 
+Papers, plans and academic proposals share [academic draft conventions](../research-writing/references/manuscript-format.md).
+Use black on white in Traditional Chinese and English by default. Use the
+correct genre and language template, then inspect the actual submitted format.
+Do not style the scholarly artifact like its optional reading companion.
+
 For an academic research plan or grant read [prospective writing](references/prospective-writing.md).
 Apply [authoring](../research-writing/references/authoring.md) for section-level writing.
 

@@ -5,6 +5,10 @@ description: "Map a literature into theories, mechanisms, methods, data, finding
 
 # Literature Landscape
 
+For academic studies use [close reading](references/close-reading.md).
+Trace the nearest comparison and strongest challenge to their exact versions
+and carry the resulting scope change into the design and manuscript.
+
 Build a **map** of the field's structure, not a chronological list of papers.
 
 ## Protect the workspace contract

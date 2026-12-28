@@ -19,6 +19,15 @@ def select(module, profile):
     return {"profile": key, "alternatives": options, **data[key], "module": module, "venue_verified": False}
 
 
+def template(key, language, kind):
+    if key != "academic":
+        if language != "en" or kind != "paper":
+            raise ValueError("use the general template or adapt the verified venue guide")
+        return key
+    base = "academic" if kind == "paper" else "plan"
+    return base + ("-zh" if language == "zh-TW" else "")
+
+
 def seed(key, destination):
     assets = ROOT / "assets"
     files = {"main.tex": (assets / (key + ".tex")).read_bytes(),
@@ -33,12 +42,16 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("module")
     parser.add_argument("--profile")
+    parser.add_argument("--language", choices=("en", "zh-TW"), default="en")
+    parser.add_argument("--kind", choices=("paper", "plan", "proposal"), default="paper")
     parser.add_argument("--create", type=Path)
     args = parser.parse_args()
     try:
         spec = select(args.module, args.profile)
+        asset = template(spec["profile"], args.language, args.kind)
+        spec.update(template=asset, language=args.language, kind=args.kind)
         if args.create:
-            seed(spec["profile"], args.create)
+            seed(asset, args.create)
         print(json.dumps(spec, indent=2))
     except (OSError, ValueError) as exc:
         parser.error(str(exc))

@@ -1,0 +1,31 @@
+{
+  "kind": "paper",
+  "pairs": [
+    {
+      "baseline": {
+        "code": "<blind code 1>",
+        "path": "<draft 1 relative path>",
+        "sha256": "<draft digest>",
+        "forms": [
+          {
+            "reader": "<reader ID>",
+            "path": "<frozen ratings JSON path>",
+            "sha256": "<form digest>"
+          }
+        ]
+      },
+      "candidate": {
+        "code": "<blind code 2>",
+        "path": "<draft 2 relative path>",
+        "sha256": "<draft digest>",
+        "forms": [
+          {
+            "reader": "<reader ID>",
+            "path": "<frozen ratings JSON path>",
+            "sha256": "<form digest>"
+          }
+        ]
+      }
+    }
+  ]
+}
