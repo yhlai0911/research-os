@@ -15,6 +15,10 @@ Apply [authoring](../research-writing/references/authoring.md) for section-level
 
 For Taiwan degree and NSTC outputs load [Taiwan formats](../research-writing/references/taiwan.md).
 For a full paper or degree require [article depth](../research-writing/references/article-depth.md).
+Apply the [chapter cycle](../research-writing/references/chapter-cycle.md).
+Read back the current goal, chapter report, actual passages, evidence and
+whole-text review. Report an available manuscript as partial if development
+or synthesis is missing, even after a clean build and successful delta review.
 Preserve the actual submission medium and version the rendered outputs separately.
 
 Treat the requested output as an **artifact contract**. Preserve one verified research design while changing audience, section logic, evidence threshold, and format.

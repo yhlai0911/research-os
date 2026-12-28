@@ -51,6 +51,16 @@ def next_step(record):
     if dest not in DESTINATIONS:
         raise ValueError("select paper, plan or proposal")
     basis["destination"] = dest
+    if dest == "paper":
+        goal = record.get("paper_goal")
+        if not goal:
+            return step("paper_goal", "ask",
+                        "這篇主要是交課堂作業、做畢業專題、寫碩博士論文，還是準備投稿？還不確定也可以。")
+        if goal not in ("note", "capstone", "master", "doctoral", "article", "undecided"):
+            raise ValueError("unknown paper goal")
+        if not nonempty(record.get("goal_source")):
+            raise ValueError("record the user's stated use, uncertainty or delegation")
+        basis.update(paper_goal=goal, goal_source=record["goal_source"])
     if not nonempty(record.get("use_or_stage")):
         return step("use_or_stage", "ask", "這份計畫書要用在哪個場合？" if dest != "paper"
                     else "你目前有研究想法、資料、分析結果，還是已經有草稿？")
@@ -102,10 +112,44 @@ def next_step(record):
             return step(key, "ask", check["question"], why=check["why"], resume=check["resume"])
         if state == "repair" and nonempty(check.get("task")):
             return step(key, "repair", check["task"])
-        if state != "checked" or not nonempty(check.get("receipt")):
+        active = state == "developing" and key == "writing" and dest == "paper" and goal != "note"
+        if (state != "checked" and not active) or not nonempty(check.get("receipt")):
             raise ValueError("record a verified receipt, an agent task or a pending user question")
         if check.get("resolved_question") and not nonempty(check.get("answer_source")):
             raise ValueError("a resolved user question needs an answer source")
+        if key == "writing" and dest == "paper" and goal != "note":
+            depth = check.get("depth")
+            if not isinstance(depth, dict) or depth.get("goal") != goal:
+                return step(key, "repair", "按交稿用途核對逐章紀錄，先補最影響結論的一節。")
+            if not all(isinstance(depth.get(k), str) and len(depth[k]) == 64
+                       and all(c in "0123456789abcdef" for c in depth[k])
+                       for k in ("target_sha256", "ledger_sha256")):
+                raise ValueError("expected manuscript and depth ledger hashes")
+            if depth.get("open") != [] or depth.get("coverage") != "mapped":
+                tasks = depth.get("repairs")
+                if (not isinstance(tasks, list) or not tasks or
+                        not all(isinstance(t, dict) and all(nonempty(t.get(k))
+                                for k in ("function", "owner", "action")) for t in tasks)
+                        or [t["function"] for t in tasks] != depth.get("open")):
+                    raise ValueError("expected the current ordered chapter repairs")
+                task = next((t for t in tasks if "blocked" not in t.get("gaps", [])), None)
+                if task is None:
+                    return step(key, "blocked", "保留已寫好的章節，列出仍缺的材料和可行替代方案。",
+                                gaps=depth["open"])
+                token = fingerprint([basis, depth["target_sha256"], depth["ledger_sha256"], task])
+                if check.get("last_attempt") == token:
+                    return step(key, "reconcile", "正文和證據都沒有變化。查明卡點，改用其他取證途徑或縮小主張。",
+                                function=task["function"], attempt=token)
+                return step(key, "repair", task["action"], function=task["function"],
+                            owner=task["owner"], gaps=depth["open"], attempt=token)
+            if active:
+                return step(key, "verify", "回讀各章與實際證據，核對範圍後保存逐章寫作紀錄。")
+        if key == "review" and dest == "paper" and goal != "note":
+            depth = basis["writing"]["depth"]
+            if any(check.get(k) != depth[k] for k in ("target_sha256", "ledger_sha256")):
+                return step(key, "reconcile", "確認審查讀的是同一份正文和逐章紀錄。")
+            if not nonempty(check.get("synthesis")):
+                return step(key, "repair", "逐章查完後，回讀全文，說明最弱推論和結論是否一致。")
         basis[key] = check
     return step("readback", "verify", "核對實際交付檔、證據與限制，勿推定已獲投稿或送件授權。")
 
@@ -120,4 +164,4 @@ if __name__ == "__main__":
     except (ValueError, OSError, TypeError) as err:
         cli.error(str(err))
     print(json.dumps(result, ensure_ascii=False, indent=2))
-    raise SystemExit(3 if result["action"] in ("ask", "reconcile", "repair") else 0)
+    raise SystemExit(3 if result["action"] in ("ask", "reconcile", "repair", "blocked") else 0)

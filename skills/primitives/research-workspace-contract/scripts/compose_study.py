@@ -149,6 +149,7 @@ def compose(core, args):
                                       "compliance_verified": False}
             if args.destination == "paper":
                 row["depth_check"] = "research-writing/scripts/check_depth.py"
+                row["chapter_workflow"] = "research-writing/references/chapter-cycle.md"
             if args.destination == "paper" and modules and not guide:
                 writing = CONTRACT.parent / "research-writing"
                 catalog = writing / "references/manuscripts.json"

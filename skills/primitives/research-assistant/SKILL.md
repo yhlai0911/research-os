@@ -19,6 +19,13 @@ and wait before topic suggestions, setup or research. Use the user's language.
 Reuse an explicit request or valid prior decision. Separate intended output,
 direction and chosen question. Never advance dependent work on a pending answer.
 
+For a paper recover the actual use and degree level before proposing a topic.
+Carry the goal and its source into every handoff. For full drafts follow the
+[chapter cycle](../research-writing/references/chapter-cycle.md) on delegation
+and readback. Explain the next gap in everyday language and show the student
+the actual passage and revision. A successful review of changes or a PDF alone
+cannot establish a finished manuscript.
+
 Pin the intended project; ask before inspecting several plausible projects. Read `.research/config.yaml` before any other research-workspace path and follow [writeback-protocol.md](../research-workspace-contract/references/writeback-protocol.md). With a valid contract, inspect resolved context, claims, accepted decisions, current artifacts and the receipts relevant to this request. Do not search unrelated home directories or private sessions.
 
 Distinguish verified work, plans, rejected claims and missing evidence. Do not infer progress from filenames or a confident summary. Preserve accepted choices, original inputs, failed/null results and externally edited drafts. On conflicting current artifacts, pin both identities and route reconciliation rather than choosing by recency.

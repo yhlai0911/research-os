@@ -5,6 +5,12 @@ description: Create a verifiable handoff that preserves research continuity acro
 
 # Save Progress
 
+For full manuscripts preserve goal and decision source, current chapter and
+passage, latest text and map hashes, actual revisions, open research questions,
+attempted repair and next independent task in the existing handoff. On resume
+verify them against disk and reconcile user edits before continuing. Never
+infer completion from the presence of a PDF or closed review comments.
+
 Use **continuity** as the leading concept. Hand over the live research state through verified pointers to canonical artifacts, not through a rewritten version of the project.
 
 ## Workspace resolution

@@ -9,6 +9,10 @@ description: Show where the project stands on the mainline, what exists so far, 
 
 Lead with **position**. Report position, existing work, gaps and one next action.
 
+For full manuscripts distinguish the requested use, developed arguments,
+open chapters, whole-text review and build. Name the next repair from the
+current records. A closed revision alone does not imply degree readiness.
+
 This skill is **read-only**. It never creates, updates, supersedes, or repairs an artifact, and it never asks the user a decision question. When it finds a defect, it names the defect and the skill that repairs it.
 
 Resolve `.research/config.yaml` per [writeback-protocol.md](../../primitives/research-workspace-contract/references/writeback-protocol.md); apply only its resolution rules. Stop with `blocked: research_workspace_not_initialized` when the config is absent, and recommend `research-setup`.

@@ -26,7 +26,9 @@ def test_one_question():
     result = run(CONTRACT / "next_step.py", code=3)
     assert result["prompt"] == "你現在想寫研究計畫書，還是學術論文？"
     assert step({"destination": "plan"})["stage"] == "use_or_stage"
-    assert step({"destination": "paper", "use_or_stage": "idea"})["stage"] == "interest"
+    paper = {"destination": "paper", "use_or_stage": "idea"}
+    assert step(paper)["stage"] == "paper_goal"
+    assert step(dict(paper, paper_goal="undecided", goal_source="turn 1"))["stage"] == "interest"
 
 
 def choice(r, value):
@@ -37,6 +39,8 @@ def choice(r, value):
                                          ("proposal", ["feasibility", "call"])])
 def test_resume(dest, branch):
     r = dict(destination=dest, use_or_stage="advisor", interest="learning", checks={})
+    if dest == "paper":
+        r.update(paper_goal="article", goal_source="turn 1")
     assert step(r)["stage"] == "direction"
     r["direction"] = choice(r, "vocabulary")
     assert step(r)["action"] == "research"
@@ -62,6 +66,12 @@ def test_resume(dest, branch):
             with pytest.raises(ValueError):
                 step(r)
             row["answer_source"] = "turn 5"
+        if dest == "paper" and key == "writing":
+            row["depth"] = dict(coverage="mapped", open=[], goal="article",
+                                target_sha256="a"*64, ledger_sha256="b"*64)
+        if dest == "paper" and key == "review":
+            row.update(target_sha256="a"*64, ledger_sha256="b"*64,
+                       synthesis="Section 4 limits the claim to this cohort.")
         r["checks"][key] = dict(row, status="checked", receipt="checked " + key)
     assert step(r)["stage"] == "readback" and not step(r)["execution_authorized"]
     r["topic"]["choice"] = "attention"
@@ -103,19 +113,23 @@ def test_advice_does_not_block(tmp_path, kind):
 def test_depth_and_reference(tmp_path):
     main, form = tmp_path / "main.tex", tmp_path / "review.json"
     keys = sorted(runpy.run_path(str(DEPTH))["FUNCTIONS"])
-    main.write_text("\\begin{document}\n" + "\n".join(keys) + "\n\\end{document}")
-    sections = {k: dict(status="complete", assessment="read", evidence="§2", anchor=k) for k in keys}
-    data = dict(genre="article", target_sha256=hashlib.sha256(main.read_bytes()).hexdigest(),
+    main.write_text("\\begin{document}\n" + "\n\n".join(
+        f"Statement for {k}.\n\nEvidence for {k}." for k in keys) + "\n\\end{document}")
+    sections = {k: dict(status="complete", assessment="read", evidence="§2", chapter=k,
+                        anchor=f"Statement for {k}.", development=f"Evidence for {k}.",
+                        objection="Missing comparator", response="See Table 3") for k in keys}
+    data = dict(genre="article", goal="article", goal_source="turn 1",
+                target_sha256=hashlib.sha256(main.read_bytes()).hexdigest(),
                 sections=sections)
     def check(code):
         form.write_text(json.dumps(data))
         return run(DEPTH, main, form, code=code)
-    assert len(check(0)["locations"]) == 6
+    assert len(check(0)["locations"]) == 7
     sections["design"]["status"] = "partial"
     assert check(3)["open"] == ["design"]
-    sections["design"].update(status="complete", anchor="literature")
-    check(2)
-    sections["design"]["anchor"] = "design"
+    sections["design"].update(status="complete", anchor=sections["literature"]["anchor"])
+    assert check(3)["open"] == ["design"]
+    sections["design"]["anchor"] = "Statement for design."
     main.write_text("other")
     check(2)
     form.write_text('{"genre":1,"genre":2}')

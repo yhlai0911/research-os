@@ -1,42 +1,14 @@
 {
-  "genre": "article",
+  "goal_source": "<actual decision or message locator>",
   "target_sha256": "<main.tex SHA-256>",
-  "sections": {
-    "question": {
-      "status": "partial",
-      "anchor": "<unique source text>",
-      "evidence": "<source or exhibit and locator>",
-      "assessment": "<what was checked or still missing>"
-    },
-    "literature": {
-      "status": "partial",
-      "anchor": "<unique source text>",
-      "evidence": "<source or exhibit and locator>",
-      "assessment": "<what was checked or still missing>"
-    },
-    "design": {
-      "status": "partial",
-      "anchor": "<unique source text>",
-      "evidence": "<source or exhibit and locator>",
-      "assessment": "<what was checked or still missing>"
-    },
-    "evidence": {
-      "status": "partial",
-      "anchor": "<unique source text>",
-      "evidence": "<source or exhibit and locator>",
-      "assessment": "<what was checked or still missing>"
-    },
-    "counterargument": {
-      "status": "partial",
-      "anchor": "<unique source text>",
-      "evidence": "<source or exhibit and locator>",
-      "assessment": "<what was checked or still missing>"
-    },
-    "implications": {
-      "status": "partial",
-      "anchor": "<unique source text>",
-      "evidence": "<source or exhibit and locator>",
-      "assessment": "<what was checked or still missing>"
-    }
+  "section_template": {
+    "status": "partial",
+    "chapter": "<actual chapter or section>",
+    "anchor": "<verbatim claim from the body>",
+    "development": "<verbatim reasoning or qualification in another paragraph>",
+    "evidence": "<verified source or exhibit, ID and locator>",
+    "assessment": "<what the passage establishes and what it leaves open>",
+    "objection": "<strongest unresolved reader question at first reading>",
+    "response": "<how the text answers or narrows it and where>"
   }
 }

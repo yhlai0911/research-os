@@ -19,6 +19,11 @@ For academic manuscript targets, also read the shared [academic-prose contract](
 ## Pin the review target
 
 On a full manuscript test [argument depth](../research-writing/references/article-depth.md).
+Use the [chapter cycle](../research-writing/references/chapter-cycle.md) to
+test the actual target against its intended use. Report the weakest inference
+and locate its consequences. A delta verdict resolves only its scoped issues.
+Return any broader gap separately to full-target review without changing the
+delta's scope or counting a low advisory score as a failure.
 On a plan use the [prospective checks](../render-research-deliverable/references/prospective-writing.md).
 Before closing a revision repeat the applicable [counterchecks](../research-writing/references/authoring.md).
 Read the mapped passages against their evidence. Challenge a shift from the

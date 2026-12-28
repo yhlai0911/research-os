@@ -1,5 +1,7 @@
 {
   "destination": null,
+  "paper_goal": null,
+  "goal_source": null,
   "use_or_stage": null,
   "interest": null,
   "direction": null,
