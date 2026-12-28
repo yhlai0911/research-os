@@ -4,10 +4,28 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import subprocess
+import sys
 from pathlib import Path
 import yaml
 
-SKILL = Path(__file__).resolve().parents[1]
+SKILL = Path(__file__).absolute().parents[1]
+
+
+def study_context(skill_dir: Path, context: Path, workflow: str) -> dict:
+    """Read the project's selection through the same composer used by direct calls."""
+    composer = skill_dir.parent / "research-workspace-contract/scripts/compose_study.py"
+    command = [sys.executable, "-I", str(composer), "--context", str(context)]
+    destination = {"to-plan": "plan", "to-proposal": "proposal"}.get(workflow)
+    if destination:
+        command.extend(["--destination", destination])
+    # A paper handoff still needs the receiver to distinguish blueprint and manuscript.
+    result = subprocess.run(command, capture_output=True, text=True, encoding="utf-8",
+                            check=False, timeout=15)
+    if result.returncode:
+        raise ValueError(result.stderr.strip())
+    study = json.loads(result.stdout)
+    return {key: study[key] for key in ("status", "module_sha256", "disciplines")}
 
 
 def prepare(project: Path, workflow: str, *, local_writes: bool = False,
@@ -61,6 +79,14 @@ def prepare(project: Path, workflow: str, *, local_writes: bool = False,
     except (OSError, ValueError, KeyError, TypeError, yaml.YAMLError) as exc:
         return {**base, "action": "blocked", "reason": "invalid_workspace_contract",
                 "detail": str(exc)}
+    if workflow not in {"research-setup", "research-save"}:
+        try:
+            study = study_context(skill_dir, Path(bindings["context"]), workflow)
+        except (OSError, ValueError, KeyError, subprocess.TimeoutExpired) as exc:
+            return {**base, "action": "blocked", "reason": "study_module_unavailable",
+                    "detail": str(exc)}
+        if study["disciplines"]:
+            base["study"] = study
     return {**base, "action": "delegate", "contract_ready": True, "bindings": bindings,
             "next_obligation": "Read full receiving instructions/applicable references, inspect current artifacts and research gates, perform only that workflow, then return real output/readback."}
 

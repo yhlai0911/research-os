@@ -19,6 +19,8 @@ Breaking: every user-invoked orchestrator was renamed. See [`docs/MIGRATION-v2.m
 
 ## Unreleased
 
+- Connected the academic research and chapter workflow to optional field conventions. Added education and psychology, computing and engineering, and humanities and history profiles alongside finance and social science. A project can retain its primary and supporting disciplines across handoffs.
+
 - Assigned workpackage decision, execution, acceptance and repair roles. Added read-only dependency verification and guarded against simultaneous claims under different attempt IDs for the same source. New workpackage seals require evidence for completion. Older insufficient receipts remain on disk and require reconciliation before advancing. Map decision claims use `--kind decision`.
 
 - Added English README/quickstart and a shared English/Traditional Chinese output-language convention; corrected v2 invocation and migration counts.

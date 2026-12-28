@@ -23,6 +23,8 @@ Invoke `$research-workspace-contract` to establish or resolve durable state unde
 
 ## Work one frontier at a time
 
+Apply the [academic study workflow](../../primitives/research-workspace-contract/references/study-workflow.md) at the active stage. Reuse the project's selected field and track, route literature and source discovery before settling the topic, and distinguish prospective plans from executed findings.
+
 At the start of every cycle:
 
 1. read config, resolved context, current Artifact index, decisions, claims, and only artifacts linked to the active branch;

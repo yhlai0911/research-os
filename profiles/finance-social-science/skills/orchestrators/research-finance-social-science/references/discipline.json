@@ -1,0 +1,67 @@
+{
+  "module": "finance-social-science",
+  "schema": 1,
+  "practice": {
+    "plan": "Puzzle and significance | Literature, mechanisms and rival explanations | Question | Setting, sample and data rights | Inference strategy and robustness plan | Feasibility, schedule and outputs",
+    "framing": "Open with an economic puzzle or contested social explanation. Specify the unit, information set and rival channel.",
+    "search": "Combine construct synonyms, setting, outcome and identification strategy. Reconcile published and working versions.",
+    "method": "Map entity by period or case by setting. Match inference to variation and examine the strongest alternative.",
+    "voice": "State the puzzle and contribution early. Interpret units and substantive magnitude next to estimates.",
+    "structure": "Puzzle and contribution | Mechanisms | Setting and evidence | Strategy | Findings and alternatives | Implications",
+    "citation": "APA author-date"
+  },
+  "tracks": {
+    "event": {
+      "question": "Which information surprise was observable to whom and when?",
+      "terms": "announcement, abnormal return, anticipation",
+      "method": "Fix the event clock, benchmark, competing news and inference across related events.",
+      "writing": "Present a timeline, event-window table and benchmark-relative magnitudes."
+    },
+    "panel": {
+      "question": "How does within-unit change differ from between-unit variation?",
+      "terms": "longitudinal, selection, fixed effects",
+      "method": "Map exits and missing waves. State identifying variation and dependence structure.",
+      "writing": "Show sample flow and variable definitions before models, then within-unit evidence and sensitivity."
+    },
+    "interview": {
+      "question": "How do actors explain a practice?",
+      "terms": "organizational process, case study, stakeholder interviews",
+      "method": "Justify varied cases, consent and coding. Retain contradictory cases and positionality.",
+      "writing": "Organize by process or tension with anonymized excerpts and rival accounts. Avoid regression headings."
+    }
+  },
+  "checks": {
+    "idea": {
+      "test": "Who makes which decision, in what institutional setting, and what could explain the pattern besides the proposed mechanism?",
+      "stop": "An attractive trading outcome or policy preference substitutes for a research question."
+    },
+    "literature": {
+      "test": "Search field journals, working-paper repositories and local studies using alternate construct names. Reconcile versions and compare institutional settings.",
+      "stop": "A working paper and its final article count as independent evidence."
+    },
+    "data": {
+      "test": "Check official definitions, survey weights where relevant, licence, sampling frame, identifier history, release lag and revisions.",
+      "stop": "Survivors or revised values are treated as the historical universe known at the time."
+    },
+    "topic": {
+      "test": "Bound the market or population, period, unit and intended descriptive, predictive, interpretive or causal claim.",
+      "stop": "The title promises causality from an association or universal coverage from one venue."
+    },
+    "design": {
+      "test": "For panels justify comparison units, timing and dependence. For interpretive work specify case selection, positionality and rival accounts.",
+      "stop": "The estimator name replaces an identification argument or case-selection rationale."
+    },
+    "analysis": {
+      "test": "Check event overlap and clustering, time-ordered validation and realistic costs where relevant. Retain contradictory narratives in mixed methods.",
+      "stop": "Future information, selection or selective reporting invalidates the comparison."
+    },
+    "writing": {
+      "test": "Report sample loss, denominator, units and economic or substantive magnitude. State identification limits and distinguish exploratory tests.",
+      "stop": "A fitted association becomes a recommendation or market guarantee."
+    },
+    "review": {
+      "test": "Reconcile effect units, tables, sample filters and vintages. Challenge the strongest alternative mechanism against the same evidence.",
+      "stop": "Inference depends on an unresolved timing or measurement mismatch."
+    }
+  }
+}

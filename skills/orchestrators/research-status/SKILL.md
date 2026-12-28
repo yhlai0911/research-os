@@ -26,6 +26,8 @@ Use the index to locate current artifacts; it identifies what is current but doe
 
 ## Locate the mainline position
 
+For a selected field use the [academic study workflow](../../primitives/research-workspace-contract/references/study-workflow.md) read-only. Identify the current research or writing function, applicable source or chapter gap, responsible role and next check. A plan may be complete while empirical findings are still pending.
+
 For workpackages apply [ownership and acceptance rules](../../primitives/research-workspace-contract/references/workpackage-gates.md) read-only. Distinguish active, waiting and eligible packages. Include the responsible owner, failed criterion and retry condition for the binding blocker. Never infer review readiness from an empty queue.
 
 Infer the furthest completed task only after matching its index row to the inspected artifact and applicable receipt. The table locates candidates; it does not substitute for their content check:

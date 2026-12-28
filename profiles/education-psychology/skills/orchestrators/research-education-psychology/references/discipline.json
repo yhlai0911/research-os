@@ -1,0 +1,67 @@
+{
+  "module": "education-psychology",
+  "schema": 1,
+  "practice": {
+    "plan": "Educational setting | Literature and conceptual framework | Questions | Participants, materials and ethics | Proposed procedure and analysis | Feasibility, timeline and expected outputs",
+    "framing": "Open with a learning problem or psychological construct. Separate intended change from measurement.",
+    "search": "Pair construct and participant synonyms with instrument names, locale, age group and design.",
+    "method": "Trace recruitment, observation unit, instrument adaptation, timing, permitted use and welfare safeguards.",
+    "voice": "Define constructs before scores. Describe participant flow and setting before practical meaning and transfer.",
+    "structure": "Problem and setting | Conceptual framework | Questions | Participants and method | Findings | Discussion and limits",
+    "citation": "APA 7 author-date"
+  },
+  "tracks": {
+    "intervention": {
+      "question": "What change is expected relative to which comparison, after how long?",
+      "terms": "instructional intervention, fidelity, active control, retention",
+      "method": "Pin assignment unit, pretest, dosage, implementation, attrition and clustering.",
+      "writing": "Show group flow and baseline balance before contrasts. Distinguish immediate from retained learning."
+    },
+    "psychometrics": {
+      "question": "What score interpretation is defensible for this population?",
+      "terms": "construct validity, instrument adaptation, invariance",
+      "method": "Trace item origins, scoring and validation samples. Assess reliability and validity separately.",
+      "writing": "Organize by validity argument, scale behavior, uncertainty and warranted uses."
+    },
+    "interview": {
+      "question": "How do learners describe their experience in context?",
+      "terms": "learner voice, lived experience, classroom observation, thematic analysis",
+      "method": "Plan consent, purposive sampling and reflexivity. Trace de-identified excerpts to themes and deviant cases.",
+      "writing": "Present contextualized themes, excerpts, interpretation and contrasts. Avoid prevalence claims."
+    }
+  },
+  "checks": {
+    "idea": {
+      "test": "Identify the learner or participant, setting, construct and observation that would distinguish learning from participation or expectancy.",
+      "stop": "A convenient platform metric is assumed to measure understanding."
+    },
+    "literature": {
+      "test": "Search ERIC, PsycINFO where accessible, scale manuals and local validation studies. Track age group, language, scoring and follow-up.",
+      "stop": "A translated instrument inherits validity from a different population without support."
+    },
+    "data": {
+      "test": "Check permitted reuse, assent or consent and applicable review, instrument rights, item coding, assessment occasion and class membership.",
+      "stop": "Identifiable records or recruitment lack required authority."
+    },
+    "topic": {
+      "test": "Specify target group, construct and time horizon. Separate a classroom description from intervention effectiveness.",
+      "stop": "Self-selection is hidden behind causal wording."
+    },
+    "design": {
+      "test": "Define scoring, adaptation, reliability and validity evidence, baseline, attrition, clustering and fidelity as applicable. For interviews specify sampling and reflexivity.",
+      "stop": "The design cannot separate instrument change from the interpreted change."
+    },
+    "analysis": {
+      "test": "Check reverse scoring, missing items, subgroup comparability and class-level uncertainty when relevant. Trace qualitative themes to contrary cases.",
+      "stop": "A score contrast depends on incompatible scales or ignores the assignment unit."
+    },
+    "writing": {
+      "test": "Report recruitment flow, measure version, uncertainty and educational importance. Protect small groups and quotations from identification.",
+      "stop": "Claims about individuals exceed the evidence or reveal participants."
+    },
+    "review": {
+      "test": "Reconcile respondent counts by wave and group. Recheck scoring, translation, attrition and permission to reproduce instruments.",
+      "stop": "An unsupported comparison or a disclosure risk remains."
+    }
+  }
+}

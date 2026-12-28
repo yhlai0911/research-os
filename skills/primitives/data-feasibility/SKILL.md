@@ -18,6 +18,8 @@ Preserve the resolved claims registry's `schema_version`, declared `statuses`, e
 
 ## Verify the data
 
+Apply the [academic study workflow](../research-workspace-contract/references/study-workflow.md) at the data stage and the [evidence routes](references/evidence-routes.md). Combine sources when required. Adapt numeric checks to source provenance, selection and interpretation for non-tabular evidence.
+
 1. Build a requirement-to-source matrix. Include every variable and every observation window required by the design.
 2. Verify existence and semantics from primary sources: provider documentation, data dictionaries, schemas, sample files, release calendars, licenses, and API responses.
 3. Test access with the smallest safe read when credentials and authorization already exist. Never purchase access, accept a license, or request personal data without explicit user authority.

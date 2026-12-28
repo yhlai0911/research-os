@@ -1,0 +1,10 @@
+version: "0.1.0"
+profile: computing-engineering
+requires_core: "2.0.0"
+skills:
+  - name: research-computing-engineering
+    bucket: orchestrators
+    invocation: user
+    display_name: "Computing and Engineering"
+    short_description: "Check datasets, baselines, benchmarks and replication"
+    default_prompt: "Use $research-computing-engineering to audit my computing or engineering evaluation and reporting."

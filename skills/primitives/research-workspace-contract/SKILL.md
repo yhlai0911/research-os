@@ -13,6 +13,8 @@ This skill owns [writeback-protocol.md](references/writeback-protocol.md), the s
 
 ## Confirm the mutation boundary
 
+For an academic mission, follow the [study workflow](references/study-workflow.md) to bind explicitly selected disciplines after resolution. Keep module choices in the existing context. Installation alone supplies no research decision.
+
 Proceed only when the user explicitly invoked setup or an explicitly authorized research workflow called this skill. That authority covers additive local contract files inside the scoped project; it does not cover overwriting, migration, deletion, publication, or other external writes.
 
 Resolve the repository root and read its instructions. Inspect any existing `.research/config.yaml` before every other `.research/` path. If it exists, resolve all canonical entries from it and use those paths; never create a second baseline tree as a fallback.

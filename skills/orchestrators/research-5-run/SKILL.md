@@ -42,6 +42,8 @@ Keep the ready package byte-for-byte immutable while it is claimed. The atomic c
 
 ## Execute the declared slice
 
+Use the analysis guidance in the [academic study workflow](../../primitives/research-workspace-contract/references/study-workflow.md) for the pinned discipline and track. Compare it to the approved envelope. If an unmet requirement changes that envelope, return the decision to planning before executing.
+
 Perform only the package procedure and writes allowed by its context envelope. Verify inputs before use and record commands, source versions, sample or fixture identity, environment, failures, outputs, and zero-cost local transformations needed for reproduction.
 
 Use the narrow model primitives required by the package. For empirical or computational work, establish an independent observable failure before repair when practical. For literature or evidence work, write claim chains rather than uncited summaries. For human-subject, licensed-data, paid, messaging, submission, publication, or other external mutations, stop for the exact missing authority; the package invocation does not imply it.

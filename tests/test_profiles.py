@@ -81,6 +81,7 @@ def test_profile_metadata_and_document_links_match_catalog() -> None:
         ROOT / "README.md",
         ROOT / "README.en.md",
         ROOT / "docs" / "QUICKSTART.en.md",
+        ROOT / "docs" / "ACADEMIC_FRAMEWORK.zh-TW.md",
         ROOT / "docs" / "LANGUAGE.md",
         *profile_root.rglob("*.md"),
     ]

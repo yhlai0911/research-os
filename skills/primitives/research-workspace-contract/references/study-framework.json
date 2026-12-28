@@ -1,0 +1,73 @@
+{
+  "stages": {
+    "idea": {
+      "owner": "research-1-grill",
+      "output": "Puzzle and candidate questions",
+      "gate": "Identify the intended audience, consequential uncertainty, practical constraints and rival explanations. Preserve rejected directions."
+    },
+    "literature": {
+      "owner": "literature-landscape",
+      "output": "Search log, synthesis and claim IDs",
+      "gate": "Inspect the closest studies and counterevidence, trace each synthesis claim and state the coverage ceiling."
+    },
+    "data": {
+      "owner": "data-feasibility",
+      "output": "Source inventory and fitness review",
+      "gate": "Inspect lawful evidence for each required construct or source. Separate observed coverage, proposed collection and unavailable material."
+    },
+    "topic": {
+      "owner": "research-1-grill",
+      "output": "Bounded question and provisional title",
+      "gate": "Compare actual literature and evidence access, contribution, scope and risks. Obtain the researcher’s choice and record unresolved premises."
+    },
+    "design": {
+      "owner": "research-2-brief",
+      "output": "Canonical brief, method and failure rules",
+      "gate": "Trace each question to evidence, procedure, rival test, ethics and stopping condition. Verify failure rules before execution."
+    },
+    "analysis": {
+      "owner": "research-5-run",
+      "output": "Versioned evidence and tests",
+      "gate": "Execute only authorized packages. Inspect the sealed outputs and verdicts, including failed tests and competing interpretations."
+    },
+    "writing": {
+      "owner": "research-writing",
+      "output": "Section-to-evidence map and draft",
+      "gate": "Bind every chapter to its purpose and evidence. Preserve the distinction between plans, observations and interpretation."
+    },
+    "review": {
+      "owner": "research-review",
+      "output": "Findings and repair routes",
+      "gate": "Check the same version across claims, citations, methods, reported evidence and conclusions. Retest material repairs."
+    }
+  },
+  "data_routes": {
+    "search": "Search provider catalogues, repositories and study supplements. Verify definitions, terms, actual samples and release versions before promising coverage.",
+    "provided": "Inspect the authorized source copy read-only. Record origin, permitted use, version, schema, units, missingness, duplicates, scope and gaps in documentation.",
+    "build": "Define the unit, sampling frame, collection or coding protocol, consent and access gates, pilot, exclusion log and reproducible raw-to-derived procedure before collection.",
+    "synthesis": "Define the corpus, search and screening protocol, extraction rules, duplicate handling, appraisal and evidence synthesis. Preserve source-level locators.",
+    "theory": "Pin definitions, assumptions, derivations, sources and counterexamples. Justify any inapplicable empirical requirement. Do not invent a dataset."
+  },
+  "destinations": {
+    "plan": {
+      "skill": "to-plan",
+      "analysis": "Specify the planned procedure, pilot requirements, milestones and feasibility risks. No completed analysis required.",
+      "deliverable": "Academic plan with prospective methods, risks, schedule and expected outputs."
+    },
+    "proposal": {
+      "skill": "to-proposal",
+      "analysis": "Connect activities to feasibility evidence, resources, decision gates and evaluation. Distinguish verified pilot evidence from future work.",
+      "deliverable": "Proposal mapped to the actual call or decision criteria, budget basis and approval gaps."
+    },
+    "blueprint": {
+      "skill": "to-paper",
+      "analysis": "Describe pending analyses and evidence needed to fill each planned exhibit. Leave outcomes unknown.",
+      "deliverable": "Paper blueprint with empty or explicitly planned results and conditional discussion."
+    },
+    "paper": {
+      "skill": "to-paper",
+      "analysis": "Require actual registered findings and provenance for every results claim. Downgrade to a blueprint or bounded section if evidence is missing.",
+      "deliverable": "Manuscript or thesis with supported findings, discussion, conclusion and delivery checks."
+    }
+  }
+}

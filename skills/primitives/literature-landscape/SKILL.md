@@ -15,6 +15,8 @@ Build a **map** of the field's structure, not a chronological list of papers.
 
 ## Map the landscape
 
+Apply the [academic study workflow](../research-workspace-contract/references/study-workflow.md) at the literature stage. Translate the puzzle into concept groups, field synonyms, variant spellings and counter-terms. Search both the closest question and competing explanations. Deduplicate versions by stable identifiers and bibliographic identity. Record actual queries, inspected full text versus abstracts or metadata, screening reasons and coverage limits. If search access is absent, return the protocol and unverified leads only.
+
 1. Declare the focal question, adjacent fields, populations, contexts, period, source types, and inclusion and exclusion rules.
 2. Record a reproducible search protocol: databases or venues, queries, date searched, citation chaining, and coverage limits.
 3. Locate seminal work, the closest recent work, major reviews, and credible counter-streams. Follow backward and forward citations from the closest sources.

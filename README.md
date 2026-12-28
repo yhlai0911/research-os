@@ -12,7 +12,7 @@ Research OS 是一套可組合的 Agent Skills，用來把一個主題、方向�
 
 **版本與安裝：**本文件說明 v2 六步主線、雙語操作與選用領域擴充。以下指令使用 `main`；安裝後請以 receipt 的 source commit 確認實際版本。既有 v1.1 使用者請先閱讀 [升級指南](docs/MIGRATION-v2.md)。
 
-**同一個 repository，核心與選用擴充分開。**預設仍安裝 43 個通用核心 skills，適用於不同學科。金融與社會科學的額外檢查放在本 repo 內獨立、需明確選用的 [finance-social-science profile（繁體中文）](profiles/finance-social-science/README.zh-TW.md)／[English](profiles/finance-social-science/README.md)。它不是另一個 repo，不會預設安裝或自動套用到其他研究。
+**43 個核心技能、4 個選用領域、12 種主題做法。** [學術研究與寫作指南](docs/ACADEMIC_FRAMEWORK.zh-TW.md)說明如何裝入金融社科、教育心理、資訊工程或人文歷史模組。專案可指定主領域與輔助領域，沿用到發想、立題、搜尋、資料建立、計畫書、論文章節及驗收。
 
 ## 語言與說明
 
@@ -111,7 +111,7 @@ uv run python scripts/verify_install.py
 
 助理可交給 `render-research-deliverable`，將實際表格與段落產生為自包含 HTML：依真實輸入提供排序、篩選、同步圖表、高亮及前後修訂對照。回覆是「簡短說明 → 真實產物標題與可開啟連結 → 下一步」；先產檔與驗證目標，缺檔或交付不可用就明說。本機路徑／localhost 不冒充跨裝置網址，沒有兩版文字也不造對照。
 
-`research-writing` 與 `to-paper` 要求專業學術散文、完整論證鏈、已核實文獻與 APA 書目、編號方程式及符號／單位定義。正文使用學科語言；程式、技能和操作資訊另放技術附錄，AI 協助按適用規範揭露。中文採清楚精確與術語一致的原則，不宣稱中文正式符合英文 ASD-STE100，也不靠固定篇數或字數湊完整度。
+`research-writing` 與 `to-paper` 要求專業學術散文、完整論證鏈、已核實文獻與符合指定格式的書目。引用優先依使用者、學校和期刊規定，再參考領域慣例，通用預設為 APA。使用方程式時要編號並定義符號及單位。正文使用學科語言；程式、技能和操作資訊另放技術附錄，AI 協助按適用規範揭露。中文採清楚精確與術語一致的原則，不宣稱中文正式符合英文 ASD-STE100，也不靠固定篇數或字數湊完整度。
 
 正式論文交付含可編輯 `.tex`／`.bib`、必要圖表、**同版來源真正 LaTeX 編譯的 PDF**、編譯與引用檢查、首次全頁視覺 QA 及重現來源包。HTML 或 Word 轉 PDF 不能取代 LaTeX。Git、uv 與 agent 宿主用於安裝；瀏覽器、統計套件、LaTeX 引擎、Biber 與中文字型則按實際任務提供，安裝 skills 不會一併供應或授權它們。詳見[閱讀頁、論文與工具需求](docs/DELIVERABLES.zh-TW.md)。
 

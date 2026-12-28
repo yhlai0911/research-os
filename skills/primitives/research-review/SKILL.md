@@ -7,12 +7,12 @@ description: "Review research as a skeptical journal panel across contribution, 
 
 Ask what would make a skeptical reviewer **reject** the work. Keep the six review axes independent so strength on one axis cannot hide failure on another.
 
-For academic manuscript targets, also read the shared [academic-prose contract](../research-writing/references/academic-prose.md). Check connected argument, clear referents, consistent precise terms, the applicable citation style (APA by default), and preserved uncertainty. Flag slide-like prose and unsupported ASD-STE100 compliance claims with locations and concrete repairs; retain necessary tables, equations, hypotheses, method steps and actionable review structures. A fixed sentence length or controlled-English word list is not an academic acceptance gate, and polished prose cannot offset a validity failure.
+For academic manuscript targets, also read the shared [academic-prose contract](../research-writing/references/academic-prose.md). Check connected argument, clear referents, consistent precise terms, the applicable citation style (APA when no field or destination style applies), and preserved uncertainty. Flag slide-like prose and unsupported ASD-STE100 compliance claims with locations and concrete repairs; retain necessary tables, equations, hypotheses, method steps and actionable review structures. A fixed sentence length or controlled-English word list is not an academic acceptance gate, and polished prose cannot offset a validity failure.
 
 ## Pin the review target
 
 1. Resolve `.research/config.yaml` per [writeback-protocol.md](../research-workspace-contract/references/writeback-protocol.md). Stop with `blocked: research_workspace_not_initialized` when it is absent or invalid.
-2. Resolve the canonical context, claims, briefs, maps, papers, proposals, reviews, pilots, and decisions paths from that file. Treat paths such as `.research/CONTEXT.md` and `.research/evidence/claims.yaml` only as baseline defaults; never probe them before resolution.
+2. Resolve the canonical context, claims, briefs, maps, plans, papers, proposals, reviews, pilots, and decisions paths from that file. Treat paths such as `.research/CONTEXT.md` and `.research/evidence/claims.yaml` only as baseline defaults; never probe them before resolution.
 3. Select one review mode:
    - **full-target** for a first review of one immutable paper, proposal, brief, model, or result set; or
    - **comparison** for a revision, response-to-review, or any request to review changes.
@@ -23,6 +23,8 @@ For academic manuscript targets, also read the shared [academic-prose contract](
 Preserve the resolved claims registry's `schema_version`, declared `statuses`, existing claim IDs, status history, and unrelated entries. Use only statuses already declared by that registry; keep axis and overall review verdicts in the review rather than adding them as claim statuses.
 
 ## Run six independent attacks
+
+Apply the [academic study workflow](../research-workspace-contract/references/study-workflow.md) at review. Inspect field-specific evidence and the actual genre, including contested interpretations, failed tests and conflicts between subfields. Challenge convention-based assumptions. Test the required functions even if chapter titles differ.
 
 Review these axes in separate contexts or parallel subagents when available. In comparison mode, every axis must acknowledge the same packet ID and hash and may inspect unchanged context only to understand a changed item:
 

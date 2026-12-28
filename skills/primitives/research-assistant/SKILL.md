@@ -19,6 +19,8 @@ Standalone translation, proofreading or formatting stays with that request and d
 
 ## Select and delegate
 
+For academic missions, apply the [academic study workflow](../research-workspace-contract/references/study-workflow.md) before choosing the entry point. Carry the selected field, topic track, evidence routes, actual destination and relevant conventions into every handoff. On return inspect how the receiving skill applied them. A field choice alone never triggers a separate user-only audit.
+
 Read [workflow-delegation.md](references/workflow-delegation.md) before transferring a task, and [bounded-delegation.md](references/bounded-delegation.md) for the actual authority boundary. The user's current research request and still-valid grants authorize route selection; a new named command is not required at every stage. They do not authorize a new research decision, expense or external action.
 
 The delegated entrypoints are $research-setup, $research-1-grill, $research-2-brief, $research-3-falsify, $research-4-tasks, $research-5-run, $research-6-review, $research-save, $to-plan, $to-proposal and $to-paper. Resolution belongs to $research-workspace-contract; supplementary reading views belong to $render-research-deliverable. Select only what the current need and grant require.

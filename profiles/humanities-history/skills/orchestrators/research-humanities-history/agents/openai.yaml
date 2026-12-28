@@ -1,0 +1,6 @@
+interface:
+  display_name: "Humanities and History"
+  short_description: "Trace sources, interpretations and archival limits"
+  default_prompt: "Use $research-humanities-history to review my corpus, interpretations and evidence boundaries."
+policy:
+  allow_implicit_invocation: false

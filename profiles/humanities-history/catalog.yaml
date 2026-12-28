@@ -1,0 +1,10 @@
+version: "0.1.0"
+profile: humanities-history
+requires_core: "2.0.0"
+skills:
+  - name: research-humanities-history
+    bucket: orchestrators
+    invocation: user
+    display_name: "Humanities and History"
+    short_description: "Trace sources, interpretations and archival limits"
+    default_prompt: "Use $research-humanities-history to review my corpus, interpretations and evidence boundaries."

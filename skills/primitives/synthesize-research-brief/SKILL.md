@@ -17,6 +17,8 @@ Call `$research-workspace-contract` only when the surrounding workflow carries e
 
 ## Prove readiness
 
+Use the [academic study workflow](../research-workspace-contract/references/study-workflow.md) to preserve the active fields, track, evidence routes, operational conventions and justified exceptions with the mission. Adapt the contract to the discipline. For example, map an interpretive question to its corpus, source criticism and rival reading instead of imposing a numeric estimand.
+
 Build a source table mapping each prospective section to:
 
 - verified evidence claim IDs;

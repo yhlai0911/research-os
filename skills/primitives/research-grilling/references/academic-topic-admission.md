@@ -14,11 +14,11 @@ For example, “Why is cash tight when sales grow?” is a puzzle. Giving it a n
 
 For each serious candidate, retain a compact comparison with:
 
-- a concrete managerial/financial decision problem and audience;
+- a concrete scholarly puzzle, interpretive disagreement, design problem or practical decision and its audience;
 - the closest original domestic/international scholarship relevant to this setting; verify bibliographic facts and label full text read, abstract only or bibliographic record only;
 - what prior work already answers, what remains uncertain, and the bounded contribution this project could actually make; do not equate “related literature exists”, “a newer sample” or “no paper found” with a gap;
-- construct definitions, units and observable measures; the proposed association or mechanism and at least one rival account or condition that could refute it;
-- the actual evidence source, access conditions and a small obtained/parsed sample or equivalent primary-source check of the required fields, periods and unit; a data portal's metadata is not proof of a usable research sample;
+- definitions, relevant units, witnesses or theoretical objects, proposed inference and a credible rival account or counterexample;
+- the actual evidence source and access conditions, with a small obtained/parsed sample, an inspected passage or an equivalent check of the theoretical premises as appropriate; a data portal's metadata is not proof of a usable research sample;
 - an inferential route appropriate to the question, material measurement/selection threats, scope and attainable resources;
 - a proposed academic title whose wording matches those verified bounds, or `title: unresolved` with the missing prerequisite.
 

@@ -26,6 +26,8 @@ After generating and inspecting an artifact, give a brief source-supported expla
 
 ## Pass the truth gate
 
+For academic outputs, apply the [academic study workflow](../research-workspace-contract/references/study-workflow.md) at writing. Distinguish academic plans, funding applications, blueprints and manuscripts. Map field conventions to the actual destination, including its evidence tense and required sections. Pass this mapping and target path to the writing skill.
+
 Build a source matrix for every section:
 
 | Needed statement | Source artifact or claim ID | Evidence state | Allowed wording |
@@ -49,7 +51,7 @@ Use the selected output profile. Keep the Research Brief's question, constructs,
 
 Invoke `$research-writing` for evidence-led academic prose. Invoke `$citation-audit` before finalizing factual claims and references. Invoke `$research-review` when the artifact claims submission, funding, or decision readiness. In revision mode, pass the identical frozen comparison packet to both; never let separate reviewers reconstruct different deltas.
 
-For academic plans, proposals, blueprints and manuscripts, apply the shared [academic-prose contract](../research-writing/references/academic-prose.md) by default in the requested language. Render the body as a connected scholarly argument, preserve necessary technical structures and claim strength, and use APA unless a supplied citation style takes precedence. Do not turn the ASD-STE100 clarity adaptation into a compliance claim or rigid English-language restrictions.
+For academic plans, proposals, blueprints and manuscripts, apply the shared [academic-prose contract](../research-writing/references/academic-prose.md) by default in the requested language. Render the body as a connected scholarly argument, preserve necessary technical structures and claim strength, and honor the selected citation style with APA as the generic fallback. Do not turn the ASD-STE100 clarity adaptation into a compliance claim or rigid English-language restrictions.
 
 Use the user's requested language and verified venue conventions. For a paper blueprint, manuscript or degree thesis, apply [scholarly-delivery.md](../research-writing/references/scholarly-delivery.md): deliver editable LaTeX, a PDF actually compiled from that source, bibliography files, build evidence, visual QA and the source package. A Word-converted or directly drawn PDF does not meet this contract. Markdown can be an input/review aid; register an accepted format migration under the same paper identity without erasing prior sources. If a supplied requirement conflicts, resolve it explicitly rather than silently substituting a renderer. Other profiles retain their requested format or default to Markdown. Do not create DOCX, slides, budgets, forms, or submission packages unless requested.
 

@@ -26,6 +26,8 @@ Use **tracer study** as the leading concept. Decompose a ready research brief in
 
 ## Stage 1 — Trace obligations
 
+Use the design and analysis checks in the [academic study workflow](../../primitives/research-workspace-contract/references/study-workflow.md) to turn applicable domain risks into evidence tasks and predeclared checks. Distinguish a proposed collection protocol from authority to execute it.
+
 Extract every obligation from the brief: claim, evidence requirement, dataset, construct, estimand, method, falsifier, ethical control, reproducibility artifact, and output. Give each a stable identifier and link it to its canonical source.
 
 **Complete when:** every brief obligation is represented exactly once and missing prerequisites are explicit.

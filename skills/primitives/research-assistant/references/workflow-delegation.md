@@ -20,6 +20,8 @@ Do not select a successor solely because the preceding skill wrote a file. Inspe
 
 ## Make a real transfer
 
+If preflight returns `study`, include those project-selected conventions and hashes in the transfer. Recompose at the requested stage and actual destination, especially after distinguishing a blueprint from a manuscript. For an explicit one-off override use the requested selection and leave saved choices intact. A missing project module blocks the dependent adaptation, while setup and saving remain available.
+
 When assigning or receiving workpackages, apply the [workpackage gates](../../research-workspace-contract/references/workpackage-gates.md). Pass the pinned version, dependencies, writer, reviewer and tests. On return, report what was observed, which branch can proceed and who owns the next action. Preserve negative findings even when execution finished successfully.
 
 Read the selected full SKILL.md and applicable references, then transfer the original user input, objective, scope, accepted choices, unresolved questions, input identities, allowed local operations, stop conditions and expected artifact/readback. A supported independent agent or native skill interface can receive this task. Where no native skill API exists, explicitly execute the loaded receiving discipline as a separate instruction-followthrough phase and retain its actual operations and outputs. Never present that as native invocation. A denied native operation or file read is a stop for that action, not a reason to use this fallback.

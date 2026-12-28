@@ -1,0 +1,6 @@
+interface:
+  display_name: "Computing and Engineering"
+  short_description: "Check datasets, baselines, benchmarks and replication"
+  default_prompt: "Use $research-computing-engineering to audit my computing or engineering evaluation and reporting."
+policy:
+  allow_implicit_invocation: false

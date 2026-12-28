@@ -15,6 +15,8 @@ Run `$falsification-first` against the central claims of the current canonical R
 
 ## Prerequisite
 
+Use the design checks in the [study workflow](../../primitives/research-workspace-contract/references/study-workflow.md). For interpretive work state which source conflict or counter-reading would force a revision. For theoretical work use a counterexample or invalid derivation. A numerical cutoff is required only where justified.
+
 This wrapper requires a current canonical Research Brief. When the workspace or the brief is missing, stop with the exact prerequisite and recommend `research-2-brief`, or `research-auto` for end-to-end development. It never initializes the workspace, synthesizes a missing brief, or invokes another user-invoked skill.
 
 ## Report to the user
