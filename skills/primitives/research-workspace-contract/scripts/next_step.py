@@ -92,7 +92,7 @@ def next_step(record, root=None):
         if key == "direction":
             scan = record.get("scan")
             if not scan:
-                return step("scan", "research", "小範圍查證相近文獻和資料，再比較可行題目。")
+                return step("scan", "research", "調查相近研究與反例，驗證缺口及資料，再獨立評估不同方案。")
             if not isinstance(scan, dict) or not all(nonempty(scan.get(k)) for k in ("literature", "data")):
                 raise ValueError("record both literature and evidence feasibility")
             if scan.get("basis") != fingerprint(basis):

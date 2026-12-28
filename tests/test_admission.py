@@ -37,8 +37,9 @@ def evidence():
     }
 
 
-def test_beginner(call):
-    q = call("open", "我是新手，不會寫碩士論文")
+@pytest.mark.parametrize("text", ["我是新手，不會寫碩士論文", "財金碩士，完全沒寫過論文，從哪裡開始？"])
+def test_beginner(call, text):
+    q = call("open", text)
     assert q["intake_required"]
     assert call("open", "定題", actor="B")["action"] == "intake"
 
@@ -53,6 +54,16 @@ def test_no_early_choice(call, prompt):
     assert call("open", prompt, actor="other")["required"] == "landscape"
     with pytest.raises(ValueError):
         call("intake", "course reset")
+
+
+def test_direction_change(call):
+    call("intake", "master old")
+    q = call("open", "我想換題")
+    for text in ["2", "現在想探討不同問題", "1", "確認"]:
+        q = call("reply", text, task=q["seq"])
+    assert call("open", "查文獻")["action"] == "intake"
+    call("intake", "master new")
+    assert call("status")["admission"]["next"] == "landscape"
 
 
 def test_order(call, tmp_path):

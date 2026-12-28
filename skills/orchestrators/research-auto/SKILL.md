@@ -23,7 +23,8 @@ When explicitly invoked from a `research-assistant` handoff, inspect its pinned 
 Use [research dialogue](../../primitives/research-workspace-contract/references/research-dialogue.md)
 before a new writing mission and at every decision point. Ask first whether
 the researcher wants a plan or paper if unknown. Wait for the reply. Then
-clarify one need at a time. Require a chosen direction before scouting,
+clarify one need at a time. Require a confirmed direction before the
+[literature-first review](../../primitives/research-assistant/references/admission.md),
 and a selected question before launching the full study. Respect explicit
 bounded delegation. Reuse known answers and accepted work on resumption.
 

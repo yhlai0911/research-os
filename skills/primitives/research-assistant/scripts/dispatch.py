@@ -192,7 +192,8 @@ def transact(db, root, op, text="", actor="", task=0, files=(), depends=()):
                 return commit_event(db, dict(e, op="routing", action="wait",
                                              waiting=s["waiting"], topic_questions=s["topic_questions"]))
             if r["action"] != "inspect":
-                return commit_event(db, dict(e, op="routing", **r))
+                return commit_event(db, dict(e, op="routing", intake_required=bool(
+                    not gate and r["action"] == "clarify" and admission.need_intake(text)), **r))
             if not gate and (admission.need_intake(text) or
                              any(row.get("intake_required") for row in events)):
                 if r["need"] not in ("guide", "setup", "contract", "status", "handoff"):
@@ -202,6 +203,8 @@ def transact(db, root, op, text="", actor="", task=0, files=(), depends=()):
                 step = gate["next"]
                 chain = list(gate["completed"].values())
                 depends = list(dict.fromkeys([*depends, *chain]))
+                if step == "intake" and r["need"] not in ("guide", "setup", "contract", "status", "handoff"):
+                    return commit_event(db, dict(e, op="routing", action="intake", intake_required=True))
                 if step != "ready" and r["need"] not in admission.SUPPORT:
                     if r["need"] != gate["need"] or any(
                             tasks[k].get("stage") == step for k in s["pending"]):

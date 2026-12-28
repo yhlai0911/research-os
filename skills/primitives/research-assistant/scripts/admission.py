@@ -15,7 +15,8 @@ LEVELS = {"course", "master", "doctoral", "journal", "proposal", "other"}
 
 
 def need_intake(text):
-    return (re.search(r"新手|從零|不會寫|不知道怎麼|沒題目|beginner|no topic|from scratch", text, re.I)
+    return (re.search(r"新手|從零|不會寫|沒寫過|沒(?:有)?經驗|不知道怎麼|沒題目|"
+                      r"beginner|never written|no topic|from scratch", text, re.I)
             and re.search(r"論文|計[畫劃]書|thesis|dissertation|proposal", text, re.I))
 
 
@@ -23,6 +24,8 @@ def progress(events, tasks, stale):
     start = next((e for e in reversed(events) if e.get("op") == "intake"), None)
     if not start:
         return {}
+    if any(e.get("action") == "reassess-scope" for e in events[start["seq"]:]):
+        return dict(next="intake", need=None, intake=start["seq"], completed={}, approved=False)
     state = dict(level=start["level"], direction=start["text"], intake=start["seq"],
                  completed={}, options=[], choice=None, next="landscape", approved=False)
     for e in events[start["seq"]:]:
