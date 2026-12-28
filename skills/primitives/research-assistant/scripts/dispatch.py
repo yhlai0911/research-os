@@ -15,7 +15,8 @@ import admission
 # Ordered, explainable bilingual cues. A named user-only skill still needs a direct call.
 CUES = {
     "equation": "推導方程|推導公式|derive.*equation",
-    "anchoring": "三種設計|候選方案|候選題目|比較選題方案|topic alternatives|three designs",
+    "anchoring": (r"(?:三|3)(?:種|個|條|套)(?:不同的?)?(?:研究)?(?:設計|方案|路線|題目)"
+                  r"|候選方案|候選題目|比較選題方案|topic alternatives|three (?:research )?designs"),
     "loop": "反覆失敗|重複卡關|repeated failure",
     "venue": "期刊適配|選刊|journal fit",
     "synthesize": "彙整簡報|合併研究簡報|synthesize brief",
@@ -41,7 +42,7 @@ CUES = {
     "measurement": "操作定義|衡量|operationali[sz]",
     "mechanism": "理論機制|mechanism",
     "failure": "否證|證偽|falsif",
-    "gap": "研究缺口|research gap",
+    "gap": "研究缺口|文獻缺口|research gap|literature gap",
     "value": "研究貢獻|contribution",
     "rights": "重現性|資料授權|研究倫理|reproducib|ethics",
     "fact": "查證|核實|verify a claim",
@@ -71,6 +72,13 @@ def choose(text):
         if "equation" in matches and "method" in matches and not re.search(
                 CUES["method"], text.replace("估計量", ""), re.I):
             matches.remove("method")
+        # A gap audit names both the action and object. Keep distinct tasks ambiguous.
+        remainder = re.sub(r"(?:審查|稽核|核對)?(?:研究|文獻)缺口|(?:review )?literature gaps?",
+                           "", text, flags=re.I)
+        if "gap" in matches:
+            for key in ("survey", "review"):
+                if key in matches and not re.search(CUES[key], remainder, re.I):
+                    matches.remove(key)
         if "scope" in matches and ("review" in matches or "anchoring" in matches):
             matches.remove("scope")
         # A generic noun alone should not obscure a specific bounded request.

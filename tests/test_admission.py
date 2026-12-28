@@ -58,6 +58,21 @@ def test_no_early_choice(call, prompt):
         call("intake", "course reset")
 
 
+@pytest.mark.parametrize("text,need", [
+    ("比較三種研究設計", "anchoring"),
+    ("避免第一個設計的錨定，從同一方向獨立產生三條研究路線", "anchoring"),
+    ("Compare three research designs", "anchoring"),
+    ("審查文獻缺口，分別以台灣與國際最接近替代研究反駁三個主張", "gap"),
+    ("review literature gaps", "gap"),
+])
+def test_field_prompts(text, need):
+    assert d.choose(text)["need"] == need
+
+
+def test_combined_gap_request():
+    assert d.choose("先找文獻，再審查文獻缺口")["action"] == "clarify"
+
+
 def test_direction_change(call):
     call("intake", "master old")
     q = call("open", "我想換題")
