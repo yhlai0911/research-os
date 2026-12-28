@@ -5,6 +5,11 @@ description: Claim and execute one eligible research workpackage with bounded au
 
 # Step 5 - Run a Task
 
+Before fitting any design affected by both selection and value repairs, require
+[matched-sample evidence](../../primitives/data-feasibility/SKILL.md) for input
+and effective estimation keys. Document why any missing contrast is infeasible.
+Preserve both effects for review and restrict conclusions accordingly.
+
 > **Mainline step 5 of 6.** Open the first response by telling the user where they are: previous step `research-4-tasks`, next step `research-6-review`.
 
 Use **claim** as the leading concept. Execute exactly one unblocked vertical research slice, prove its result, and update the frontier without letting two agents perform the same package.

@@ -5,6 +5,10 @@ description: "Verify that citations exist, are primary where appropriate, and en
 
 # Citation Audit
 
+For working papers, trace each claim to the edition actually read using
+[publication families](../literature-landscape/references/editions.md).
+Keep abstract-only support provisional and flag edition drift.
+
 Test **entailment** at claim level. A real citation passes only when the cited source supports the exact scope, population, direction, timing, and strength of the sentence.
 
 ## Pin the audit target

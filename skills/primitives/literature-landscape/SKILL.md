@@ -5,6 +5,10 @@ description: "Map a literature into theories, mechanisms, methods, data, finding
 
 # Literature Landscape
 
+When journal text is unavailable, follow the [edition trail](references/editions.md)
+before relying on the abstract. Send edition-specific locators, access and
+differences to citation audit, design, writing and reviewers.
+
 Distinguish search exhaustion from evidence sufficiency. A zero-screen search
 requires new vocabulary, a different collection or explicit unresolved access.
 For a degree mission identify the nearest rival, a local or contrary witness and

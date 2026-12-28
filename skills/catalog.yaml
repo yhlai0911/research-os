@@ -61,7 +61,7 @@ skills:
     display_name: "Research Assistant"
     short_description: "Select research workflows and guide each verified next step"
     default_prompt: "Use $research-assistant to inspect my research state, select the appropriate Research OS skill, and guide me through its work within my stated scope."
-    description: "Guide a researcher through Research OS by selecting, delegating to, and checking the applicable workflow. Use for research help from no topic, an idea, existing data, a draft or a continuation; exclude standalone translation, proofreading, formatting and unrelated tasks."
+    description: "Guide a researcher through Research OS by selecting, delegating to, and checking the applicable workflow. Use for research help from no topic, an idea, existing data, a draft or a continuation, including 我不會寫論文, 想做研究, 計畫書從哪開始 and 接續上次研究. Recover pending questions before handoff. Exclude standalone translation, proofreading, formatting and unrelated tasks."
 
   # ---- one-time setup ----
 

@@ -1,9 +1,13 @@
 ---
 name: research-assistant
-description: "Guide a researcher through Research OS by selecting, delegating to, and checking the applicable workflow. Use for research help from no topic, an idea, existing data, a draft or a continuation; exclude standalone translation, proofreading, formatting and unrelated tasks."
+description: "Guide a researcher through Research OS by selecting, delegating to, and checking the applicable workflow. Use for research help from no topic, an idea, existing data, a draft or a continuation, including 我不會寫論文, 想做研究, 計畫書從哪開始 and 接續上次研究. Recover pending questions before handoff. Exclude standalone translation, proofreading, formatting and unrelated tasks."
 ---
 
 # Research Assistant
+
+For natural-language missions use the [dispatch and recovery protocol](references/dispatch.md)
+at intake and on every material handoff. Preview the actual request before
+substituting any skill name. Recover existing questions and decisions first.
 
 For full missions apply [ownership, stops and return](../research-workspace-contract/references/mission.md)
 and [operation records](references/operations.md). Use the [trigger table](assets/signals.tsv)

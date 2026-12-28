@@ -5,6 +5,11 @@ description: "Review research as a skeptical journal panel across contribution, 
 
 # Research Review
 
+At first submission request code, source and edition registers, correction and
+sample bridges, model settings, rights, rebuild command and output fingerprints.
+Where any are unavailable record the specific scope left unverified. Challenge
+selection versus substitution separately and verify working-paper attribution.
+
 For degree or independent review use [academic calibration](references/level.md)
 and the [original-question challenge](../research-workspace-contract/references/mission.md).
 For evidence-bearing checks add --require-evidence to check_review.py. Each axis
