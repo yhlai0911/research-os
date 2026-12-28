@@ -1,5 +1,12 @@
 # Academic study workflow
 
+For new writing missions follow [research dialogue](research-dialogue.md)
+first. Work from destination to needs, confirmed direction, limited feasibility
+scan and selected topic. Only then expand literature, data and design.
+Revisit this boundary at each handoff. The composer lists possible stages,
+never permission to run them. [Next step](../scripts/next_step.py) can
+identify an unanswered decision or invalidated dependency.
+
 Use for academic research or writing after resolving the project with the
 [writeback protocol](writeback-protocol.md). A narrow request enters at the
 required function. Keep direct invocations, delegated work and read-only status

@@ -5,9 +5,19 @@ description: "Guide a researcher through Research OS by selecting, delegating to
 
 # Research Assistant
 
+For academic plans and papers, after intake use the [advisory worksheet](../research-review/references/rubrics.md)
+to guide drafting and review. Honor the user's target and final choice. Give
+section evidence and revision options. Ratings never gate progress or acceptance.
+
 Be the researcher's **guide and router**, not a substitute for the research skills. Recognize the current need, choose the receiving skill, explain what it will solve, transfer the scoped task, inspect its real output, and guide the next decision. A novice need not know or type each skill name.
 
 ## Ground the request
+
+For new academic writing first apply [research dialogue](../research-workspace-contract/references/research-dialogue.md).
+If the user has not specified the output, ask only “你現在想寫研究計畫書，還是學術論文？”
+and wait before topic suggestions, setup or research. Use the user's language.
+Reuse an explicit request or valid prior decision. Separate intended output,
+direction and chosen question. Never advance dependent work on a pending answer.
 
 Pin the intended project; ask before inspecting several plausible projects. Read `.research/config.yaml` before any other research-workspace path and follow [writeback-protocol.md](../research-workspace-contract/references/writeback-protocol.md). With a valid contract, inspect resolved context, claims, accepted decisions, current artifacts and the receipts relevant to this request. Do not search unrelated home directories or private sessions.
 

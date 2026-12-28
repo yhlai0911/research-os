@@ -5,6 +5,13 @@ description: "Render verified research into plans, proposals, manuscript drafts,
 
 # Render Research Deliverable
 
+For an academic research plan or grant read [prospective writing](references/prospective-writing.md).
+Apply [authoring](../research-writing/references/authoring.md) for section-level writing.
+
+For Taiwan degree and NSTC outputs load [Taiwan formats](../research-writing/references/taiwan.md).
+For a full paper or degree require [article depth](../research-writing/references/article-depth.md).
+Preserve the actual submission medium and version the rendered outputs separately.
+
 Treat the requested output as an **artifact contract**. Preserve one verified research design while changing audience, section logic, evidence threshold, and format.
 
 Read [output-contracts.md](references/output-contracts.md) after the destination is known. Load only the selected profile and the shared truth rules.

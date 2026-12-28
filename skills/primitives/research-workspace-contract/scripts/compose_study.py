@@ -90,6 +90,9 @@ def selections(args):
 
 
 def compose(core, args):
+    guide = getattr(args, "style_guide", None)
+    if guide and (not guide.is_file() or not guide.stat().st_size):
+        raise ValueError("expected a readable, nonempty style guide")
     modules = {}
     versions = {}
     practices = {}
@@ -140,7 +143,13 @@ def compose(core, args):
             row["workflow"] = destination["skill"]
             row["deliverable"] = destination["deliverable"]
             row["results_rule"] = destination["analysis"]
-            if args.destination == "paper" and modules:
+            if guide:
+                row["style_guide"] = {"filename": guide.name,
+                                      "sha256": hashlib.sha256(guide.read_bytes()).hexdigest(),
+                                      "compliance_verified": False}
+            if args.destination == "paper":
+                row["depth_check"] = "research-writing/scripts/check_depth.py"
+            if args.destination == "paper" and modules and not guide:
                 writing = CONTRACT.parent / "research-writing"
                 catalog = writing / "references/manuscripts.json"
                 data = catalog.read_bytes()
@@ -150,8 +159,8 @@ def compose(core, args):
                 if choices:
                     row["manuscript"] = {
                         "module": primary,
-                        "draft_default": choices[0],
-                        "available": choices,
+                        "draft_default": "academic",
+                        "available": ["academic", *choices],
                         "catalog_sha256": hashlib.sha256(data).hexdigest(),
                         "rule": "User and verified venue first. Confirm stage, language and identity policy before drafting.",
                     }
@@ -170,6 +179,7 @@ def main():
     core = json.loads(FRAMEWORK.read_text(encoding="utf-8"), object_pairs_hook=unique_object)
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--destination", choices=core["destinations"])
+    parser.add_argument("--style-guide", type=Path, help="Record a user-provided style reference")
     parser.add_argument("--data", action="append", default=[], choices=core["data_routes"])
     parser.add_argument("--stage", action="append", default=[], choices=core["stages"])
     selection = parser.add_mutually_exclusive_group()

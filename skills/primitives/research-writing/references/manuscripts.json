@@ -1,4 +1,16 @@
 {
+  "academic": {
+    "module": "*",
+    "venue": "General academic draft",
+    "stage": "internal research",
+    "sources": ["https://owl.purdue.edu/owl/research_and_citation/apa_style/apa_formatting_and_style_guide/general_format.html"],
+    "rules": "Local working choices only. A4, serif, 12 pt, page numbers, readable spacing. Adapt headings and citations to the field.",
+    "manual": "Verify the argument, title, abstract, exhibits, references and pagination. No venue-specific rules apply by default.",
+    "anonymous": false,
+    "columns": 1,
+    "body_page": 1,
+    "minimum_pt": 12
+  },
   "finance-review": {
     "module": "finance-social-science",
     "venue": "Review of Financial Studies",

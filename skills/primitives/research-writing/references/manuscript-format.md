@@ -1,5 +1,8 @@
 # Field, venue and review stage
 
+First read [writing decisions](journal-practice.md) for a full paper.
+For Taiwanese degrees or an NSTC application switch to [Taiwan formats](taiwan.md).
+
 For full paper drafts, resolve the brief, primary discipline, document class,
 language, venue, stage and identity policy before typesetting. Use the current
 user or institution template and verified target rules first. Resolve conflicts
@@ -14,9 +17,15 @@ anonymous acknowledgments, ethics clearance or disclosures.
 
 ## Draft defaults
 
-When no venue is specified, choose the primary module's first preset. These
+When no venue or guide is specified, use the general academic draft. Do not
+wait for style input. Use legible serif text, ordinary paragraphs, page
+numbers, clear exhibits and a field-appropriate managed citation system.
+The headings in academic.tex are prompts, not a mandatory IMRaD sequence.
+For a supplied guide, pin its hash with compose_study.py --style-guide and
+apply its actual instructions manually, without running active content.
+Use a venue preset only on explicit selection. These
 are original working templates for authors, not official publisher files.
-The finance default borrows the RFS anonymous review layout. Letter paper,
+The optional finance-review profile borrows the RFS anonymous review layout. Letter paper,
 one-inch margins, 12 pt serif and a numbered structure are local choices.
 Chinese finance templates use Noto Serif CJK TC with Liberation Serif for
 italics. English journal word limits cannot be verified by counting Chinese
@@ -60,7 +69,9 @@ uses natbib and plainnat for author-date drafting only. Verify journal-specific
 punctuation separately. Education and history require enabling the marked
 biblatex/Biber lines for substantive work, including APA references or managed
 footnotes. IEEE uses the installed IEEEtran class and bibliography via pdfLaTeX.
-Other templates use XeLaTeX. Install missing dependencies or flag a blocked
+Other templates use XeLaTeX. If Biber is unavailable, an approved managed
+BibTeX alternative may support a draft. Check punctuation and coverage by
+hand and explicitly leave exact style compliance open. Install missing dependencies or flag a blocked
 build. The build fixes the PDF timestamp for reproduction. Record actual run
 times separately. Preserve the first log even on failure.
 

@@ -5,6 +5,11 @@ description: "Resolve a research decision tree through one-question-at-a-time in
 
 # Research Grilling
 
+For research writing apply [research dialogue](../research-workspace-contract/references/research-dialogue.md).
+Start with the intended deliverable. Separate the user's broad direction
+from acceptance of a bounded topic. Pause on a required answer and resume
+from that branch. Do not silently replace a question after discovering a gap.
+
 Resolve a **decision tree** one dependency at a time. Investigate facts; reserve questions for choices that require human judgment.
 
 When selecting a degree-thesis topic, use [academic-topic-admission.md](references/academic-topic-admission.md) before asking for acceptance of the resolved idea. Do not confuse an interesting puzzle, a research question and a supported academic working title.

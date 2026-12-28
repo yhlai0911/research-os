@@ -5,6 +5,13 @@ description: Convert a verified Research Brief into an executable academic resea
 
 # To Research Plan
 
+For academic plans and papers, after intake use the [advisory worksheet](../../primitives/research-review/references/rubrics.md)
+to guide drafting and review. Honor the user's target and final choice. Give
+section evidence and revision options. Ratings never gate progress or acceptance.
+
+Use [prospective writing](../../primitives/render-research-deliverable/references/prospective-writing.md)
+to write the actual academic plan. Do not require completed findings.
+
 Run `$render-research-deliverable` with:
 
 - destination: `academic research plan`;

@@ -122,7 +122,7 @@ def inspect(pdf, profile, spec, rebuilt=None):
     if not sizes or median(sizes) < spec["minimum_pt"] - .25:
         findings.append("body-size-or-insufficient-sample")
     if spec["columns"] == 1:
-        threshold = 18 if profile == "finance-jf" else 22
+        threshold = 18 if profile in ("finance-jf", "academic") else 22
         if not leading or median(leading) < threshold:
             findings.append("leading-or-insufficient-sample")
     comparison = None

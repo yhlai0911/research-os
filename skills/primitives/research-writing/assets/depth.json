@@ -1,0 +1,42 @@
+{
+  "genre": "article",
+  "target_sha256": "<main.tex SHA-256>",
+  "sections": {
+    "question": {
+      "status": "partial",
+      "anchor": "<unique source text>",
+      "evidence": "<source or exhibit and locator>",
+      "assessment": "<what was checked or still missing>"
+    },
+    "literature": {
+      "status": "partial",
+      "anchor": "<unique source text>",
+      "evidence": "<source or exhibit and locator>",
+      "assessment": "<what was checked or still missing>"
+    },
+    "design": {
+      "status": "partial",
+      "anchor": "<unique source text>",
+      "evidence": "<source or exhibit and locator>",
+      "assessment": "<what was checked or still missing>"
+    },
+    "evidence": {
+      "status": "partial",
+      "anchor": "<unique source text>",
+      "evidence": "<source or exhibit and locator>",
+      "assessment": "<what was checked or still missing>"
+    },
+    "counterargument": {
+      "status": "partial",
+      "anchor": "<unique source text>",
+      "evidence": "<source or exhibit and locator>",
+      "assessment": "<what was checked or still missing>"
+    },
+    "implications": {
+      "status": "partial",
+      "anchor": "<unique source text>",
+      "evidence": "<source or exhibit and locator>",
+      "assessment": "<what was checked or still missing>"
+    }
+  }
+}

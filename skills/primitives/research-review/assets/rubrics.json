@@ -1,0 +1,22 @@
+{
+  "paper": {
+    "question": "Does the title and abstract state a question, population or corpus, actual answer and its boundary? What changes if the answer is true?",
+    "literature": "Does the introduction resolve a tension among the closest studies? Identify the precise increment, including replication or reinterpretation.",
+    "design": "Can a reader reconstruct the comparison, estimand or interpretive move and see how a rival account could prevail?",
+    "evidence": "Can the reader trace selection, provenance, measurement, omissions, permissions and analytical steps to actual materials?",
+    "findings": "Do results build an argument with concrete magnitudes or quotations, denominators or context, uncertainty and adverse cases?",
+    "discussion": "Which interpretation survives the strongest rival? What changes under sensitivity checks or another reading and what remains unknown?",
+    "conclusion": "Does the conclusion answer the opening question at the supported scale and state a bounded implication and next discriminating test?",
+    "integrity": "Are claims, citations, tables, ethical disclosures, accessible evidence and reproducibility consistent throughout the rendered work?"
+  },
+  "plan": {
+    "question": "Is a consequential problem narrowed to an answerable question and a decision the audience can make?",
+    "literature": "Do the nearest domestic and international findings expose an unresolved tension and distinguish the proposed contribution?",
+    "design": "Does each aim map to evidence, an executable method, an adverse result and an alternative interpretation?",
+    "evidence": "Are access, rights, sampling, measurement, consent, data management and fallback materials realistic and verifiable?",
+    "feasibility": "Can personnel, dependencies, milestones and resources support the work? What failure would trigger a specific change?",
+    "outputs": "Are prospective results conditional? Would null or contradictory outcomes still yield useful deliverables and bounded impact?",
+    "integrity": "Do the summary, methods, references, costs and attachments agree? Are unverified commitments and ethical prerequisites explicit?",
+    "record": "For funding only, do supplied representative works establish the applicant's contribution and capability under the applicable rules?"
+  }
+}

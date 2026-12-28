@@ -1,10 +1,11 @@
 # 從研究領域選擇論文初稿體例
 
-以「用繁體中文寫一篇財金研究論文」為例。先問清作品類型、語言、用途和是否匿名。作者已指定系所、課程或期刊時，先查版本、投稿階段和範本，記下網址、查閱日期、條文位置與例外。若只有領域，以下提供可編譯的起點。這五套都是自行撰寫的範本，未獲期刊認證。
+先釐清作品與目的，逐步確認方向和題目。研究內容優先。未指定格式可用通用學術初稿，作者隨時可以提供自己的範本。指定系所、課程或期刊時，核對版本、投稿階段和條文位置。以下皆為自製範例，未獲期刊認證。
 
 |主領域與選項|寫作及排版重點|查核依據|
 |---|---|---|
-|金融社科 finance-review，預設|經濟問題、競爭機制、資料時點、估計量與限制。主稿匿名，採範例首頁題名和摘要，第二頁起正文，雙行距。另備作者封面。|[RFS 初投規則](https://sfs.org/guidelines-for-submissions/)及[範例](https://sfs.org/wp-content/uploads/2019/10/manuscriptexample.pdf)|
+|通用 academic，預設|A4、12 點、1.5 倍行距、2.54 公分邊界、頁碼、摘要、正文及書目。中文須啟用中文字型。|[初稿來源](../skills/primitives/research-writing/assets/academic.tex)|
+|金融社科 finance-review|經濟問題、競爭機制、資料時點、估計量與限制。主稿匿名，採範例首頁題名和摘要，第二頁起正文，雙行距。另備作者封面。|[RFS 初投規則](https://sfs.org/guidelines-for-submissions/)及[範例](https://sfs.org/wp-content/uploads/2019/10/manuscriptexample.pdf)|
 |金融社科 finance-jf|首頁列作者與機構，接作者揭露頁。12 點，至少 1.5 倍行距，左右 1 英吋、上下 1.5 英吋。結語用非技術語言。|[JF 投稿頁](https://afajof.org/submissions/)及[指南第 1 節](https://afajof.org/wp-content/uploads/JF_Submission_Guidelines.pdf)|
 |教育心理 education-apa|專業稿件的短標題、頁碼、作者註、獨立摘要頁。正文重列題名，說明受試者、測量品質、效果與外推界線。|[Purdue OWL 對 APA 7 的整理](https://owl.purdue.edu/owl/research_and_citation/apa_style/apa_formatting_and_style_guide/general_format.html)，屬大學二手指南|
 |資訊工程 engineering-ieee|採 IEEEtran 期刊雙欄、匿名、摘要與索引詞、數字引文。比較基準、消融實驗、計算條件及失敗案例。|[IEEE T-RL 作者說明](https://www.ieee-ras.org/publications/t-rl/information-for-authors/)|

@@ -5,9 +5,13 @@ description: Draft an academic paper from verified research artifacts.
 
 # To Paper
 
+For full research apply [article depth](../../primitives/research-writing/references/article-depth.md).
+For a Taiwanese degree use [Taiwan formats](../../primitives/research-writing/references/taiwan.md)
+instead of a journal preset. Keep school, degree, language and delivery medium separate.
+
 For a manuscript load [manuscript format](../../primitives/research-writing/references/manuscript-format.md)
-before typesetting. A primary discipline supplies the default author draft,
-never an automatic claim of journal compliance.
+before typesetting. Default to ordinary academic typography with the field's
+research and writing conventions. Use a supplied template when one exists.
 
 Run `$render-research-deliverable` with:
 
