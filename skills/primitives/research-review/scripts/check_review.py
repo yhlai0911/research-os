@@ -27,7 +27,8 @@ def text(value):
     return value.strip()
 
 
-def check(target, author, records, packet=None, pdf=None, previous=None, base=None, response=None):
+def check(target, author, records, packet=None, pdf=None, previous=None, base=None, response=None,
+          previous_packet=None, previous_check=None):
     author = text(author).casefold()
     sha = digest(target)
     packet_sha = digest(packet) if packet else None
@@ -44,15 +45,25 @@ def check(target, author, records, packet=None, pdf=None, previous=None, base=No
     if pdf and not pdf.read_bytes().startswith(b"%PDF-"):
         raise ValueError("not a PDF")
     open_ids = set()
-    if previous or base or response:
+    if previous or base or response or previous_packet or previous_check:
         if not all([previous, base, packet, response, pdf]):
             raise ValueError("recheck needs base, previous records, packet, PDF and response")
         if digest(base) != delta["base"]["sha256"]:
             raise ValueError("stale base")
-        prior = check(base, author, previous)
+        if bool(previous_packet) != bool(previous_check):
+            raise ValueError("supply both previous packet and frozen check")
+        prior = check(base, author, previous, packet=previous_packet)
         if prior["missing"]:
             raise ValueError("incomplete initial panel")
         open_ids = set(prior["issues"])
+        if previous_check:
+            saved = json.loads(previous_check.read_text("utf-8"), object_pairs_hook=unique)
+            keys = ("target_sha256", "packet_sha256", "axes", "issues", "missing", "reviewers")
+            if saved["closure_checked"] is not True or any(saved[k] != prior[k] for k in keys):
+                raise ValueError("previous check does not match the frozen panel")
+            if not isinstance(saved["unreconciled"], list):
+                raise ValueError("invalid previous issue list")
+            open_ids.update(text(issue) for issue in saved["unreconciled"])
     reports, reviewers, issues, resolved = {}, set(), set(), set()
     for path in records:
         row = json.loads(path.read_text("utf-8"), object_pairs_hook=unique)
@@ -99,6 +110,7 @@ def check(target, author, records, packet=None, pdf=None, previous=None, base=No
     if open_ids - resolved and worst == "pass":
         worst = "blocked"
     return dict(target_sha256=sha, packet_sha256=packet_sha, missing=missing, axes=reports,
+                previous_check_sha256=digest(previous_check) if previous_check else None,
                 pdf_sha256=pdf_sha, resolved=sorted(resolved), issues=sorted(issues),
                 unreconciled=sorted(open_ids - resolved), closure_checked=bool(previous),
                 reviewers=sorted(reviewers), verdict=worst, identity_authenticated=False)
@@ -112,12 +124,14 @@ if __name__ == "__main__":
     p.add_argument("--pdf", type=Path)
     p.add_argument("--base", type=Path)
     p.add_argument("--previous", action="append", type=Path)
+    p.add_argument("--previous-packet", type=Path)
+    p.add_argument("--previous-check", type=Path)
     p.add_argument("--response", type=Path)
     p.add_argument("records", type=Path, nargs="+")
     args = p.parse_args()
     try:
         result = check(args.target, args.author, args.records, args.packet, args.pdf,
-                       args.previous, args.base, args.response)
+                       args.previous, args.base, args.response, args.previous_packet, args.previous_check)
     except (ValueError, AttributeError, TypeError, OSError, KeyError, IndexError) as exc:
         p.error(str(exc))
     print(json.dumps(result, indent=2))
