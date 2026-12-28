@@ -5,6 +5,8 @@ description: Collapse the current discussion and evidence into a rigorous resear
 
 # Step 2 - Lock the Design
 
+For new directions inspect [admission](../../primitives/research-assistant/references/admission.md). Return absent choice, focused evidence or method comparison to its owner. Design remains provisional through independent defense.
+
 Apply the [design challenge](../../primitives/research-workspace-contract/references/mission.md)
 before freezing. Use $literature-landscape and $gap-audit for closest answers,
 $contribution-design for value, $construct-design for proxy validity and

@@ -1,8 +1,8 @@
 # Academic study workflow
 
 For new writing missions follow [research dialogue](research-dialogue.md)
-first. Work from destination to needs, confirmed direction, limited feasibility
-scan and selected topic. Only then expand literature, data and design.
+first. From confirmed direction complete survey, gap audit, evidence probe and
+independent screening before selection. Deepen reading after selection.
 Revisit this boundary at each handoff. The composer lists possible stages,
 never permission to run them. [Next step](../scripts/next_step.py) can
 identify an unanswered decision or invalidated dependency.

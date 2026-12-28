@@ -5,6 +5,8 @@ description: "Audit whether a claimed research gap is real, material, and defens
 
 # Gap Audit
 
+Complete the [gap receipt](../research-assistant/references/admission.md) before generating options. Document a real search for each killer.
+
 Test the claimed **difference** against the closest prior work. Require both novelty and consequence; a difference without stakes is not a research gap.
 
 ## Protect the workspace contract

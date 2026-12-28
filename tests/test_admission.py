@@ -1,0 +1,115 @@
+"""Fictional structured smoke test. These strings are not scholarly evidence."""
+import json
+import pytest
+from test_continuity import call, d  # noqa: F401
+
+
+def row(keys, **extra):
+    return {**{k: "example "+k for k in keys.split()}, **extra}
+
+
+def review(ids):
+    return dict(reviews=[row("contribution level_fit inference alternative weakness",
+                             id=k, disposition="offer") for k in ids],
+                reason="test reason", verdict="recommend", recommendation="A")
+
+
+def evidence():
+    survey = row("synthesis disagreement limits stopping",
+                 searches=[row("query date result", source=k) for k in "ab"],
+                 works=[row("locator method finding limitation", family=k, access="full",
+                            url="https://example.org/"+k) for k in "ab"])
+    return {
+        "landscape": survey,
+        "gaps": dict(gaps=[row("known unknown stakes killer", id="g", closest="a")]),
+        "access": dict(routes=[row("source probe coverage rights bias fallback", id="r")]),
+        "options": row("contrast", options=[row("title theory method rival risk cost explanation",
+                       question="q"+k, target=k, gap="g", route="r", id=k) for k in "AB"]),
+        "screen": review("AB"),
+        "question": row("question limits decision"),
+        "focused": dict(survey, delta="update"),
+        "comparison": row("reason baseline sensitivity", selected="x",
+                          methods=[row("target assumptions diagnostics rival failure", name=k)
+                                   for k in "xy"]),
+        "brief": row("question contribution limits", design="x"),
+        "challenge": row("counterevidence stopping repair"),
+        "defense": review("A"),
+    }
+
+
+def test_beginner(call):
+    q = call("open", "我是新手，不會寫碩士論文")
+    assert q["intake_required"]
+    assert call("open", "定題", actor="B")["action"] == "intake"
+
+
+@pytest.mark.parametrize("prompt", ["定題", "研究缺口", "研究委託", "候選題目", "跑實證",
+                                    "$research-1-grill", "整合全文", "選題評估", "方法", "寫作"])
+def test_no_early_choice(call, prompt):
+    call("intake", "master topic")
+    assert call("open", prompt)["required"] == "landscape"
+    pending = call("open", "查文獻")
+    assert pending["stage"] == "landscape"
+    assert call("open", prompt, actor="other")["required"] == "landscape"
+    with pytest.raises(ValueError):
+        call("intake", "course reset")
+
+
+def test_order(call, tmp_path):
+    call("intake", "master topic")
+    def run(stage, doc=None):
+        assert call("status")["admission"]["next"] == stage
+        need = d.admission.STEPS[stage]
+        prompt = "$"+d.RULES[need]["skill"]
+        who = "A"
+        if need == "review":
+            with pytest.raises(ValueError):
+                call("open", prompt)
+            who = "R"
+        t = call("open", prompt, actor=who)
+        f = tmp_path/(str(t["seq"])+".admission.json")
+        f.write_text(json.dumps(dict(doc or evidence()[stage], choice="A", stage=stage, level="master")))
+        try:
+            call("finish", actor=who, files=[f.name], task=t["seq"])
+        except ValueError:
+            call("fail", actor=who, task=t["seq"])
+            raise
+        return f
+    bad = evidence()["landscape"]
+    bad["works"][0]["family"] = "b"
+    with pytest.raises(ValueError):
+        run("landscape", bad)
+    f = run("landscape")
+    bad = evidence()["gaps"]
+    bad["gaps"][0]["closest"] = "missing"
+    with pytest.raises(ValueError):
+        run("gaps", bad)
+    run("gaps")
+    run("access")
+    bad = evidence()["options"]
+    bad["options"][0]["target"] = "B"
+    with pytest.raises(ValueError):
+        run("options", bad)
+    run("options")
+    run("screen", dict(review("AB"), verdict="revise", return_to="options"))
+    run("options")
+    run("screen")
+    assert call("open", "定題")["required"] == "choice"
+    for answer in ("continue", "A"):
+        q = call("ask", "A or B?")
+        r = call("reply", answer, actor="user", task=q["seq"])
+        if answer != "A":
+            with pytest.raises(ValueError):
+                call("select", "A", task=r["seq"])
+    call("select", "A", task=r["seq"])
+    for k in ("question", "focused", "comparison", "brief", "challenge"):
+        run(k)
+    assert call("open", "跑實證")["required"] == "defense"
+    run("defense", dict(review("A"), verdict="revise", return_to="comparison"))
+    for k in ("comparison", "brief", "challenge", "defense"):
+        run(k)
+    assert call("status")["admission"]["next"] == "ready"
+    assert call("open", "跑實證")["need"] == "execute"
+    f.write_text("edited")
+    assert call("status")["admission"]["next"] == "landscape"
+    assert call("open", "整合全文", actor="B")["required"] == "landscape"

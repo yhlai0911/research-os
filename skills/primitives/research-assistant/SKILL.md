@@ -5,6 +5,8 @@ description: "Guide a researcher through Research OS by selecting, delegating to
 
 # Research Assistant
 
+For an unsettled direction follow [literature-first admission](references/admission.md) after intake. Start dispatch.py intake before topic work. Respect status.admission.next even if a narrower routing hint suggests a later task.
+
 For natural-language missions use the [dispatch and recovery protocol](references/dispatch.md)
 at intake and on every material handoff. Preview the actual request before
 substituting any skill name. Recover existing questions and decisions first.

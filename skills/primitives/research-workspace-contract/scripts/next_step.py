@@ -74,6 +74,11 @@ def next_step(record, root=None):
             basis[field] = record[field]
     for key, prompt in (("direction", "這個方向符合你的需求嗎？"),
                         ("topic", "你想採用或調整哪一個題目？")):
+        if key == "topic" and "admission" in record:
+            admission = record["admission"]
+            if not admission.get("choice") and admission.get("next") != "choice":
+                return step(admission.get("next", "landscape"), "inspect",
+                            "先完成文獻、缺口、資料與獨立評估，再提供可選方案。")
         decision = record.get(key)
         if not decision:
             return step(key, "ask", prompt)

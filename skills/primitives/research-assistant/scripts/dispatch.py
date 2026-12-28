@@ -10,11 +10,12 @@ from pathlib import Path
 
 from mission import HERE, RULES, digest, resolve, route
 from topic_flow import CUE, begin, respond
+import admission
 
 # Ordered, explainable bilingual cues. A named user-only skill still needs a direct call.
 CUES = {
     "equation": "推導方程|推導公式|derive.*equation",
-    "anchoring": "三種設計|three designs",
+    "anchoring": "三種設計|候選方案|候選題目|比較選題方案|topic alternatives|three designs",
     "loop": "反覆失敗|重複卡關|repeated failure",
     "venue": "期刊適配|選刊|journal fit",
     "synthesize": "彙整簡報|合併研究簡報|synthesize brief",
@@ -25,7 +26,7 @@ CUES = {
     "setup": r"初始化|(?:建立|建置|開設|新增)(?:一個)?(?:本機|本地|本地端)?(?:研究|專案)?工作區|initiali[sz]e|set up (?:a |the )?(?:local )?(?:research )?workspace",
     "contract": "工作區契約|workspace contract",
     "challenge": "正式審查|送審|organize review",
-    "review": "審稿|審查|盲評|複審|口試委員|peer review|review (my|this)|referee",
+    "review": "選題評估|學位評估|審稿|審查|盲評|複審|口試委員|peer review|review (my|this)|referee",
     "citations": "查核引文|核對引用|引用查核|citation audit|verify citations",
     "survey": "文獻|相關論文|工作論文|前人|誰做過|找論文|ssrn|econpapers|repec|working paper|literature|prior work|related papers",
     "data": "資料|數據|行情|股價|哪裡抓|data(set)?s?\\b|prices",
@@ -70,6 +71,8 @@ def choose(text):
         if "equation" in matches and "method" in matches and not re.search(
                 CUES["method"], text.replace("估計量", ""), re.I):
             matches.remove("method")
+        if "scope" in matches and ("review" in matches or "anchoring" in matches):
+            matches.remove("scope")
         # A generic noun alone should not obscure a specific bounded request.
         if "data" in matches and "rights" in matches and "資料授權" in text:
             matches.remove("data")
@@ -135,6 +138,7 @@ def project(events, root):
     topics = {e["seq"]: dict(question=e["question"], options=e["options"], stage=e["topic"]["stage"])
               for e in events if e["seq"] in answers and e.get("action") == "ask"}
     return dict(tasks=tasks, waiting=answers, topic_questions=topics, decisions=decisions,
+                admission=admission.progress(events, tasks, stale),
                 stale=[i for i in stale if tasks[i]["status"] != "replace"],
                 pending=[i for i, t in tasks.items() if t["status"] == "pending"],
                 failed=[i for i, t in tasks.items() if t["status"] == "fail"],
@@ -167,6 +171,19 @@ def transact(db, root, op, text="", actor="", task=0, files=(), depends=()):
                  utc=datetime.now(timezone.utc).isoformat())
         if task:
             e["task"] = task
+        gate = s["admission"]
+        if op in ("intake", "select"):
+            if s["waiting"] or s["pending"]:
+                raise ValueError("resolve open questions and tasks first")
+            if op == "intake":
+                level = text.split()[0]
+                if level not in admission.LEVELS or len(text.split()) < 2:
+                    raise ValueError("supply level and confirmed direction")
+                return commit_event(db, dict(e, level=level))
+            if not gate:
+                raise ValueError("no active intake")
+            admission.check_choice(events, gate, task, text)
+            return commit_event(db, e)
         if op == "open":
             r = choose(text)
             if r["action"] == "ask" and not s["topic_questions"]:
@@ -176,6 +193,24 @@ def transact(db, root, op, text="", actor="", task=0, files=(), depends=()):
                                              waiting=s["waiting"], topic_questions=s["topic_questions"]))
             if r["action"] != "inspect":
                 return commit_event(db, dict(e, op="routing", **r))
+            if not gate and (admission.need_intake(text) or
+                             any(row.get("intake_required") for row in events)):
+                if r["need"] not in ("guide", "setup", "contract", "status", "handoff"):
+                    return commit_event(db, dict(e, op="routing", action="intake", intake_required=True))
+                e["intake_required"] = True
+            if gate:
+                step = gate["next"]
+                chain = list(gate["completed"].values())
+                depends = list(dict.fromkeys([*depends, *chain]))
+                if step != "ready" and r["need"] not in admission.SUPPORT:
+                    if r["need"] != gate["need"] or any(
+                            tasks[k].get("stage") == step for k in s["pending"]):
+                        return commit_event(db, dict(e, op="routing", action="wait",
+                                                     required=step, need=gate["need"]))
+                    if step in ("screen", "defense") and any(
+                            tasks[k]["actor"] == actor and tasks[k]["need"] != "review" for k in chain):
+                        raise ValueError("use a separate reviewer")
+                    e.update(stage=step, intake=gate["intake"])
         if op in ("open", "finish"):
             hashes = {}
             for name in files:
@@ -209,6 +244,13 @@ def transact(db, root, op, text="", actor="", task=0, files=(), depends=()):
                     raise ValueError("need current evidence and resolved questions")
                 if set(hashes) & set(t["inputs"]):
                     raise ValueError("use distinct, versioned outputs")
+                if t.get("stage"):
+                    if t["stage"] != gate["next"] or t["intake"] != gate["intake"]:
+                        raise ValueError("admission changed, close obsolete task as failed")
+                    receipts = [f for f in hashes if f.endswith(".admission.json")]
+                    if len(receipts) != 1:
+                        raise ValueError("attach one versioned *.admission.json")
+                    e["receipt"] = admission.verify(resolve(root, receipts[0]), t["stage"], gate, tasks)
                 e.update(files=hashes, interface="followthrough")
         elif op not in ("remember", "ask"):
             raise ValueError("unknown operation")
@@ -223,7 +265,7 @@ def db_file(db):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("op", choices="preview open status history ask reply remember finish fail replace resume".split())
+    p.add_argument("op", choices="preview open status history intake select ask reply remember finish fail replace resume".split())
     p.add_argument("text", nargs="?", default="")
     p.add_argument("--root", type=Path)
     p.add_argument("--journal", type=Path)
@@ -236,7 +278,7 @@ def main():
         return choose(a.text.strip())
     if not a.root or not a.root.is_dir() or not a.journal:
         p.error("provide an authorized project root and private journal")
-    if a.op not in ("open", "ask", "remember") and not a.journal.is_file():
+    if a.op not in ("open", "ask", "remember", "intake") and not a.journal.is_file():
         p.error("missing journal")
     if a.journal.is_symlink():
         p.error("journal cannot be a symlink")

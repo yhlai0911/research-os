@@ -13,8 +13,8 @@ Use a **decision tree** as the leading concept. Resolve one consequential branch
 
 For a new writing mission follow [research dialogue](../../primitives/research-workspace-contract/references/research-dialogue.md).
 First resolve paper versus plan if unknown. Do that conversationally before
-setup. Then narrow interests and confirm direction before the feasibility
-scan. Present candidates only after that scan. Wait for the user's actual
+setup. Then confirm interest and constraints only. Require the independent
+[literature-first screen](../../primitives/research-assistant/references/admission.md) before options. Wait for the user's actual
 choice unless they expressly delegated this decision.
 
 Resolve `.research/config.yaml` per [writeback-protocol.md](../../primitives/research-workspace-contract/references/writeback-protocol.md), binding `canonical.context`, `canonical.decisions`, and `canonical.claims` as `CONTEXT`, `DECISIONS`, and `CLAIMS`. When the config is absent, stop and recommend that the user invoke `research-setup`; never invoke it yourself.
@@ -29,7 +29,7 @@ Resolve `.research/config.yaml` per [writeback-protocol.md](../../primitives/res
 
 ## Stage 1 — Fix the root
 
-Apply the [academic study workflow](../../primitives/research-workspace-contract/references/study-workflow.md) for ideation and topic admission. Shape candidate questions in the chosen discipline before comparing literature, materials, method, feasibility and contribution. For interpretive or theoretical work substitute the relevant warrant and potential counterevidence for an inapplicable estimand.
+Follow the [academic study workflow](../../primitives/research-workspace-contract/references/study-workflow.md). Narrow only the reviewed choice. For interpretive work examine warrants and counterevidence.
 
 Establish the phenomenon, decision problem, target audience, desired contribution, and practical constraint that motivate the study. Separate the user's desired outcome from claims about the world.
 
