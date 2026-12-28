@@ -35,6 +35,17 @@ legible. Split long tables with repeated headers before reducing type size.
 
 ## Build and inspect
 
+For plain one-line LaTeX table rows, copy [the cell ledger](../assets/table-values.json)
+for selected estimates and interval endpoints. Run
+`uv run --no-project python scripts/check_table_values.py main.tex cells.json`.
+Use a unique trimmed row prefix, one-based column and item (1 for a scalar or
+lower bound, 2 for the upper bound of [low,high]). Supply a decimal or exact
+ratio string in final units and its independent evidence locator. Round only
+once, ties away from zero. If the venue requires another rule, check by hand.
+Exit 2 indicates an invalid mapping, 3 a display discrepancy. This checks only
+the selected source cells. Verify inputs, units, sign, rounding, transformations,
+unsupported notation and the rendered PDF separately.
+
 From this skill directory, set OUT to a **new** version directory under the
 resolved papers path. Omit --create to inspect options without writing.
 

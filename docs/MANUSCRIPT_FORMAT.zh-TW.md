@@ -28,6 +28,14 @@ sh "$OUT/build.sh"
 
 ## 驗收與複審
 
+先用未四捨五入的估計重算表格與區間。一般單行 LaTeX 表格可複製[數值核對表](../skills/primitives/research-writing/assets/table-values.json)。逐格填入唯一列首文字 prefix、從 1 起算的欄號 column 和數值位置 item。單一數值或方括號區間下界用 1，上界用 2。value 用字串記錄換算至最終單位的十進位數或精確分數，places 為小數位數，evidence 填獨立核算依據。例子中的 5439/200 保留兩位為 27.20。
+
+```bash
+uv run --no-project python "$W/scripts/check_table_values.py" "$OUT/main.tex" cells.json
+```
+
+本工具先取絕對值四捨五入，恰好一半向遠離零的方向取，再還原正負號。退出碼 2 表示定位或格式無法處理，3 表示顯示值有差異。只核對指定儲存格，單位、依據、其他進位規則與 PDF 需另查。
+
 填入查證後的內容與書目，移除示例文字。保留初次編譯紀錄，將來源包解至空目錄後另行編譯。下例的 REBUILT 指向該份 PDF。
 
 ```bash

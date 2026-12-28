@@ -129,3 +129,24 @@ def test_ieee_column_geometry(tmp_path):
     flag = 'two-columns-or-insufficient-sample'
     assert flag in run(script, 'engineering-ieee', tmp_path / '50.pdf', code=3)['findings']
     assert not run(script, 'engineering-ieee', path)['findings']
+
+
+def test_table_display_and_unambiguous_mapping(tmp_path):
+    script = WRITING / 'scripts/check_table_values.py'
+    tex = tmp_path / 'main.tex'
+    ledger = tmp_path / 'cells.json'
+    values = [('5439/200', 2, 1, 2), ('0.27260519', 3, 1, 3), ('1.35519', 3, 2, 3), ('-1.025', 4, 1, 2)]
+    rows = [dict(prefix='Control &', value=v, column=c, item=i, places=p, evidence='table 1')
+            for v, c, i, p in values]
+    ledger.write_text(json.dumps(rows))
+    line = r'Control & 27.19 & $[0.272,1.355]$ & -1.03 \\'
+    tex.write_text(line)
+    assert run(script, tex, ledger, code=3)['discrepancies'] == 2
+    tex.write_text(line.replace('27.19', '27.20').replace('0.272', '0.273'))
+    assert run(script, tex, ledger)['discrepancies'] == 0
+    for invalid in (line+'\n'+line, line.replace('27.19', '1,234'), line.replace('Control', 'Wrong')):
+        tex.write_text(invalid)
+        run(script, tex, ledger, code=2)
+    tex.write_text(line)
+    ledger.write_text(json.dumps(rows * 2))
+    run(script, tex, ledger, code=2)
