@@ -5,6 +5,18 @@ description: "Verify data obtainability, timing, coverage, licensing, alignment,
 
 # Data Feasibility
 
+Before estimation, whenever sampling and value repairs may coincide, require
+a frozen bridge. Preserve raw, raw restricted to matched keys, and repaired
+on exactly those keys. Record calendar, field mapping, vintage, correction
+authority, transformation order, lags and losses. Check the three long CSVs
+(date,series,basis,period,value) using [matched sample](scripts/matched_sample.py)
+with positional paths in that order. Recheck effective keys AFTER transformations
+and rolling windows. Fit all three on the same specification and report both
+contrasts, reversals and unresolved dates. Branch on different bases instead
+of silently mixing them. A passing file check establishes neither causality nor
+a correct repair. Send the manifest, code, rights and reproduction entry point
+with the first review packet. If not applicable, explain why.
+
 Use the [source register](assets/source-register.md). For numeric series run
 [snapshot checks](scripts/audit_series.py) on normalized date,series,value,basis
 CSV with an optional --reference and a justified --tolerance. Use like-for-like

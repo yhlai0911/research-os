@@ -23,6 +23,26 @@ uv run --no-project python scripts/mission.py --need review --mode guided --miss
 
 正式內容審查先看原話和題意，再查六軸。全文用 check_review.py 的 --pdf 和 --require-evidence 核頁碼與逐軸引文，需 PyMuPDF。此檢查只能定位原文，無法證明審查者身分或學術價值。初稿可先交付，缺獨立查證、未修訂的嚴重疑義及使用者選擇分列。使用者保留最後決定權。
 
+## 用原話路由與恢復中斷任務
+
+在已安裝的 research-assistant 內執行。先用 preview 唯讀試選。正式工作須指定已獲授權的研究目錄及私有紀錄位置。
+
+```sh
+uv run --no-project python scripts/dispatch.py preview "想研究台灣類股輪動，不會寫論文"
+uv run --no-project python scripts/dispatch.py open "幫我找相關論文" --root "$PROJECT" --journal "$PRIVATE/run.db" --actor researcher
+uv run --no-project python scripts/dispatch.py status --root "$PROJECT" --journal "$PRIVATE/run.db"
+```
+
+open 先寫收據再交付技能全文。接手時依 status 看到的編號用 resume --task 復原。以 ask / reply 綁定等待問題，用 remember 留下決策依據，以 --depends 記錄依賴。完成要用 finish --file 提交有實體的版本。詳見[操作說明](../skills/primitives/research-assistant/references/dispatch.md)。路由按文字線索判讀，混合語意需釐清。宿主是否自動發現入口仍取決於安裝與實際選擇。
+
+期刊全文受限時，按[版本核對](../skills/primitives/literature-landscape/references/editions.md)查 SSRN、EconPapers、IDEAS、NBER 與作者典藏。保留取得版本的頁碼與限制，同一研究只算一次。若加減樣本與修正數值並存，先比較原樣本、固定樣本原值、固定樣本修正值，再估計與送審。原始層與落後期轉換後都要驗鍵。
+
+## 新增、改題與切換專案
+
+遇到「我想換題」，先[確認使用者的意思](../skills/primitives/research-assistant/references/topic-choice.md)。可選只改標題、調整本篇研究問題、另開一篇、回到既有專案或先存想法。沒選就停。若變更問題或另寫，接著釐清新方向，詢問是否沿用文獻線索、資料來源、兩者或都不沿用，再核對摘要。任一步可重選或取消。
+
+`open` 收到換題語句會保存問題。把 `question` 及 `options` 顯示給研究者，每次用 `reply "使用者回答" --task 上一問的seq` 傳回，帶原本的 --root、--journal、--actor。重啟以 status 的 topic_questions 恢復。沒有明確專案時先 preview，不要逐個打開候選專案。最後回傳待接手的行動，不自動改檔。不同專案各用自己的根目錄和記憶，選擇沿用只帶來源，舊分析與結論仍需重驗。
+
 ## 測試範圍
 
 `uv run pytest tests/test_mission_controls.py` 對 47 項各做六種結構化選路條件，另測目錄、證據、拒絕、路徑、領域與資料異常。這 282 個選路案例不代表 282 次真人或模型對話。另須以無前情角色測試自然語言，保存初次結果及失敗，避免讓作者看到預設答案。實際錄影與逐則示範頁要分開標示。
