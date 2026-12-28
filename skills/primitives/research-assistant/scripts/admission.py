@@ -1,6 +1,7 @@
 """Evidence order for a new direction. A receipt proves provenance, never merit."""
 import json
 import re
+import unicodedata
 
 import contrast
 
@@ -62,15 +63,42 @@ def progress(events, tasks, stale):
     return state
 
 
+def explicit_choice(text, option, options):
+    """Recognize an affirmative selection. Ambiguity stays a conversation."""
+    answer = unicodedata.normalize("NFKC", text).strip().casefold()
+    if option.casefold() in ("continue", "yes", "ok"):
+        return False
+    code = re.escape(option.casefold())
+    match = re.fullmatch(
+        rf"(?:(?:我(?:要)?選(?:擇)?|我決定選|i (?:choose|pick|select))\s*(?:方案\s*)?)?"
+        rf"{code}(?:\s*方案)?(?:[。.,!]\s*(.*))?", answer, flags=re.S)
+    if not match:
+        return False
+    reason = match[1]
+    if not reason:
+        return True
+    if not re.match(r"因為|理由|我(?:比較)?(?:好奇|想知道|想了解|想看)|because\b", reason):
+        return False
+    if re.search(r"先不|暫|等一下|等等|如果|但是|但我|不確定|更改|改選|取消|還是選|[?]"
+                 r"|\b(?:if|but|cancel|instead|maybe|wait)\b", reason):
+        return False
+    return not any(re.search(r"(?<![a-z0-9])" + re.escape(k.casefold()) +
+                             r"(?![a-z0-9])", reason) for k in options)
+
+
 def check_choice(events, state, reply, option):
     if state["next"] != "choice" or option not in state["options"]:
         raise ValueError("choose a reviewed option")
     screen = state["completed"]["screen"]
+    record = next(e for e in events if e["op"] == "finish" and e["task"] == screen)
+    if state["level"] in ("master", "doctoral", "journal", "proposal"):
+        if "contrast_test" not in record["receipt"]:
+            raise ValueError("reopen intake: legacy screen lacked a measurement contrast")
     responses = {e["seq"]: e for e in events if e["op"] == "reply" and "topic" not in e}
     if reply not in responses or responses[reply]["task"] <= next(
             e["seq"] for e in events if e["op"] == "finish" and e["task"] == screen):
         raise ValueError("ask after review and cite the answer")
-    if responses[reply]["text"].strip().casefold() != option.casefold() or option.casefold() in ("continue", "yes", "ok"):
+    if not explicit_choice(responses[reply]["text"], option, state["options"]):
         raise ValueError("confirm the exact option ID before selection")
 
 

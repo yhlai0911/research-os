@@ -69,6 +69,19 @@ def test_field_prompts(text, need):
     assert d.choose(text)["need"] == need
 
 
+@pytest.mark.parametrize("words", ["Ａ", "我選 A。我比較好奇原本漲得比別人多的類股，隔天還能不能繼續領先，想看看 AI 熱起來前後這件事有沒有變。",
+                                   "我選擇方案Ａ。", "I choose A, because it sounds relevant."])
+def test_natural_selection(words):
+    assert d.admission.explicit_choice(words, "A", ["A", "B"])
+
+
+@pytest.mark.parametrize("words", ["先選A", "繼續", "我選 B", "我選A或B", "A?", "我選A，但我不確定",
+                                   "我選A。因為想比較B", "我選 A。因為想了解，但我改選別的",
+                                   "I choose A, because maybe", "不是 A", "AI", "我選A。等等"])
+def test_no_accidental_selection(words):
+    assert not d.admission.explicit_choice(words, "A", ["A", "B"])
+
+
 def test_combined_gap_request():
     assert d.choose("先找文獻，再審查文獻缺口")["action"] == "clarify"
 
