@@ -5,6 +5,15 @@ description: "Verify data obtainability, timing, coverage, licensing, alignment,
 
 # Data Feasibility
 
+Use the [source register](assets/source-register.md). For numeric series run
+[snapshot checks](scripts/audit_series.py) on normalized date,series,value,basis
+CSV with an optional --reference and a justified --tolerance. Use like-for-like
+series and bases. Keep price, adjusted and return series distinct. Exit 3 flags
+unverified coverage or anomalies, not proof of error. Check the expected calendar,
+units, provenance, vintages and overlapping windows separately. Freeze the original.
+Use independent witnesses, log correction authority, recompute downstream figures
+and keep before/after estimates. Report checked / eligible and remaining uncertainty.
+
 Treat **obtainability** as an empirical claim. Verify that the required observations can be lawfully acquired, aligned, and interpreted before calling a design feasible.
 
 ## Load the research contract

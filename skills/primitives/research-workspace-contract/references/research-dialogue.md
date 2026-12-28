@@ -10,6 +10,16 @@ through a new mission interview. A thesis is a paper. A grant is a proposal.
 
 ## One useful exchange at a time
 
+For a paper, recover its intended use before suggesting a topic. If missing,
+ask one ordinary question about who will read it and why. For example,
+“這篇是課堂作業、畢業專題、碩博士論文，還是準備投稿？還不確定也可以。”
+Clarify degree level when consequential. Reuse an explicit answer. A course
+does not imply a short paper. Use note only for an explicitly short output.
+When the student is unsure, offer a provisional full article with a worked
+example of what changes for a thesis. Keep exploring without demanding rules
+they do not know. Do not claim degree or journal readiness. Retain the actual
+answer or scope of delegation through all handoffs and recheck on change.
+
 1. A plan needs its intended decision (e.g. advisor approval, degree proposal
    or funding). A paper needs its present starting point (e.g. interest, data,
    analysis, existing text). Infer what is explicit. Ask about the one gap that
@@ -85,3 +95,12 @@ checked with receipt. Preserve a waiting record in history. On resolution
 include resolved_question and answer_source. Never refresh a stale basis
 without comparing its dependencies. Exit 3 requires action on a gate, 2 means
 malformed input. Exit 0 names an agent task, never proof of completion.
+
+For paper record paper_goal (note, capstone, master, doctoral, article or
+undecided) and goal_source (actual message or decision locator). Reconcile
+older records once. For full drafts attach the current check_depth.py output
+as checks.writing.depth. Copy its target_sha256 and ledger_sha256 into the
+checked review and include synthesis (the whole-text finding and locator).
+Re-read the files and findings first. This router checks recorded dependencies
+only. Use repair or waiting for unresolved work. Always offer the available
+partial draft if requested. A user may stop or change scope at any point.

@@ -5,6 +5,14 @@ description: Draft an academic paper from verified research artifacts.
 
 # To Paper
 
+Use [degree and release tests](../../primitives/research-review/references/level.md)
+for full and provisional products. Expose restrictions before describing readiness.
+
+For full papers and thesis revisions use the [chapter cycle](../../primitives/research-writing/references/chapter-cycle.md).
+Recover the intended use and its source. Pass the goal, chapter plan and
+open questions to the renderer. Inspect its goal-specific depth report and
+whole-text finding before calling a draft complete.
+
 For full research apply [article depth](../../primitives/research-writing/references/article-depth.md).
 For a Taiwanese degree use [Taiwan formats](../../primitives/research-writing/references/taiwan.md)
 instead of a journal preset. Keep school, degree, language and delivery medium separate.

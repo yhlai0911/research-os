@@ -49,12 +49,11 @@ the strongest alternative. Never manufacture length, sources or results.
 
 ## Accept or return
 
-For each substantive version fill [the review map](../assets/depth.json) in
-the resolved reviews directory. Use exact, unique, single-line text fragments
-from the main TeX source as anchors. State the check performed and the evidence
-locator. Use partial or blocked on an unmet function. In a multi-file manuscript
-supply the contributing file relative to the main source. Run
-`uv run --no-project python scripts/check_depth.py main.tex depth.json`.
+For each substantive version follow the [chapter cycle](chapter-cycle.md).
+Generate the map with `scripts/check_depth.py --plan GOAL` and use the
+resolved reviews directory. Pair each claim with its development and a
+reader challenge. Check the intended use with
+`uv run --no-project python scripts/check_depth.py main.tex depth.json --goal GOAL`.
 For a changed target refresh the map and compare with the previous one.
 This maps coverage, not merit. Reviewers read the actual passages and sources,
 flag a thin treatment even when the map is complete, and return it to the

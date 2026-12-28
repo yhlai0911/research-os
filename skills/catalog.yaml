@@ -21,7 +21,7 @@ composition:
   research-1-grill: [research-grilling]
   research-help: [research-grilling]
   research-setup: [research-workspace-contract]
-  research-2-brief: [research-workspace-contract, synthesize-research-brief]
+  research-2-brief: [research-workspace-contract, synthesize-research-brief, contribution-design, theory-builder, methodology-designer, construct-design, design-research-three-ways, gap-audit, identification-design, equation-builder, literature-landscape, data-feasibility, research-review]
   research-3-falsify: [falsification-first]
   research-5-run: [research-review]
   research-6-review: [research-review]

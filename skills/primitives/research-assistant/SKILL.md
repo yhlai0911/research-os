@@ -5,6 +5,10 @@ description: "Guide a researcher through Research OS by selecting, delegating to
 
 # Research Assistant
 
+For full missions apply [ownership, stops and return](../research-workspace-contract/references/mission.md)
+and [operation records](references/operations.md). Use the [trigger table](assets/signals.tsv)
+on each material transition. Do not promote a recorded action into a verified claim.
+
 For academic plans and papers, after intake use the [advisory worksheet](../research-review/references/rubrics.md)
 to guide drafting and review. Honor the user's target and final choice. Give
 section evidence and revision options. Ratings never gate progress or acceptance.
@@ -18,6 +22,13 @@ If the user has not specified the output, ask only “你現在想寫研究計�
 and wait before topic suggestions, setup or research. Use the user's language.
 Reuse an explicit request or valid prior decision. Separate intended output,
 direction and chosen question. Never advance dependent work on a pending answer.
+
+For a paper recover the actual use and degree level before proposing a topic.
+Carry the goal and its source into every handoff. For full drafts follow the
+[chapter cycle](../research-writing/references/chapter-cycle.md) on delegation
+and readback. Explain the next gap in everyday language and show the student
+the actual passage and revision. A successful review of changes or a PDF alone
+cannot establish a finished manuscript.
 
 Pin the intended project; ask before inspecting several plausible projects. Read `.research/config.yaml` before any other research-workspace path and follow [writeback-protocol.md](../research-workspace-contract/references/writeback-protocol.md). With a valid contract, inspect resolved context, claims, accepted decisions, current artifacts and the receipts relevant to this request. Do not search unrelated home directories or private sessions.
 

@@ -5,6 +5,9 @@ description: Develop a topic, direction, problem, source, or partial idea throug
 
 # Research Auto
 
+Use the same [mission rules](../../primitives/research-workspace-contract/references/mission.md)
+as the guided path. Resolve signal exclusions before selecting the next bottleneck.
+
 For academic plans and papers, after intake use the [advisory worksheet](../../primitives/research-review/references/rubrics.md)
 to guide drafting and review. Honor the user's target and final choice. Give
 section evidence and revision options. Ratings never gate progress or acceptance.
@@ -25,6 +28,11 @@ and a selected question before launching the full study. Respect explicit
 bounded delegation. Reuse known answers and accepted work on resumption.
 
 Extract the seed, desired destination, audience, intended use or decision, constraints, exclusions, available evidence, current stage, language, required template or format, and preferred export path. A seed may be a phenomenon, equation, theory, dataset, policy, draft, reviewer comment, or vague interest. Do not re-ask fields already supplied.
+
+For full papers follow the [chapter cycle](../../primitives/research-writing/references/chapter-cycle.md).
+Recover use and degree level at intake. Carry the goal, current chapter,
+next repair and whole-text check across pauses. Keep a usable draft partial
+when its chapter development or synthesis remains unresolved.
 
 Record an explicit destination directly. Within planning distinguish an
 academic plan from a grant proposal by purpose. Respect explicit requests

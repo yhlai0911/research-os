@@ -12,18 +12,24 @@
   },
   "tracks": {
     "intervention": {
+      "countercheck": "Trace assignment unit to analysis, attrition by arm, contamination and fidelity.",
+      "return_if": "Group imbalance or cluster assignment is ignored.",
       "question": "What change is expected relative to which comparison, after how long?",
       "terms": "instructional intervention, fidelity, active control, retention",
       "method": "Pin assignment unit, pretest, dosage, implementation, attrition and clustering.",
       "writing": "Show group flow and baseline balance before contrasts. Distinguish immediate from retained learning."
     },
     "psychometrics": {
+      "countercheck": "Compare item changes and score invariance across waves separately from reliability.",
+      "return_if": "Instrument drift could explain the reported learning gain.",
       "question": "What score interpretation is defensible for this population?",
       "terms": "construct validity, instrument adaptation, invariance",
       "method": "Trace item origins, scoring and validation samples. Assess reliability and validity separately.",
       "writing": "Organize by validity argument, scale behavior, uncertainty and warranted uses."
     },
     "interview": {
+      "countercheck": "Trace a negative case through sampling, consent, transcription, coding and reflexive interpretation. Check the teacher-student power relation and minor assent.",
+      "return_if": "Selection or disclosure makes the account untenable.",
       "question": "How do learners describe their experience in context?",
       "terms": "learner voice, lived experience, classroom observation, thematic analysis",
       "method": "Plan consent, purposive sampling and reflexivity. Trace de-identified excerpts to themes and deviant cases.",

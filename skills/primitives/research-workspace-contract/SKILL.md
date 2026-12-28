@@ -5,6 +5,9 @@ description: "Establish, resolve, and verify the durable Research OS workspace c
 
 # Research Workspace Contract
 
+Use [mission continuity](references/mission.md) at every substantial transfer.
+Verify changed dependencies before accepting restored progress.
+
 Treat the workspace as a durable **contract**, not a folder convention. Establish one source of truth for research state, preserve existing work, and prove every write by readback.
 
 Read [workspace-contract.md](references/workspace-contract.md) when adapting an existing project, resolving a nonstandard path, or deciding which artifact owns a piece of state.

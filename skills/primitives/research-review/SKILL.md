@@ -5,6 +5,16 @@ description: "Review research as a skeptical journal panel across contribution, 
 
 # Research Review
 
+For degree or independent review use [academic calibration](references/level.md)
+and the [original-question challenge](../research-workspace-contract/references/mission.md).
+For evidence-bearing checks add --require-evidence to check_review.py. Each axis
+needs a one-based page, exact quote from that page, challenge and consequence.
+Use page 1 for the whole plain-text design. For a manuscript supply --pdf
+and run with uv run --no-project --with pymupdf python. Reviewers of an image-only
+copy can provide locators, but verify quotes on the corresponding text PDF after
+disclosure controls. Without verifiable text, use manual checks and state limitations.
+A structural pass never grants academic approval.
+
 For a requested blind comparison read [blind review](references/blind-review.md).
 Keep the key and ordinary author-facing records separate from the reader packet.
 
@@ -19,6 +29,11 @@ For academic manuscript targets, also read the shared [academic-prose contract](
 ## Pin the review target
 
 On a full manuscript test [argument depth](../research-writing/references/article-depth.md).
+Use the [chapter cycle](../research-writing/references/chapter-cycle.md) to
+test the actual target against its intended use. Report the weakest inference
+and locate its consequences. A delta verdict resolves only its scoped issues.
+Return any broader gap separately to full-target review without changing the
+delta's scope or counting a low advisory score as a failure.
 On a plan use the [prospective checks](../render-research-deliverable/references/prospective-writing.md).
 Before closing a revision repeat the applicable [counterchecks](../research-writing/references/authoring.md).
 Read the mapped passages against their evidence. Challenge a shift from the

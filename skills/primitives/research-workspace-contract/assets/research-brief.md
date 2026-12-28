@@ -15,6 +15,9 @@
 
 ## Research question
 
+Record the original language, competing meanings, a separating example, the chosen
+question, actual agreement locator and what the design cannot answer.
+
 ## Why the answer matters
 
 ## Closest literature and contribution delta
@@ -26,6 +29,9 @@
 ## Data and identification
 
 ## Methods and baselines
+
+Compare credible alternatives on the same target. Document prior outcome exposure,
+effective information, dependence, contrary evidence and the design reader's verdict.
 
 ## Falsifiers and kill criteria
 

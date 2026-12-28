@@ -5,10 +5,16 @@
 - Updated: YYYY-MM-DD
 - Target artifact and version:
 - Reviewer lenses:
+- Original request and researcher-approved changes:
+- Intended level, field, maturity, actual scope:
+- Independent reader assignment and accessible materials:
+- Question challenge before reading author's design:
 
 ## Material reviewed
 
-## Contribution and theory
+## Contribution
+
+## Theory
 
 ## Identification
 
@@ -21,6 +27,10 @@
 ## Audience and narrative
 
 ## Verdict
+
+Report six separate verdicts with challenge, location, quote, evidence and consequence.
+State the weakest load-bearing finding. Distinguish execution, readiness, reviewer
+independence, user choice and permission. Carry unresolved IDs across revisions.
 
 ## Required repairs
 

@@ -5,6 +5,10 @@ description: "Render verified research into plans, proposals, manuscript drafts,
 
 # Render Research Deliverable
 
+Apply [level and release checks](../research-review/references/level.md).
+For full research handoffs separate a provisional release from academic clearance.
+Check the exact final artifact, not the intent to revise.
+
 Papers, plans and academic proposals share [academic draft conventions](../research-writing/references/manuscript-format.md).
 Use black on white in Traditional Chinese and English by default. Use the
 correct genre and language template, then inspect the actual submitted format.
@@ -15,6 +19,10 @@ Apply [authoring](../research-writing/references/authoring.md) for section-level
 
 For Taiwan degree and NSTC outputs load [Taiwan formats](../research-writing/references/taiwan.md).
 For a full paper or degree require [article depth](../research-writing/references/article-depth.md).
+Apply the [chapter cycle](../research-writing/references/chapter-cycle.md).
+Read back the current goal, chapter report, actual passages, evidence and
+whole-text review. Report an available manuscript as partial if development
+or synthesis is missing, even after a clean build and successful delta review.
 Preserve the actual submission medium and version the rendered outputs separately.
 
 Treat the requested output as an **artifact contract**. Preserve one verified research design while changing audience, section logic, evidence threshold, and format.

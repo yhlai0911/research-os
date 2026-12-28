@@ -5,6 +5,10 @@ description: "Write and revise evidence-led academic prose as a cumulative argum
 
 # Research Writing
 
+Apply the [level and chapter tests](../research-review/references/level.md)
+to each substantive handoff. Mapped passages without an independently reconstructed
+argument cannot justify degree readiness.
+
 For academic plans and papers, after intake use the [advisory worksheet](../research-review/references/rubrics.md)
 to guide drafting and review. Honor the user's target and final choice. Give
 section evidence and revision options. Ratings never gate progress or acceptance.
@@ -23,8 +27,9 @@ evidence, in a full study or a targeted section assignment. Follow the
 requested scope. Do not substitute a diagnostic checklist for requested prose.
 
 For a full article or thesis follow [article depth](references/article-depth.md)
-before outlining. Develop the substantive objections in the paper and verify
-the six evidence links with scripts/check_depth.py on each version. Never
+before outlining. Run the [chapter cycle](references/chapter-cycle.md) from
+planning through whole-text review. Verify the goal-specific evidence links
+with scripts/check_depth.py on each version. Never
 inflate a short note or relabel an incomplete paper based on a page count.
 For Taiwanese theses use [Taiwan formats](references/taiwan.md) in place of
 the journal layout. Preserve the field's argument and evidence requirements.
