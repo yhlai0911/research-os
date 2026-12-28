@@ -9,6 +9,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from mission import HERE, RULES, digest, resolve, route
+from topic_flow import CUE, begin, respond
 
 # Ordered, explainable bilingual cues. A named user-only skill still needs a direct call.
 CUES = {
@@ -60,6 +61,8 @@ def choose(text):
     if direct:
         matches = [k for k, v in RULES.items() if v["skill"] == direct[1]]
     else:
+        if CUE.search(text):
+            return begin(text)
         matches = [k for k, pattern in CUES.items() if re.search(pattern, text, re.I)]
         if re.search(r"不要|不用|別再|不想|暫時不|先不|請勿|無須|do not|don't|not now|暫停", text, re.I):
             return {"action": "clarify", "candidates": matches}
@@ -101,10 +104,15 @@ def project(events, root):
         if op == "open":
             tasks[i] = dict(e, status="pending")
         elif op == "ask":
-            answers[i] = e["text"]
+            answers[i] = e.get("question", e["text"])
         elif op in ("reply", "remember"):
             if op == "reply":
-                e = dict(e, question=answers.pop(e["task"]))
+                e = dict(e, answered_question=answers.pop(e["task"]))
+                if e.get("action") == "ask":
+                    answers[i] = e["question"]
+                    continue
+                if "topic" not in e:
+                    e["question"] = e["answered_question"]
             decisions.append(e)
         elif op in ("finish", "fail", "replace"):
             tasks[e["task"]].update(status=op, result=e)
@@ -124,7 +132,9 @@ def project(events, root):
             changed = True
         if changed or set(task["depends"]) & set(stale):
             stale.append(i)
-    return dict(tasks=tasks, waiting=answers, decisions=decisions,
+    topics = {e["seq"]: dict(question=e["question"], options=e["options"], stage=e["topic"]["stage"])
+              for e in events if e["seq"] in answers and e.get("action") == "ask"}
+    return dict(tasks=tasks, waiting=answers, topic_questions=topics, decisions=decisions,
                 stale=[i for i in stale if tasks[i]["status"] != "replace"],
                 pending=[i for i, t in tasks.items() if t["status"] == "pending"],
                 failed=[i for i, t in tasks.items() if t["status"] == "fail"],
@@ -158,9 +168,12 @@ def transact(db, root, op, text="", actor="", task=0, files=(), depends=()):
         if task:
             e["task"] = task
         if op == "open":
-            if s["waiting"]:
-                return commit_event(db, dict(e, op="routing", action="wait", waiting=s["waiting"]))
             r = choose(text)
+            if r["action"] == "ask" and not s["topic_questions"]:
+                return commit_event(db, dict(e, op="ask", **r))
+            if s["waiting"]:
+                return commit_event(db, dict(e, op="routing", action="wait",
+                                             waiting=s["waiting"], topic_questions=s["topic_questions"]))
             if r["action"] != "inspect":
                 return commit_event(db, dict(e, op="routing", **r))
         if op in ("open", "finish"):
@@ -183,6 +196,8 @@ def transact(db, root, op, text="", actor="", task=0, files=(), depends=()):
         elif op == "reply":
             if task not in s["waiting"]:
                 raise ValueError("no such unanswered question")
+            if task in s["topic_questions"]:
+                e.update(respond(events[task-1]["topic"], text))
         elif op in ("finish", "fail", "replace"):
             if task not in tasks:
                 raise ValueError("unknown journal task: use the seq from open, not a screen or message number")

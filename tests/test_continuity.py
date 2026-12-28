@@ -116,6 +116,52 @@ def test_route_trace_before_file_access(call):
     assert d.choose("推導公式再比較計量方法")["action"] == "clarify"
 
 
+@pytest.mark.parametrize("text", ["我想新增一個主題", "我想換題", "換寫另一個主題",
+                                  "我想另外寫一篇論文", "改標題", "another project"])
+def test_topic_prompt(text):
+    r = d.choose(text)
+    assert r["action"] == "ask" and len(r["options"]) == 5
+    assert not r["executed"] and not r["authorization_granted"]
+
+
+@pytest.mark.parametrize("mode,action", [("1", "review-title-only"), ("同一篇", "reassess-scope"),
+                                         ("另開一篇", "pin-new-root"), ("４", "pin-existing-root"),
+                                         ("第五個", "park-only")])
+def test_topic_branch_restart(call, mode, action):
+    q = call("open", "新增主題", files=["do-not-read"])
+    assert call("open", "資料")["action"] == "wait"
+    q = call("reply", "不知道", task=q["seq"])
+    assert q["topic"]["stage"] == "scope"
+    q = call("reply", mode, task=q["seq"])
+    seq = q["seq"]
+    assert seq in call("status")["topic_questions"]
+    q = call("reply", "台灣產業輪動", task=seq)
+    with pytest.raises(ValueError):
+        call("reply", "stale", task=seq)
+    if action in ("reassess-scope", "pin-new-root"):
+        assert q["topic"]["stage"] == "reuse"
+        q = call("reply", "只沿用文獻", task=q["seq"])
+        assert q["topic"]["reuse"] == "literature"
+    assert q["topic"]["stage"] == "confirm"
+    q = call("reply", "先等等", task=q["seq"])
+    assert q["action"] == "ask"
+    result = call("reply", "確認", task=q["seq"])
+    assert result["action"] == action
+    assert not result["executed"] and not result["authorization_granted"]
+    assert not result["carry_results"]
+    assert not call("status")["waiting"] and not call("status")["tasks"]
+
+
+def test_cancel_keeps_old_question(call):
+    old = call("ask", "原題目的分期")
+    q = call("open", "我想換題")
+    q = call("reply", "另寫一篇", task=q["seq"])
+    q = call("reply", "重選", task=q["seq"])
+    assert q["topic"]["stage"] == "scope" and "scope" not in q["topic"]
+    assert call("reply", "取消", task=q["seq"])["action"] == "cancel"
+    assert call("status")["waiting"] == {old["seq"]: old["text"]}
+
+
 def test_pipe_cut(tmp_path):
     cmd = [sys.executable, d.__file__, "--root", str(tmp_path), "--journal",
            str(tmp_path/"r.db"), "--actor", "writer"]

@@ -21,6 +21,10 @@ Be the researcher's **guide and router**, not a substitute for the research skil
 
 ## Ground the request
 
+For a possible topic change, first [clarify the project boundary](references/topic-choice.md).
+Show the options in the user's language and wait. Never repurpose the current
+workspace or carry forward results just because a different topic was mentioned.
+
 For new academic writing first apply [research dialogue](../research-workspace-contract/references/research-dialogue.md).
 If the user has not specified the output, ask only “你現在想寫研究計畫書，還是學術論文？”
 and wait before topic suggestions, setup or research. Use the user's language.
