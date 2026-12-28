@@ -32,7 +32,7 @@ Use [body-language-examples.md](body-language-examples.md) for positive/negative
 
 ## Citations and final readback
 
-Use APA author-date citations and matching reference entries by default; a supplied user, institution or journal style takes precedence. Preserve verified author names, years, locators and bibliographic metadata. Do not invent or silently complete a reference to make its formatting look finished. Keep direct quotations distinguishable and exact.
+Follow user and verified institutional or venue requirements, then the selected field convention. Use APA author-date as the generic fallback. Preserve verified author names, years, locators and bibliographic metadata. Do not invent or silently complete a reference to make its formatting look finished. Keep direct quotations distinguishable and exact.
 
 For full paper/thesis outputs, apply [scholarly-delivery.md](scholarly-delivery.md): BibTeX/BibLaTeX manages the verified bibliography; LaTeX labels and cross-references connect equations, tables and figures to the argument; actual compilation and visual review are required. Mathematical precision includes symbol definitions, units, assumptions, derivation or source, and the reason for selecting a model. Typesetting cannot replace these explanations.
 

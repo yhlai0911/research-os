@@ -39,7 +39,7 @@ uv run python skills/primitives/render-research-deliverable/scripts/build_readin
 
 重要方程式須編號、標籤及正文引用，近處定義符號、索引、單位與假設，交代推導／核實來源及方法選擇理由。保留反證條件、無效果／不利結果、失敗診斷與推論界線。
 
-以 `.bib` 管理參考文獻，預設採 APA 7 的 BibLaTeX/Biber 與 `biblatex-apa`。分別核實作者順序、年份、題名、期刊與 DOI 身分，以及來源是否支持該句；DOI 可解析不等於主張成立，只讀摘要也不算精讀全文。正文鍵、Bib 與生成書目須雙向對上。詳見[學術交付契約](../skills/primitives/research-writing/references/scholarly-delivery.md)。
+以 `.bib` 管理參考文獻，依指定規範與專案領域選用引用格式。通用預設採 APA 7 的 BibLaTeX/Biber 與 `biblatex-apa`。分別核實作者順序、年份、題名、期刊與 DOI 身分，以及來源是否支持該句；DOI 可解析不等於主張成立，只讀摘要也不算精讀全文。正文鍵、Bib 與生成書目須雙向對上。詳見[學術交付契約](../skills/primitives/research-writing/references/scholarly-delivery.md)。
 
 ## 真正 LaTeX 交付
 
@@ -55,7 +55,7 @@ HTML 是輔助，Word 轉 PDF 或直接繪製 PDF 都不能代替這項要求。
 | 文獻與資料取得 | 已授權瀏覽器、搜尋、連接器或本地來源 | 查核規範，不含付費存取或憑證 |
 | 資料分析 | 適合設計的數值／統計工具 | 方法與執行契約，不假設通用分析工具都已安裝 |
 | HTML 閱讀頁 | Python 標準函式庫，互動 QA 另需瀏覽器 | 自包含 renderer、assets 與真實回覆 helper |
-| 中文 LaTeX | 如 XeLaTeX／LuaLaTeX、套件、合法 CJK 字型、APA 書目後端 | 交付規格，不含 TeX／字型安裝 |
+| 中文 LaTeX | 如 XeLaTeX／LuaLaTeX、套件、合法 CJK 字型、所選格式的書目後端 | 交付規格，不含 TeX／字型安裝 |
 | 教學截圖 | 正式支援的畫面擷取工具 | 留證規範；瀏覽器可用不等於整桌面可截圖 |
 | Release ZIP | packager 所需 POSIX 安全原語 | fail-closed 打包；Windows copy 安裝是另一種能力 |
 

@@ -1,0 +1,6 @@
+interface:
+  display_name: "Education and Psychology"
+  short_description: "Review learning measures, samples and participant safeguards"
+  default_prompt: "Use $research-education-psychology to review my education or psychology study across design and reporting."
+policy:
+  allow_implicit_invocation: false

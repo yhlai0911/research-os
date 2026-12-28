@@ -7,6 +7,14 @@
 - Brief: BRIEF-NNNN
 - Updated: YYYY-MM-DD
 
+## Assignment
+
+- Decision owner:
+- Executor role and permitted operations (actual owner in the atomic claim):
+- Acceptance reviewer: self
+- Shared registry writer and serialization order:
+- Repair owner and return route:
+
 ## Decision or uncertainty reduced
 
 ## End-to-end slice
@@ -14,6 +22,7 @@
 ## Context envelope
 
 - Canonical input pointers:
+- Required predecessor IDs, versions, SHA-256 and acceptance conditions:
 - Allowed reads:
 - Allowed writes:
 - Completion criterion:
@@ -28,14 +37,18 @@
 
 ## Acceptance criteria
 
+| Gate | Test or procedure | Pass threshold | Evidence location | On failure |
+|---|---|---|---|---|
+| local | | | | |
+| falsifier | | | | |
+| project | | | | |
+
 ## Falsifier and stop rule
 
 ## Receipt
 
-- Executed at:
-- Agent or task ID:
-- Input versions acknowledged:
-- Inputs read back:
-- Outputs read back:
-- Result: complete | partial | blocked
-- Evidence or claim IDs:
+- Separate execution receipt path per attempt:
+- Required output paths and evidence IDs:
+- Registration and readback targets:
+
+Keep this package immutable once ready. Record actual results in the separate receipt.

@@ -1,0 +1,19 @@
+{
+  "claim_id": "<versioned attempt ID>",
+  "owner": "<claim owner>",
+  "source_sha256": "<pinned package SHA-256>",
+  "status": "<complete, partial or blocked>",
+  "domain_verdict": "<continue, repair, kill or blocked>",
+  "inputs": [],
+  "outputs": [{"path": "<absolute immutable output path>", "sha256": "<output SHA-256>"}],
+  "checks": [
+    {"gate": "local", "result": "<pass or fail>", "evidence": "<observation vs threshold and pointer>"},
+    {"gate": "falsifier", "result": "<pass or fail>", "evidence": "<observation vs stop rule and pointer>"},
+    {"gate": "project", "result": "<pass or fail>", "evidence": "<integration result and pointer>"}
+  ],
+  "readback": {
+    "artifact_index": "<kind, topic and current row ID>",
+    "reviewer": "<actual reviewer ID>",
+    "review_evidence": "<review record for these output versions>"
+  }
+}

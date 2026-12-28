@@ -12,6 +12,7 @@ import subprocess
 import sys
 import tempfile
 from datetime import UTC, datetime
+from functools import cache
 from pathlib import Path
 
 import yaml
@@ -26,7 +27,13 @@ ROOT = Path(__file__).resolve().parent.parent
 CATALOG = yaml.safe_load((ROOT / "skills" / "catalog.yaml").read_text())
 MARKER_NAME = ".research-os-install.json"
 HARNESSES = ("codex", "claude-code")
-PROFILES = ("core", "finance-social-science")
+PROFILES = (
+    "core",
+    "finance-social-science",
+    "education-psychology",
+    "computing-engineering",
+    "humanities-history",
+)
 
 
 def profile_settings(profile: str) -> tuple[dict[str, object], Path, str]:
@@ -96,6 +103,7 @@ def tree_hash(path: Path) -> str:
     return digest.hexdigest()
 
 
+@cache
 def packaged_roots() -> list[Path]:
     roots = [ROOT / 'skills' / skill['bucket'] / skill['name'] for skill in CATALOG['skills']]
     for profile in PROFILES:

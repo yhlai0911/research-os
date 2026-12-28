@@ -23,6 +23,8 @@ Resolve `.research/config.yaml` per [writeback-protocol.md](../../primitives/res
 
 ## Stage 1 — Fix the root
 
+Apply the [academic study workflow](../../primitives/research-workspace-contract/references/study-workflow.md) for ideation and topic admission. Shape candidate questions in the chosen discipline before comparing literature, materials, method, feasibility and contribution. For interpretive or theoretical work substitute the relevant warrant and potential counterevidence for an inapplicable estimand.
+
 Establish the phenomenon, decision problem, target audience, desired contribution, and practical constraint that motivate the study. Separate the user's desired outcome from claims about the world.
 
 Recover supplied answers and existing title, data, design, or draft before asking. Start at the first unresolved research choice, not a request for a title or a fresh topic when those inputs already exist. Apply the mission and working-title rules in the writeback protocol; a broad direction is allowed to have no title yet.

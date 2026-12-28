@@ -9,22 +9,24 @@ Build an **argument** in which each paragraph earns the next claim. Write from v
 
 ## Default academic prose
 
-Read [academic-prose.md](references/academic-prose.md) before drafting or revising academic text in any language. Apply it without requiring the user to repeat a style prompt: connected scholarly paragraphs, clear and economical sentences, consistent precise terms, and explicit evidence-to-inference links. Use APA author-date citations by default when no user, institution, or venue style is specified. Preserve necessary tables, equations, hypotheses, method steps, uncertainty, and limitations. Borrow ASD-STE100 clarity principles without imposing its controlled-English vocabulary or word limits, claiming formal compliance, or simplifying an association into causation.
+Read [academic-prose.md](references/academic-prose.md) before drafting or revising academic text in any language. Apply it without requiring the user to repeat a style prompt: connected scholarly paragraphs, clear and economical sentences, consistent precise terms, and explicit evidence-to-inference links. Use the verified user, institution or venue style, then the selected field convention, with APA author-date as the generic default. Preserve necessary tables, equations, hypotheses, method steps, uncertainty, and limitations. Borrow ASD-STE100 clarity principles without imposing its controlled-English vocabulary or word limits, claiming formal compliance, or simplifying an association into causation.
 
 Keep the academic body in the discipline's language. Explain sampling, measurement, transformations, estimators, assumptions and diagnostics without exposing skill names, workflow states, executors, paths, code identifiers or test logs. Put implementation and reproduction details in a separately identified technical appendix or companion. Preserve an appropriate AI-assistance statement; moving operational details must not conceal how the work was produced. Read [body-language-examples.md](references/body-language-examples.md) when revising a mixed academic/operational draft, and run `scripts/check_academic_body.py <manuscript.md>` as a non-mutating leak check. Its findings require located review; a clean result is not proof of scholarly quality or research validity.
 
-For a paper or degree-thesis deliverable, read [scholarly-delivery.md](references/scholarly-delivery.md). Require a developed scholarly argument, verified literature coverage, numbered and explained mathematical displays, managed APA citations, editable LaTeX sources, an actual LaTeX-compiled PDF, first-build evidence, visual QA and a reproducible source package. Markdown may remain an input or review aid; Word-to-PDF, ReportLab or another direct PDF generator cannot satisfy this paper/thesis compilation requirement. A paragraph edit does not by itself authorize rebuilding a whole thesis.
+For a paper or degree-thesis deliverable, read [scholarly-delivery.md](references/scholarly-delivery.md). Require a developed scholarly argument, verified literature coverage, numbered and explained mathematical displays where applicable, managed citations in the selected style, editable LaTeX sources, an actual LaTeX-compiled PDF, first-build evidence, visual QA and a reproducible source package. Markdown may remain an input or review aid; Word-to-PDF, ReportLab or another direct PDF generator cannot satisfy this paper/thesis compilation requirement. A paragraph edit does not by itself authorize rebuilding a whole thesis.
 
 ## Load the research contract
 
 1. Resolve `.research/config.yaml` per [writeback-protocol.md](../research-workspace-contract/references/writeback-protocol.md). Stop with `blocked: research_workspace_not_initialized` when it is absent or invalid.
 2. Resolve the canonical context, claims, briefs, maps, papers, reviews, and decisions paths from that file. Treat paths such as `.research/CONTEXT.md`, `.research/evidence/claims.yaml`, and `.research/papers/` only as baseline defaults; never probe them before resolution.
-3. Read the resolved context and claims registry. Pin the target paper, section, audience, and version under the resolved papers directory, then read the active brief, contribution design, theory, methodology, results, reviews, decisions, and only the evidence linked to the target claims.
+3. Read the resolved context and claims registry. For renderer-delegated plan or proposal prose resolve plans or proposals and pin that target. Otherwise pin the target paper, section, audience, and version under the resolved papers directory, then read the active brief, contribution design, theory, methodology, results, reviews, decisions, and only the evidence linked to the target claims.
 4. Stop when the requested section has no declared purpose or verified claim set, or when a required resolved path is missing; request workspace repair instead of inventing a parallel draft location.
 
 Preserve the resolved claims registry's `schema_version`, declared `statuses`, existing claim IDs, status history, and unrelated entries. Use only statuses already declared by that registry; record draft usage pointers without turning prose readiness or section completion into claim statuses.
 
 ## Build the argument map
+
+Use the [academic study workflow](../research-workspace-contract/references/study-workflow.md) before outlining. Apply the primary field's voice, argument sequence and topic-specific writing moves, with supporting methods in their own sections. Use the [chapter handoff](../research-workspace-contract/assets/section-worksheet.md) for the requested functions. For plan or proposal prose called by the renderer, return text and evidence links to that owner for registration in plans or proposals. Do not create a parallel paper.
 
 1. State the section's conclusion in one sentence.
 2. List the claims required to reach it in logical order.
@@ -46,12 +48,12 @@ In interactive modes, re-read the current target before every write so user edit
 
 ## Draft by section function
 
-- Make the introduction establish problem, closest knowledge, unresolved delta, approach, result, and contribution without suspense.
+- Establish the problem, closest knowledge, unresolved issue, approach and contribution in the introduction. Preview supported findings for a completed study or aims and planned tests for a prospective one.
 - Make the literature review synthesize agreements, differences, mechanisms, and the exact opening rather than listing papers.
 - Make theory derive mechanisms, boundary conditions, and discriminating predictions.
 - Make methods permit a competent researcher to understand the estimand, sample, variables, procedure, assumptions, and evaluation.
-- Make results report estimates, uncertainty, diagnostics, and failed tests before interpretation.
-- Make discussion calibrate contribution, alternatives, limitations, and generalizability.
+- Present actual findings as estimates, themes, readings, derivations or design tests with supporting locators, uncertainty, contrary cases and failed checks. Separate evidence from interpretation even in integrated chapters.
+- Use the discussion to compare findings with prior work, alternatives, limitations and transferability. In the conclusion answer each question within scope without introducing new evidence. Reconcile the abstract and title last.
 - Make reviewer responses quote the concern, state the action, point to evidence, and acknowledge unresolved limits.
 
 Use the canonical terms in the resolved context. Preserve the strength of the evidence: write association as association, estimates as estimates, and causal claims only when identification supports them.
@@ -60,7 +62,7 @@ Invoke `$citation-audit` for entailment, `$journal-fit` for audience-specific re
 
 ## Write back
 
-Write or revise the pinned artifact under the resolved papers directory (baseline `.research/papers/<paper-id>/`). Reuse the current registered paper and preserve existing file conventions; never create a parallel duplicate merely because the baseline path differs. In Explore mode, preserve raw input separately and do not mutate it. In Shape mode, save accepted blocks and their source pointers without overwriting user edits. Update resolved claim entries with the draft locations where they are used. Record a hard-to-reverse narrative or scope choice under the resolved decisions directory only when the user confirms it.
+For delegated plan or proposal sections, return to the renderer for its writeback and readback. For paper sections write or revise the pinned artifact under the resolved papers directory (baseline `.research/papers/<paper-id>/`). Reuse the current registered paper and preserve existing file conventions; never create a parallel duplicate merely because the baseline path differs. In Explore mode, preserve raw input separately and do not mutate it. In Shape mode, save accepted blocks and their source pointers without overwriting user edits. Update resolved claim entries with the draft locations where they are used. Record a hard-to-reverse narrative or scope choice under the resolved decisions directory only when the user confirms it.
 
 Register the current draft or writing outcome in the resolved context per the writeback protocol. Keep `Status: complete|partial|blocked`, `Updated`, and scope in Research OS metadata or the Artifact-index row rather than inserting workflow labels into journal prose.
 

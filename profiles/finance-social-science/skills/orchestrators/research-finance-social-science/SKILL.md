@@ -21,6 +21,10 @@ Read the current brief, relevant claims, and existing design evidence. Read [val
 
 ## Audit the load-bearing assumptions
 
+Before shaping the question or writing, load the selected practice and topic track from [discipline.json](references/discipline.json). Apply them to the current task in the user's language. Use the [field worksheet](assets/evidence-record.md) in the owning artifact when gathering or checking evidence. Its example is illustrative.
+
+For a selected research or writing stage, apply the [discipline checks](references/discipline.json) using the core workspace contract's `references/study-workflow.md`. Use the validity reference for deeper method checks. Retain one audit for the same target and topic.
+
 1. State the research question, claim type, unit, population, time horizon, and estimand or interpretive aim. Separate confirmed inputs from assumptions and missing evidence.
 2. Select the applicable domain checks. For each material risk, name the affected claim, evidence available, test or design repair, decision owner, and stop condition. Prioritize validity failures over more sophisticated estimators.
 3. Distinguish predeclared analyses from post hoc exploration. Do not retrospectively call a choice preregistered. Name practical and statistical uncertainty; never fabricate data, citations, effect sizes, ethics approval, or completed checks.

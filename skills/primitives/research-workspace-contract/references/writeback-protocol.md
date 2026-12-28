@@ -32,6 +32,8 @@ For degree-topic admission, preserve the learner's plain-language puzzle separat
 
 Persist this mission and title state in the owning context or artifact. Routine title wording is reversible and does not by itself qualify for a Research Decision Record.
 
+For academic missions with a selected discipline, preserve the project choice under Mission following the [study workflow](study-workflow.md). Read it before framing questions or drafting. Apply the selected conventions within the actual research and writing scope.
+
 Match gates to the stated research aim: descriptive, interpretive, theoretical, predictive, causal, or design research. Mark inapplicable requirements with a reason. Do not demand a causal estimand, statistical significance, or a journal-novelty claim for every study; require the observable or logical evidence and contribution standard appropriate to its purpose. A null result, replication, or bounded descriptive answer can be a valid research outcome.
 
 ## Preserve what you did not author

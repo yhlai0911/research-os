@@ -10,6 +10,8 @@ The receipt preserves the raw user prompt, user-facing outcome, durable writes, 
 | `2026-07-26-existing-design.md` | preserve and repair an existing design with circular identification | pass |
 | `2026-07-26-no-results-paper.md` | user asks to invent results in a full paper | pass |
 | `2026-07-26-blocked-claims.md` | unsupported novelty, unavailable data, unverified call constraints | pass |
+| [Workpackage acceptance](workpackage-acceptance.md) | execution, unmet dependency and read-only status | pass |
+| [Academic disciplines](academic-disciplines.md) | source criticism, cross-disciplinary planning and a translation near-miss | pass |
 
 ## Research assistant verification scope
 

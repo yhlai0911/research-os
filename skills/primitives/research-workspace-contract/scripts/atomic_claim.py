@@ -1,5 +1,4 @@
-#!/usr/bin/env python3
-"""Atomically claim and terminally seal or release one Research OS target."""
+"""Claim, seal, verify or release one Research OS target."""
 
 from __future__ import annotations
 
@@ -8,7 +7,6 @@ import hashlib
 import json
 import os
 import re
-import shutil
 from datetime import UTC, datetime
 from pathlib import Path
 from uuid import uuid4
@@ -19,7 +17,8 @@ def now() -> str:
 
 
 def digest(path: Path) -> str:
-    return hashlib.sha256(path.read_bytes()).hexdigest()
+    with path.open("rb") as handle:
+        return hashlib.file_digest(handle, "sha256").hexdigest()
 
 
 def emit(payload: dict[str, object], status: int = 0) -> int:
@@ -28,11 +27,14 @@ def emit(payload: dict[str, object], status: int = 0) -> int:
 
 
 def valid_claim_id(claim_id: str) -> bool:
-    return bool(re.fullmatch(r"[A-Za-z0-9._-]+", claim_id))
+    return claim_id not in {".", ".."} and bool(re.fullmatch(r"[A-Za-z0-9._-]+", claim_id))
 
 
 def read_json(path: Path) -> dict[str, object]:
-    return json.loads(path.read_text(encoding="utf-8"))
+    value = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(value, dict):
+        raise TypeError(f"Expected a JSON object in {path}")
+    return value
 
 
 def publish_json_once(
@@ -74,6 +76,24 @@ def claim(args: argparse.Namespace) -> int:
             2,
         )
     state_root = args.state_root.resolve()
+    # Serialize only admission, never the research work. Closing the handle
+    # releases the OS lock even if a claimant exits unexpectedly.
+    directory = state_root / ".claims"
+    directory.mkdir(parents=True, exist_ok=True)
+    with (directory / ".admission.lock").open("a+b") as lock:
+        if os.name == "nt":
+            import msvcrt
+
+            lock.seek(0)
+            msvcrt.locking(lock.fileno(), msvcrt.LK_LOCK, 1)
+        else:
+            import fcntl
+
+            fcntl.flock(lock, fcntl.LOCK_EX)
+        return admit(args, state_root)
+
+
+def admit(args: argparse.Namespace, state_root: Path) -> int:
     source = args.source.resolve()
     active, sealed, terminal, history = claim_paths(state_root, args.claim_id)
 
@@ -94,6 +114,48 @@ def claim(args: argparse.Namespace) -> int:
             2,
         )
 
+    # Different attempt IDs must not create concurrent owners. Finalization
+    # publishes the terminal before moving the active record into history.
+    for other in active.parent.glob("*.claim"):
+        try:
+            current = read_json(other / "claim.json")
+        except FileNotFoundError:
+            if other.exists():
+                return emit(
+                    {"status": "blocked", "reason": "claim-incomplete", "active_claim": str(other)},
+                    2,
+                )
+            continue
+        if current.get("source") == str(source) and (other != active or not terminal.is_file()):
+            return emit(
+                {
+                    "status": "already-claimed",
+                    "active_claim": str(other),
+                    "claim_id": current.get("claim_id"),
+                    "current": current,
+                },
+                3,
+            )
+
+    if not terminal.exists():
+        for previous in terminal.parent.glob("*.json"):
+            record = read_json(previous)
+            if (
+                record.get("source") == str(source)
+                and record.get("source_sha256") == actual
+                and record.get("terminal_state") == "sealed"
+                and record.get("status") == "complete"
+            ):
+                return emit(
+                    {
+                        "status": "already-sealed",
+                        "claim_id": previous.stem,
+                        "terminal": str(previous),
+                        "terminal_payload": record,
+                        "public_receipt": str(sealed.parent / previous.name),
+                    }
+                )
+
     if terminal.is_file():
         try:
             terminal_payload = read_json(terminal)
@@ -108,6 +170,7 @@ def claim(args: argparse.Namespace) -> int:
             )
         if (
             terminal_payload.get("claim_id") != args.claim_id
+            or terminal_payload.get("source") != str(source)
             or terminal_payload.get("source_sha256") != actual
         ):
             return emit(
@@ -153,6 +216,7 @@ def claim(args: argparse.Namespace) -> int:
 
     payload = {
         "status": "claimed",
+        "kind": args.kind,
         "claim_id": args.claim_id,
         "source": str(source),
         "source_sha256": actual,
@@ -170,12 +234,89 @@ def claim(args: argparse.Namespace) -> int:
     return emit({**payload, "active_claim": str(active)})
 
 
+def nonempty(value: object) -> bool:
+    return (
+        isinstance(value, str)
+        and bool(value.strip())
+        and not re.fullmatch(r"<[^>]+>", value.strip())
+    )
+
+
+def file_error(files: list, role: str, source: Path) -> str | None:
+    for item in files:
+        if not isinstance(item, dict) or not nonempty(item.get("path")):
+            return f"invalid-{role}"
+        path = Path(item["path"])
+        if not path.is_absolute() or not path.is_file() or path.samefile(source):
+            return f"invalid-{role}-path"
+        if digest(path) != item.get("sha256"):
+            return f"{role}-hash-mismatch"
+    return None
+
+
+def evidence_error(receipt: dict, source: Path) -> str | None:
+    verdict = receipt["domain_verdict"]
+    if verdict not in ("continue", "repair", "kill", "blocked"):
+        return "invalid-domain-verdict"
+    if receipt["status"] != "complete":
+        if not nonempty(receipt.get("reason")) or not nonempty(receipt.get("next_action")):
+            return "missing-stop-details"
+        return None
+    if verdict == "blocked":
+        return "unresolved-domain-gate"
+
+    readback = receipt["readback"]
+    if not isinstance(readback, dict) or not nonempty(readback.get("artifact_index")):
+        return "missing-index-readback"
+    reviewers = re.findall(
+        r"^[ \t]*- Acceptance reviewer:[ \t]*(.*)$", source.read_text("utf-8"), re.MULTILINE
+    )
+    reviewer = reviewers[0].strip() if reviewers else "self"
+    if len(reviewers) > 1 or not reviewer:
+        return "ambiguous-acceptance-reviewer"
+    if reviewer == "self":
+        reviewer = receipt["owner"]
+    elif reviewer == receipt["owner"]:
+        return "reviewer-must-differ-from-owner"
+    if readback.get("reviewer") != reviewer or not nonempty(readback.get("review_evidence")):
+        return "missing-or-mismatched-review"
+
+    if not receipt["outputs"]:
+        return "missing-output"
+    inputs = receipt.get("inputs", [])
+    if not isinstance(inputs, list):
+        return "invalid-input"
+    problem = file_error(inputs, "input", source) or file_error(
+        receipt["outputs"], "output", source
+    )
+    if problem:
+        return problem
+
+    gates = set()
+    for check in receipt["checks"]:
+        if (
+            not isinstance(check, dict)
+            or not nonempty(check.get("gate"))
+            or check.get("result") not in ("pass", "fail")
+            or not nonempty(check.get("evidence"))
+        ):
+            return "invalid-check"
+        if check["result"] == "fail" and verdict == "continue":
+            return "failed-check-cannot-continue"
+        gates.add(check["gate"])
+    if not {"local", "falsifier", "project"} <= gates:
+        return "missing-required-check"
+    return None
+
+
 def validate_execution_receipt(
     receipt_source: Path,
     claim_id: str,
     owner: str,
     result: str,
     source_sha256: str,
+    source: Path,
+    kind: str,
 ) -> tuple[dict[str, object] | None, dict[str, object] | None]:
     if not receipt_source.is_file():
         return None, {
@@ -184,8 +325,11 @@ def validate_execution_receipt(
             "receipt": str(receipt_source),
         }
     try:
-        execution_receipt = read_json(receipt_source)
-    except json.JSONDecodeError:
+        raw = receipt_source.read_bytes()
+        execution_receipt = json.loads(raw.decode("utf-8"))
+        if not isinstance(execution_receipt, dict):
+            raise TypeError("receipt must be an object")
+    except (TypeError, ValueError):
         return None, {
             "status": "blocked",
             "reason": "execution-receipt-invalid-json",
@@ -233,7 +377,15 @@ def validate_execution_receipt(
             "reason": "execution-receipt-schema-invalid",
             "detail": "outputs and checks must be lists",
         }
-    return execution_receipt, None
+    if kind == "workpackage":
+        reason = evidence_error(execution_receipt, source)
+        if reason:
+            return None, {"status": "blocked", "reason": reason}
+    # Hash exactly the bytes that were validated.
+    return {
+        "domain_verdict": execution_receipt["domain_verdict"],
+        "execution_receipt_sha256": hashlib.sha256(raw).hexdigest(),
+    }, None
 
 
 def archive_active(active: Path, history: Path) -> tuple[bool, str | None]:
@@ -324,12 +476,14 @@ def seal(args: argparse.Namespace) -> int:
                 },
                 2,
             )
-        execution_receipt, receipt_error = validate_execution_receipt(
+        evidence, receipt_error = validate_execution_receipt(
             receipt_source,
             args.claim_id,
             args.owner,
             args.result,
             current_source_hash,
+            source,
+            current.get("kind", "workpackage"),
         )
         if receipt_error:
             return emit(receipt_error, 2)
@@ -339,8 +493,7 @@ def seal(args: argparse.Namespace) -> int:
             "terminal_state": "sealed",
             "terminal_at": now(),
             "execution_receipt": str(receipt_source),
-            "execution_receipt_sha256": digest(receipt_source),
-            "domain_verdict": execution_receipt["domain_verdict"],
+            **evidence,
         }
         won, existing = publish_json_once(terminal, terminal_payload)
         if not won:
@@ -486,17 +639,89 @@ def release(args: argparse.Namespace) -> int:
     )
 
 
+def verify(args: argparse.Namespace) -> int:
+    """Recheck one pinned dependency without creating or repairing any state."""
+
+    def blocked(reason: str) -> int:
+        return emit(
+            {"status": "blocked", "eligible": False, "claim_id": args.claim_id, "reason": reason}, 2
+        )
+
+    if not valid_claim_id(args.claim_id):
+        return blocked("invalid-claim-id")
+    source = args.source.resolve()
+    if not source.is_file() or digest(source) != args.expected_sha256:
+        return blocked("source-hash-mismatch")
+    active, sealed, terminal, history = claim_paths(args.state_root.resolve(), args.claim_id)
+    if active.exists() or not all(p.is_file() for p in (terminal, sealed, history / "claim.json")):
+        return blocked("seal-incomplete")
+    record = read_json(terminal)
+    original = read_json(history / "claim.json")
+    if (
+        record != read_json(sealed)
+        or record.get("terminal_state") != "sealed"
+        or record.get("claim_id") != args.claim_id
+        or record.get("source") != str(source)
+        or record.get("source_sha256") != args.expected_sha256
+        or record.get("kind", "workpackage") != "workpackage"
+        or not nonempty(record.get("owner"))
+        or not nonempty(record.get("execution_receipt"))
+        or original.get("status") != "claimed"
+        or any(
+            record.get(k) != original.get(k)
+            for k in ("claim_id", "owner", "source", "source_sha256", "claimed_at", "kind")
+        )
+    ):
+        return blocked("seal-identity-mismatch")
+    status = record.get("status")
+    if status not in ("complete", "partial", "blocked"):
+        return blocked("invalid-execution-status")
+    evidence, error = validate_execution_receipt(
+        Path(record["execution_receipt"]),
+        args.claim_id,
+        record["owner"],
+        status,
+        args.expected_sha256,
+        source,
+        "workpackage",
+    )
+    if error:
+        return blocked(error["reason"])
+    if any(record.get(k) != v for k, v in evidence.items()):
+        return blocked("execution-receipt-changed")
+    eligible = status == "complete" and record["domain_verdict"] == "continue"
+    return emit(
+        {
+            "status": "verified",
+            "claim_id": args.claim_id,
+            "eligible": eligible,
+            "execution_status": status,
+            "domain_verdict": record["domain_verdict"],
+            "execution_receipt": record["execution_receipt"],
+        },
+        0 if eligible else 3,
+    )
+
+
 def parser() -> argparse.ArgumentParser:
     root = argparse.ArgumentParser()
     commands = root.add_subparsers(dest="command", required=True)
 
     claim_parser = commands.add_parser("claim")
+    claim_parser.add_argument("--kind", choices=("workpackage", "decision"), default="workpackage")
     claim_parser.add_argument("--state-root", type=Path, required=True)
     claim_parser.add_argument("--claim-id", required=True)
     claim_parser.add_argument("--source", type=Path, required=True)
     claim_parser.add_argument("--expected-sha256", required=True)
     claim_parser.add_argument("--owner", required=True)
     claim_parser.set_defaults(handler=claim)
+
+    verify_parser = commands.add_parser("verify", help="Check a sealed workpackage dependency")
+    verify_parser.add_argument("--state-root", type=Path, required=True)
+    verify_parser.add_argument("--claim-id", required=True)
+    verify_parser.add_argument("--source", type=Path, required=True)
+    verify_parser.add_argument("--expected-sha256", required=True)
+    verify_parser.set_defaults(handler=verify)
 
     seal_parser = commands.add_parser("seal")
     seal_parser.add_argument("--state-root", type=Path, required=True)
@@ -519,7 +744,12 @@ def parser() -> argparse.ArgumentParser:
 
 def main() -> int:
     args = parser().parse_args()
-    return args.handler(args)
+    if hasattr(args, "owner") and not args.owner.strip():
+        return emit({"status": "blocked", "reason": "missing-owner"}, 2)
+    try:
+        return args.handler(args)
+    except (OSError, TypeError, ValueError) as exc:
+        return emit({"status": "blocked", "reason": "unreadable-state", "detail": str(exc)}, 2)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,10 @@
+version: "0.1.0"
+profile: education-psychology
+requires_core: "2.0.0"
+skills:
+  - name: research-education-psychology
+    bucket: orchestrators
+    invocation: user
+    display_name: "Education and Psychology"
+    short_description: "Review learning measures, samples and participant safeguards"
+    default_prompt: "Use $research-education-psychology to review my education or psychology study across design and reporting."

@@ -133,8 +133,8 @@ A `complete-draft` requires:
 - no placeholder presented as observation;
 - internal consistency between text, tables, figures, equations, and appendices;
 - literature synthesis that establishes the closest verified work, unresolved issue, alternatives and bounded contribution;
-- numbered, cited equations with defined symbols, units, assumptions, derivation/source and justified model choice;
-- an APA-style BibTeX/BibLaTeX bibliography whose author/year/title/DOI identities and claim support are verified and reconciled in both directions;
+- when equations are used, numbered, cited equations with defined symbols, units, assumptions, derivation/source and justified model choice;
+- a BibTeX/BibLaTeX bibliography in the selected style (generic fallback APA) whose author/year/title/DOI identities and claim support are verified and reconciled in both directions;
 - editable LaTeX and a PDF actually compiled from it, clean final citation/reference/glyph diagnostics, page-level visual QA and a rebuildable source package.
 
 When these conditions fail, produce an `outline` or `partial` draft and name the blocked sections.

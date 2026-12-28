@@ -18,6 +18,8 @@ Preserve the resolved claims registry's `schema_version`, declared `statuses`, e
 
 ## Build the alignment matrix
 
+Apply the [academic study workflow](../research-workspace-contract/references/study-workflow.md) at design. Use the selected topic's method as a candidate, justify its fit against a viable alternative and specify what observations or arguments would overturn the inference.
+
 Create one row per hypothesis, proposition, estimand, or model implication:
 
 `question → claim → estimand or target → construct → observable → data → method → assumptions → diagnostic → baseline → evaluation rule`

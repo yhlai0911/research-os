@@ -1,0 +1,67 @@
+{
+  "module": "humanities-history",
+  "schema": 1,
+  "practice": {
+    "plan": "Historical puzzle | Historiographical dispute | Research questions | Source inventory, access and omissions | Reading and comparison strategy | Proposed chapter argument | Archive schedule, permissions and alternatives",
+    "framing": "Open with a telling passage, historical tension or scholarly dispute. Identify a witness and a rival interpretation.",
+    "search": "Search variant names, scripts, historical spellings, editions and finding aids. Separate scholarship and primary sources.",
+    "method": "Document transmission, genre, selection, translation and silence. Test interpretations against contrary passages.",
+    "voice": "Move from contextualized passages to interpretation and counter-reading. Distinguish source voice and translation.",
+    "structure": "Opening problem | Historiography | Corpus and approach | Argument-led or chronological chapters | Counter-reading | Conclusion | Sources and scholarship",
+    "citation": "Chicago notes and bibliography with edition, page or archival locators"
+  },
+  "tracks": {
+    "archive": {
+      "question": "Whose account survives, through which institution, and whose is absent?",
+      "terms": "fonds, collection names, period place names, finding aids",
+      "method": "Record collection hierarchy, shelfmark, author, date, purpose and gaps. Triangulate witnesses.",
+      "writing": "Organize around episodes or institutional change. Cite file and folio, qualifying claims from silence."
+    },
+    "close-reading": {
+      "question": "Which textual tension warrants a different reading?",
+      "terms": "edition, variant, genre, reception, commentary",
+      "method": "Specify the edition and passage boundaries. Compare variants, translations and counter-passages in context.",
+      "writing": "Move from exact wording to formal analysis and a reasoned counter-reading."
+    },
+    "historiography": {
+      "question": "Why did accounts diverge across periods?",
+      "terms": "debate, intellectual tradition, revisionism, reception",
+      "method": "Map authors’ sources, assumptions and contexts. Distinguish reinterpretation from independent evidence.",
+      "writing": "Organize by disputes and interpretive frames. Explain changes in the evidence."
+    }
+  },
+  "checks": {
+    "idea": {
+      "test": "Identify a contested interpretation, historical tension or textual ambiguity, its readers and a plausible alternative reading.",
+      "stop": "A broad period or author name alone substitutes for a problem."
+    },
+    "literature": {
+      "test": "Search library and archival catalogues, bibliographies and scholarship across relevant scripts, historical names and translations. Separate primary witnesses from commentary.",
+      "stop": "A later paraphrase is treated as independent primary testimony."
+    },
+    "data": {
+      "test": "Build a corpus register with collection, shelfmark or edition, date, provenance, rights, page or folio, transcription and translation status. Inspect a sample against the original.",
+      "stop": "Unverified OCR, inaccessible sources or missing provenance support a central quotation."
+    },
+    "topic": {
+      "test": "Bound the question by corpus, period, geography and interpretive stakes. Justify selection, exclusions and archival silences.",
+      "stop": "Claims about an entire period rely on a narrow surviving collection without qualification."
+    },
+    "design": {
+      "test": "Specify source criticism, comparison, close reading or coding steps, author position and genre. State which contrary passages would revise the thesis.",
+      "stop": "The interpretation cannot be challenged by competing evidence."
+    },
+    "analysis": {
+      "test": "Trace readings to passages with stable locators. Compare witnesses, variants, translation choices, historical context and counter-readings.",
+      "stop": "A quotation changes meaning in context or contrary evidence is omitted."
+    },
+    "writing": {
+      "test": "Organize chapters by argument or chronology. Separate source voice, translation and interpretation. Use field-appropriate notes and distinguish editions.",
+      "stop": "The conclusion confuses archival absence with historical nonexistence."
+    },
+    "review": {
+      "test": "Reopen central quotations at the cited location, inspect context, translation and competing interpretations, and check reproduction rights.",
+      "stop": "A load-bearing claim cannot be traced to a witness or depends on an anachronism."
+    }
+  }
+}

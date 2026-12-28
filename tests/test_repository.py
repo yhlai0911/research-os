@@ -549,6 +549,20 @@ def test_brief_writer_and_plan_authority_are_unambiguous() -> None:
     assert "never initializes the workspace or synthesizes a missing brief" in plan
 
 
+def completed_evidence(root: Path, owner: str = "agent-a") -> dict:
+    output = root / "observations.txt"
+    output.write_text("four observations\n", encoding="utf-8")
+    return {
+        "outputs": [{"path": str(output), "sha256": hashlib.sha256(output.read_bytes()).hexdigest()}],
+        "checks": [
+            {"gate": gate, "result": "pass", "evidence": "four rows as expected"}
+            for gate in ("local", "project", "falsifier")
+        ],
+        "readback": {"artifact_index": "observations v1", "reviewer": owner,
+                     "review_evidence": "row count rechecked"},
+    }
+
+
 def test_workpackage_claim_is_atomic_and_sealed_receipt_is_idempotent(
     tmp_path: Path,
 ) -> None:
@@ -606,9 +620,7 @@ def test_workpackage_claim_is_atomic_and_sealed_receipt_is_idempotent(
                 "status": "complete",
                 "source_sha256": package_hash,
                 "domain_verdict": "continue",
-                "outputs": [],
-                "checks": ["fixture"],
-                "readback": {"fixture": "verified"},
+                **completed_evidence(tmp_path),
             }
         )
         + "\n",
@@ -817,9 +829,7 @@ def test_atomic_claim_seal_and_release_share_one_terminal_cas(
                 "status": "complete",
                 "source_sha256": source_hash,
                 "domain_verdict": "continue",
-                "outputs": [],
-                "checks": [],
-                "readback": {},
+                **completed_evidence(tmp_path),
             }
         )
         + "\n",

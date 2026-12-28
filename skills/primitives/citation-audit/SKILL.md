@@ -10,8 +10,8 @@ Test **entailment** at claim level. A real citation passes only when the cited s
 ## Pin the audit target
 
 1. Resolve `.research/config.yaml` per [writeback-protocol.md](../research-workspace-contract/references/writeback-protocol.md). Stop with `blocked: research_workspace_not_initialized` when it is absent or invalid.
-2. Resolve the canonical context, claims, briefs, papers, proposals, and reviews paths from that file. Treat paths such as `.research/CONTEXT.md` and `.research/evidence/claims.yaml` only as baseline defaults; never probe them before resolution.
-3. Select **full-target** or **comparison** mode. Full-target pins one immutable manuscript, review, proposal, table, or claim set. Comparison pins an immutable base, target, and the deterministic packet produced by `research-workspace-contract/scripts/build_comparison_packet.py`.
+2. Resolve the canonical context, claims, briefs, plans, papers, proposals, and reviews paths from that file. Treat paths such as `.research/CONTEXT.md` and `.research/evidence/claims.yaml` only as baseline defaults; never probe them before resolution.
+3. Select **full-target** or **comparison** mode. Full-target pins one immutable manuscript, review, plan, proposal, table, or claim set. Comparison pins an immutable base, target, and the deterministic packet produced by `research-workspace-contract/scripts/build_comparison_packet.py`.
 4. In comparison mode, stop `no-op` when packet status is `no-op`; otherwise inventory every changed material claim and enough unchanged surrounding text to interpret it. Use the packet's changed-section, claim-ID, and table inventory; do not silently widen or narrow the delta.
 5. In full-target mode, inventory every material externally verifiable claim, quotation, numerical result, dataset statement, novelty assertion, and benchmark in the target. Stop when the mode, target, base, packet, or a required resolved path cannot be pinned; request workspace repair instead of inventing a parallel path.
 
@@ -21,7 +21,7 @@ Preserve the resolved claims registry's `schema_version`, declared `statuses`, e
 
 For each inventory item:
 
-1. Resolve the cited work and verify title, authors, venue, year, version, DOI or stable URL, and retraction or correction status.
+1. Resolve the cited work and verify title, authors, venue, year, version, DOI, stable URL or archival locator, and applicable retraction or correction status. For archival evidence verify collection, shelfmark, edition, provenance and relevant page or folio.
 2. Open the primary text, dataset documentation, official standard, or first-party record. Treat abstracts, snippets, and secondary citations as discovery aids, not proof.
 3. Locate the exact passage, table, figure, equation, or metadata field that bears on the claim.
 4. Compare population, setting, construct, method, direction, magnitude, uncertainty, timeframe, and causal strength.

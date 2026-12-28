@@ -26,6 +26,8 @@ Use **tracer study** as the leading concept. Decompose a ready research brief in
 
 ## Stage 1 — Trace obligations
 
+Use the design and analysis checks in the [academic study workflow](../../primitives/research-workspace-contract/references/study-workflow.md) to turn applicable domain risks into evidence tasks and predeclared checks. Distinguish a proposed collection protocol from authority to execute it.
+
 Extract every obligation from the brief: claim, evidence requirement, dataset, construct, estimand, method, falsifier, ethical control, reproducibility artifact, and output. Give each a stable identifier and link it to its canonical source.
 
 **Complete when:** every brief obligation is represented exactly once and missing prerequisites are explicit.
@@ -43,6 +45,8 @@ Prefer a package that can expose fatal data, measurement, identification, or exe
 **Complete when:** the tracer has observable output, a reproducible procedure, and predeclared kill/repair/continue criteria.
 
 ## Stage 3 — Slice the remaining work
+
+Use the [workpackage template](../../primitives/research-workspace-contract/assets/workpackage.md) and [ownership and acceptance rules](../../primitives/research-workspace-contract/references/workpackage-gates.md). Assign each obligation one accountable package. List reuse as dependency edges. Declare who decides, executes, checks, writes shared state and repairs failures. Pin a test, observable threshold, evidence location and failure route for each gate.
 
 Create vertical workpackages rather than separate literature, data, coding, and writing silos. For each package specify:
 
@@ -63,7 +67,7 @@ Size each package to fit one focused agent session when practical. Use staged ex
 
 Present the proposed frontier, package granularity, critical path, parallel opportunities, and highest-risk dependency. Investigate factual objections; ask the user to approve priorities and resource commitments.
 
-Reject cycles, orphan packages, duplicated obligations, and packages that produce activity without a decision-relevant result.
+Reject cycles, orphan packages, duplicated obligations, and packages that produce activity without a decision-relevant result. Resolve overlapping writes or write/read hazards by ordering packages or separating outputs before promising parallel work.
 
 **Complete when:** the user approves the graph and every brief obligation maps to at least one package output.
 
@@ -80,7 +84,7 @@ After graph approval, mark a package `ready` only when its blockers, immutable i
 
 A ready package record is immutable execution input. If its question, procedure, input versions, authority, or thresholds change, supersede it with a new version and hash instead of editing it in place. Claim and outcome state live in atomic claims and sealed receipts; do not rewrite the package merely to say `claimed` or `complete`.
 
-**Complete when:** the unblocked frontier can be computed entirely from immutable ready package versions and sealed blocker receipts.
+**Complete when:** the index pins each current package version and hash. Distinguish design readiness from eligibility using verified predecessor verdicts and active claims. Record the reason and responsible role for each waiting branch.
 
 ## Register and verify
 
@@ -92,7 +96,7 @@ Resolve the index status against the package set: `complete` when the whole set 
 
 ## Stop branches
 
-- Hand off as `ready` once the package graph reads back: name the first eligible package and `research-5-run` as the next step, then stop.
+- Hand off as `ready` only when the graph reads back and an eligible package exists. Name it and `research-5-run`, then stop. Otherwise report the blocking edge, owner and retry condition.
 - Stop as `brief-not-ready` when decomposition would encode unresolved research choices.
 - Stop as `blocked` when a required resource, permission, or dataset is unavailable.
 - Stop as `needs-decision` when multiple valid package graphs imply materially different cost or risk.
