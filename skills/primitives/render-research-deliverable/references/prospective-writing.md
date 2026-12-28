@@ -27,6 +27,22 @@ under the user's headings. Keep internal checks outside the submitted narrative.
    calendar, deliverables and sources. Have a reader challenge the weakest link,
    address the finding in prose, then return the remaining trade-offs to the user.
 
+### Stress-test an empirical plan
+
+- Separate enrollment, allocation, retained records and each outcome's analysis
+  sample in the closest study and in the new design. Check the actual comparison
+  row, adjustment, timing and uncertainty. Do not infer a difference between
+  effects from a difference in significance.
+- Match power and precision to the decision. Power against zero does not give
+  the probability that an interval clears a practical margin. At the true
+  margin, a correctly calibrated equal-tailed 95% interval puts its lower bound
+  above that margin about 2.5% of the time. Explain the implications to the
+  researcher. Test favorable and adverse recommendations symmetrically.
+- Separate blanks, technical loss, attrition and withdrawal requiring deletion.
+  Exclude deleted records from imputation. Reconcile denominators and state
+  how selection limits inference. Specify when adjustment or imputation fails,
+  and how to bound contrasts using opposite extremes where appropriate.
+
 A plan can be complete without a dataset or findings. If the question depends on
 a personal commitment, ask just for that commitment before claiming it. Unresolved
 permissions remain future prerequisites. A draft is never permission to execute.

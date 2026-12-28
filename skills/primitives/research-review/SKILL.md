@@ -16,6 +16,8 @@ For academic manuscript targets, also read the shared [academic-prose contract](
 ## Pin the review target
 
 On a full manuscript test [argument depth](../research-writing/references/article-depth.md).
+On a plan use the [prospective checks](../render-research-deliverable/references/prospective-writing.md).
+Before closing a revision repeat the applicable [counterchecks](../research-writing/references/authoring.md).
 Read the mapped passages against their evidence. Challenge a shift from the
 opening question to a different outcome, selective counterexamples, unsupported
 claims of novelty, unexamined alternative readings and a discussion that only

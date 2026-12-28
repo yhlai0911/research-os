@@ -45,6 +45,12 @@ through a new mission interview. A thesis is a paper. A grant is a proposal.
 
 ## Who resolves the next uncertainty?
 
+If a user asks for more time or says “continue” with two live topics,
+briefly recall the choice and wait. If the user's priority changes, explain
+the concrete trade-off before substituting an outcome. A low advisory rating
+alone never creates a waiting state. If the researcher accepts a limitation,
+preserve it in the draft and carry on within the agreed scope.
+
 | Point | Researcher input when essential | Agent action without an extra decision |
 |---|---|---|
 | Scope | Intended use, disputed priority or material change of population | Identify recent work and hard feasibility limits |

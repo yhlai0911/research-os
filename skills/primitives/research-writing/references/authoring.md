@@ -56,6 +56,20 @@ definitions or generic motivation. Preserve the author's contribution and voice.
 
 ## Repair at the source
 
+Before releasing a revision, use the relevant countercheck.
+
+- Empirical comparisons require the exact row, alternative rows, denominators,
+  timing and units. Compression of a predictor scale alone can change a slope.
+  A sign check on a transformed scale cannot establish curvature.
+- For paired experiments, recompute the contrast within each pair before
+  summarizing it. Distinguish measured time, modeled transfer and net time.
+  Name which outcome reversed, under what conditions and in how many runs.
+- For edited texts, trace the document date, later instructions and surviving
+  witnesses separately. Read the argument without any interpolation. Consider
+  whether the same underlying position could explain different public reasons.
+- After every change, recheck the abstract, local referents, affected notes,
+  front-matter counts, source ledger and rendered pages against the same draft.
+
 If a question changes, revisit prior work, evidence selection, design and all
 dependent claims. A data or source correction requires rerunning affected
 analyses or readings and rebuilding derived exhibits. A change of inference
