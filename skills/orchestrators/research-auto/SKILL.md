@@ -5,6 +5,10 @@ description: Develop a topic, direction, problem, source, or partial idea throug
 
 # Research Auto
 
+For academic plans and papers, after intake use the [advisory worksheet](../../primitives/research-review/references/rubrics.md)
+to guide drafting and review. Honor the user's target and final choice. Give
+section evidence and revision options. Ratings never gate progress or acceptance.
+
 Run an **adaptive loop**, not a fixed academic checklist. Start from whatever the user actually has, reduce the most load-bearing uncertainty, preserve their constraints, and continue until the requested research artifact is defensible.
 
 Read [adaptive-routing.md](references/adaptive-routing.md) when selecting the next research primitive, handling a route change, or deciding whether alternative designs are needed.
@@ -13,9 +17,18 @@ When explicitly invoked from a `research-assistant` handoff, inspect its pinned 
 
 ## Establish the mission
 
+Use [research dialogue](../../primitives/research-workspace-contract/references/research-dialogue.md)
+before a new writing mission and at every decision point. Ask first whether
+the researcher wants a plan or paper if unknown. Wait for the reply. Then
+clarify one need at a time. Require a chosen direction before scouting,
+and a selected question before launching the full study. Respect explicit
+bounded delegation. Reuse known answers and accepted work on resumption.
+
 Extract the seed, desired destination, audience, intended use or decision, constraints, exclusions, available evidence, current stage, language, required template or format, and preferred export path. A seed may be a phenomenon, equation, theory, dataset, policy, draft, reviewer comment, or vague interest. Do not re-ask fields already supplied.
 
-If the destination is explicit, record it. Otherwise ask exactly one decision question: what must this become—topic verdict, Research Brief, academic research plan, grant or project proposal, paper blueprint, or manuscript draft? Recommend the most appropriate destination and its trade-off.
+Record an explicit destination directly. Within planning distinguish an
+academic plan from a grant proposal by purpose. Respect explicit requests
+for intermediate work without forcing a final deliverable choice.
 
 Invoke `$research-workspace-contract` to establish or resolve durable state under the explicitly authorized project. Record the mission and destination without turning the user's hopes into factual claims.
 
@@ -83,9 +96,15 @@ When the brief is `conditional` or `blocked`, do not upgrade it in a downstream 
 
 ## Produce the requested artifact
 
+Require [article depth](../../primitives/research-writing/references/article-depth.md)
+for full papers and theses. Route Taiwan degrees and NSTC proposals through
+[Taiwan formats](../../primitives/research-writing/references/taiwan.md) before
+choosing a layout. Do not apply a journal template to those destinations.
+
 For full manuscripts select a review-stage layout before drafting from
 [manuscript format](../../primitives/research-writing/references/manuscript-format.md).
-Use the primary field's draft template when no venue is named. Record the
+Use a simple academic layout when no guide is supplied. Keep the primary
+field's research and writing conventions. Record the
 authority, adaptations, rendered-page audit and independent rebuild.
 
 For an authorized empirical manuscript with new analysis, apply steps 4 and 5

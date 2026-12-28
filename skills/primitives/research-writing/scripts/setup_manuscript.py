@@ -9,13 +9,14 @@ CATALOG = ROOT / "references/manuscripts.json"
 
 def select(module, profile):
     data = json.loads(CATALOG.read_text(encoding="utf-8"))
-    options = [key for key, spec in data.items() if spec["module"] == module]
-    if not options:
+    options = [key for key, spec in data.items() if spec["module"] == module and module != "*"]
+    if not options and module != "*":
         raise ValueError("unmapped discipline, verify a local format")
+    options.insert(0, "academic")
     key = profile or options[0]
     if key not in options:
         raise ValueError(f"profile and discipline mismatch, choose from {options}")
-    return {"profile": key, "alternatives": options, **data[key], "venue_verified": False}
+    return {"profile": key, "alternatives": options, **data[key], "module": module, "venue_verified": False}
 
 
 def seed(key, destination):

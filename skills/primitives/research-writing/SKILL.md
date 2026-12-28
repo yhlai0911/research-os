@@ -5,9 +5,24 @@ description: "Write and revise evidence-led academic prose as a cumulative argum
 
 # Research Writing
 
+For academic plans and papers, after intake use the [advisory worksheet](../research-review/references/rubrics.md)
+to guide drafting and review. Honor the user's target and final choice. Give
+section evidence and revision options. Ratings never gate progress or acceptance.
+
 Build an **argument** in which each paragraph earns the next claim. Write from verified research artifacts rather than from plausible memory.
 
 ## Default academic prose
+
+Use [authoring](references/authoring.md) to develop actual sections from
+evidence, in a full study or a targeted section assignment. Follow the
+requested scope. Do not substitute a diagnostic checklist for requested prose.
+
+For a full article or thesis follow [article depth](references/article-depth.md)
+before outlining. Develop the substantive objections in the paper and verify
+the six evidence links with scripts/check_depth.py on each version. Never
+inflate a short note or relabel an incomplete paper based on a page count.
+For Taiwanese theses use [Taiwan formats](references/taiwan.md) in place of
+the journal layout. Preserve the field's argument and evidence requirements.
 
 For full papers select a field and review-stage template using
 [manuscript format](references/manuscript-format.md). Run the rendered PDF

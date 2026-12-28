@@ -38,7 +38,7 @@ def test_scoped_template_and_conflict(tmp_path, key):
 def test_stage_and_discipline():
     script = PRIM/'research-workspace-contract/scripts/compose_study.py'
     args = ['--module','finance-social-science','--module','computing-engineering','--destination']
-    assert run(script,*args,'paper')['stages']['writing']['manuscript']['draft_default']=='finance-review'
+    assert run(script,*args,'paper')['stages']['writing']['manuscript']['draft_default']=='academic'
     assert 'manuscript' not in run(script,*args,'plan')['stages']['writing']
     run(SETUP,'education-psychology','--profile','finance-review',code=2)
     run(SETUP,'unknown',code=2)

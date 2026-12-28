@@ -5,11 +5,24 @@ description: "Review research as a skeptical journal panel across contribution, 
 
 # Research Review
 
+For academic plans and papers, after intake use the [advisory worksheet](references/rubrics.md)
+to guide drafting and review. Honor the user's target and final choice. Give
+section evidence and revision options. Ratings never gate progress or acceptance.
+
 Ask what would make a skeptical reviewer **reject** the work. Keep the six review axes independent so strength on one axis cannot hide failure on another.
 
 For academic manuscript targets, also read the shared [academic-prose contract](../research-writing/references/academic-prose.md). Check connected argument, clear referents, consistent precise terms, the applicable citation style (APA when no field or destination style applies), and preserved uncertainty. Flag slide-like prose and unsupported ASD-STE100 compliance claims with locations and concrete repairs; retain necessary tables, equations, hypotheses, method steps and actionable review structures. A fixed sentence length or controlled-English word list is not an academic acceptance gate, and polished prose cannot offset a validity failure.
 
 ## Pin the review target
+
+On a full manuscript test [argument depth](../research-writing/references/article-depth.md).
+On a plan use the [prospective checks](../render-research-deliverable/references/prospective-writing.md).
+Before closing a revision repeat the applicable [counterchecks](../research-writing/references/authoring.md).
+Read the mapped passages against their evidence. Challenge a shift from the
+opening question to a different outcome, selective counterexamples, unsupported
+claims of novelty, unexamined alternative readings and a discussion that only
+repeats results. For quantitative tables rederive estimates from the original
+scale, then check displayed cells and interval endpoints before closing an issue.
 
 1. Resolve `.research/config.yaml` per [writeback-protocol.md](../research-workspace-contract/references/writeback-protocol.md). Stop with `blocked: research_workspace_not_initialized` when it is absent or invalid.
 2. Resolve the canonical context, claims, briefs, maps, plans, papers, proposals, reviews, pilots, and decisions paths from that file. Treat paths such as `.research/CONTEXT.md` and `.research/evidence/claims.yaml` only as baseline defaults; never probe them before resolution.

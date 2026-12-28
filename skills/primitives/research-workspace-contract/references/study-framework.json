@@ -2,8 +2,8 @@
   "stages": {
     "idea": {
       "owner": "research-1-grill",
-      "output": "Puzzle and candidate questions",
-      "gate": "Identify the intended audience, consequential uncertainty, practical constraints and rival explanations. Preserve rejected directions."
+      "output": "Chosen direction, use, constraints and open uncertainties",
+      "gate": "First resolve paper versus plan. Clarify one need at a time. Confirm direction before limited scouting. Preserve rejected options."
     },
     "literature": {
       "owner": "literature-landscape",

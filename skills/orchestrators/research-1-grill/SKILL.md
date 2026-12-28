@@ -11,6 +11,12 @@ Use a **decision tree** as the leading concept. Resolve one consequential branch
 
 ## Workspace resolution
 
+For a new writing mission follow [research dialogue](../../primitives/research-workspace-contract/references/research-dialogue.md).
+First resolve paper versus plan if unknown. Do that conversationally before
+setup. Then narrow interests and confirm direction before the feasibility
+scan. Present candidates only after that scan. Wait for the user's actual
+choice unless they expressly delegated this decision.
+
 Resolve `.research/config.yaml` per [writeback-protocol.md](../../primitives/research-workspace-contract/references/writeback-protocol.md), binding `canonical.context`, `canonical.decisions`, and `canonical.claims` as `CONTEXT`, `DECISIONS`, and `CLAIMS`. When the config is absent, stop and recommend that the user invoke `research-setup`; never invoke it yourself.
 
 ## Guardrails
