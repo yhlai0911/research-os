@@ -5,6 +5,10 @@ description: "Guide a researcher through Research OS by selecting, delegating to
 
 # Research Assistant
 
+For full missions apply [ownership, stops and return](../research-workspace-contract/references/mission.md)
+and [operation records](references/operations.md). Use the [trigger table](assets/signals.tsv)
+on each material transition. Do not promote a recorded action into a verified claim.
+
 For academic plans and papers, after intake use the [advisory worksheet](../research-review/references/rubrics.md)
 to guide drafting and review. Honor the user's target and final choice. Give
 section evidence and revision options. Ratings never gate progress or acceptance.

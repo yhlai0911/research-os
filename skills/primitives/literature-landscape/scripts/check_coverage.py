@@ -29,6 +29,7 @@ def check(record):
     for item in limits:
         required(item, "source", "query", "locator", "reason", "impact")
     failed, additions = [], []
+    screened = 0
     last = None
     if not isinstance(record["passes"], list):
         raise ValueError("passes must be ordered")
@@ -59,6 +60,7 @@ def check(record):
                 or any(not isinstance(x, str) or not x.strip() or x.startswith("<") for x in new)
                 or (not count and new)):
             raise ValueError(f"invalid screening at pass {i}")
+        screened += count
         if not count:
             required(row, "reason")
         if new:
@@ -66,7 +68,8 @@ def check(record):
             pending = needed.copy()
         else:
             pending.discard(key)
-    return {"bounded_saturation": not pending, "additional_passes": sorted(pending),
+    return {"bounded_saturation": not pending and screened > 0, "additional_passes": sorted(pending),
+            "records_screened": screened, "empty_search": screened == 0, "full_text_verified": False,
             "external_limits": limits, "novelty_verified": False,
             "coverage": "pending" if pending else ("restricted" if limits else "bounded"),
             "access_gaps": failed, "material_additions": additions, "scope": record["scope"]}

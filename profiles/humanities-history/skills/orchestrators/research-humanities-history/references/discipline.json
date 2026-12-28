@@ -12,18 +12,24 @@
   },
   "tracks": {
     "archive": {
+      "countercheck": "Verify provenance, archival silence and contradictory witnesses against the claim.",
+      "return_if": "An absent record is treated as proof of absence without a coverage argument.",
       "question": "Whose account survives, through which institution, and whose is absent?",
       "terms": "fonds, collection names, period place names, finding aids",
       "method": "Record collection hierarchy, shelfmark, author, date, purpose and gaps. Triangulate witnesses.",
       "writing": "Organize around episodes or institutional change. Cite file and folio, qualifying claims from silence."
     },
     "close-reading": {
+      "countercheck": "Locate quotations in the exact edition. Test translation, adjacent passage and contrary reading.",
+      "return_if": "The interpretation fails in context or depends on a mistranslation.",
       "question": "Which textual tension warrants a different reading?",
       "terms": "edition, variant, genre, reception, commentary",
       "method": "Specify the edition and passage boundaries. Compare variants, translations and counter-passages in context.",
       "writing": "Move from exact wording to formal analysis and a reasoned counter-reading."
     },
     "historiography": {
+      "countercheck": "Compare schools and their source bases across periods and historical vocabulary.",
+      "return_if": "Chronology or retrospective categories determine the result.",
       "question": "Why did accounts diverge across periods?",
       "terms": "debate, intellectual tradition, revisionism, reception",
       "method": "Map authors’ sources, assumptions and contexts. Distinguish reinterpretation from independent evidence.",

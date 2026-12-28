@@ -1,0 +1,48 @@
+skill	need	trigger	input	return	exclude	selection
+research-assistant	guide	coordinate a new or continuing mission	request	bounded next action	standalone proofreading	model
+research-setup	setup	prepare an authorized local project	local scope	verified workspace	read-only advice	user
+research-workspace-contract	contract	resolve project state and canonical paths	project	validated registry	unrelated folder	model
+research-1-grill	scope	narrow a direction through real choices	purpose	accepted question	unanswered purpose	user
+research-2-brief	commission	commission an agreed design brief	decisions	read-back brief	unresolved scope	user
+research-3-falsify	precommit	schedule the pre-execution challenge	brief	pinned failure conditions	missing brief	user
+research-4-tasks	packages	split a design into testable dependencies	approved design	versioned task graph	unapproved design	user
+research-5-run	execute	execute one authorized tracer or package	ready package	sealed outputs	no execution authority	user
+research-6-review	challenge	commission a design, result or manuscript review	pinned artifact	panel disposition	no target	user
+research-auto	adaptive	orchestrate a multi-stage research mission	explicit mission	frontier and results	single factual query	user
+research-save	handoff	transfer a verified continuation point	current state	handoff acknowledged	conflicting versions	user
+research-help	recommend	recommend one workflow and stop	request	recommendation	perform research	user
+research-status	status	read back current progress	project	verified progress	edit task state	user
+research-map	map	map dependent decisions across sessions	mission	decision frontier	execute a package	user
+research-triage	triage	decide which research idea warrants investment	candidates	triage rationale	grade a manuscript	user
+to-paper	paper	prepare a supported paper or explicit blueprint	brief	draft with maturity	grant budget	user
+to-plan	plan	prepare an academic research plan	brief	prospective plan	completed paper	user
+to-proposal	proposal	adapt a design to a funding or institutional decision	brief	proposal with call gaps	generic thesis plan	user
+artifact-reconciliation	conflict	reconcile diverging edits or intentions	versions	resolution and affected work	formatting alone	model
+citation-audit	citations	check whether claims follow from citations	claims	claim-level audit	import bibliography	model
+construct-design	measurement	test a proxy against the intended construct	concept	measurement map	compute without definitions	model
+contribution-design	value	show what changes relative to the closest answer	prior answers	material contribution	novelty by date alone	model
+data-feasibility	data	verify lawful sources, timing and coverage	source route	fitness and gaps	invent unavailable access	model
+design-research-three-ways	anchoring	challenge premature commitment with independent alternatives	shared constraints	candidate comparison	forced fixed method	model
+equation-builder	equation	derive and check a central equation	definitions	derivation and boundary cases	typeset only	model
+ethics-reproducibility	rights	check permissions, reproducibility and disclosure	material	release boundary	assume permission	model
+evidence-research	fact	trace an uncertain premise to inspectable evidence	claim	source chain	invent missing fact	model
+falsification-first	failure	define what would defeat the inference	claim	failure rules	retrofit a priori threshold	model
+gap-audit	gap	attack a claimed research gap	closest studies	bounded gap verdict	mere lack of hits	model
+identification-design	inference	check whether timing or rivals defeat the claimed effect	estimand	identification verdict	causal wording by default	model
+journal-fit	venue	verify a specific publication audience and current instructions	target	dated fit review	unspecified school format	model
+literature-landscape	survey	survey the closest work and contradictory findings	direction	inspected synthesis	citation formatting	model
+methodology-designer	method	compare procedures against the intended inference	question	method matrix	use prestigious model by default	model
+pilot-study	pilot	test one pivotal uncertainty cheaply	pilot scope	go or revise evidence	unapproved large run	model
+render-research-deliverable	render	assemble and inspect the authorized reading product	content	readable checked artifact	make up findings	model
+research-diagnosis	loop	diagnose repeated failure with unchanged evidence	observations	discriminating repair	blind retry	model
+research-domain-modeling	terms	separate competing meanings and units	language	term map	force single definition	model
+research-grilling	choice	resolve one consequential human choice	decision	reply or waiting state	discoverable fact	model
+research-review	review	test the original question and six independent axes	target	six reasoned findings	author grades own independence	model
+research-writing	write	develop or revise actual scholarly argument	evidence	chapter and counterargument	proofread unrelated text	model
+synthesize-research-brief	synthesize	consolidate the one canonical research contract	evidence map	brief and blockers	parallel competing brief	model
+theory-builder	mechanism	distinguish rival explanations by predictions	phenomenon	mechanism and failure case	post hoc story	model
+writing-research-skills	maintain	maintain research skill behavior	developer task	forward tests	ordinary research request	user
+research-finance-social-science	finance	audit finance or social inference	field choice	timing and rival checks	automatic domain execution	user
+research-education-psychology	education	audit education or psychological evidence	field choice	instrument and sampling checks	automatic domain execution	user
+research-computing-engineering	computing	audit a computational comparison	field choice	fair benchmark checks	automatic domain execution	user
+research-humanities-history	history	audit historical or textual reasoning	field choice	source and interpretation checks	automatic domain execution	user

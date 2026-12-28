@@ -5,6 +5,10 @@ description: Create a verifiable handoff that preserves research continuity acro
 
 # Save Progress
 
+Apply [durable return](../../primitives/research-workspace-contract/references/mission.md).
+Require an acknowledgement of purpose, unresolved questions, exclusions and live versions.
+A prepared transfer without a receiver is pending, not resumed.
+
 For full manuscripts preserve goal and decision source, current chapter and
 passage, latest text and map hashes, actual revisions, open research questions,
 attempted repair and next independent task in the existing handoff. On resume

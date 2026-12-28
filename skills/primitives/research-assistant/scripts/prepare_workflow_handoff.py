@@ -25,7 +25,7 @@ def study_context(skill_dir: Path, context: Path, workflow: str) -> dict:
     if result.returncode:
         raise ValueError(result.stderr.strip())
     study = json.loads(result.stdout)
-    return {key: study[key] for key in ("status", "module_sha256", "disciplines")}
+    return study
 
 
 def prepare(project: Path, workflow: str, *, local_writes: bool = False,
@@ -62,7 +62,19 @@ def prepare(project: Path, workflow: str, *, local_writes: bool = False,
         data = yaml.safe_load(config.read_text(encoding="utf-8"))
         canonical = data["canonical"]
         bindings = {}
-        for key in ("context", "claims", "decisions", "templates"):
+        required = {
+            "research-1-grill": ("maps",),
+            "research-2-brief": ("maps", "briefs", "reviews"),
+            "research-3-falsify": ("briefs", "reviews"),
+            "research-4-tasks": ("briefs", "workpackages"),
+            "research-5-run": ("briefs", "workpackages", "reviews"),
+            "research-6-review": ("briefs", "reviews", "workpackages"),
+            "research-save": ("handoffs",),
+        }
+        if workflow.startswith("to-"):
+            required[workflow] = ("briefs", "plans", "workpackages", "pilots", "reviews",
+                                  "papers", "proposals", "handoffs")
+        for key in ("context", "claims", "decisions", "templates", *required.get(workflow, ())):
             value = canonical[key]
             if not isinstance(value, str) or not value.strip():
                 raise ValueError(f"invalid canonical.{key}")

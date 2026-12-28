@@ -12,18 +12,24 @@
   },
   "tracks": {
     "prediction": {
+      "countercheck": "Reconstruct split and tuning provenance, chronological or entity leakage and baseline budgets.",
+      "return_if": "Held-out labels influenced selection.",
       "question": "Does the method generalize to unseen units or future periods?",
       "terms": "dataset shift, temporal split, calibration, leakage",
       "method": "Split by entity or time before fitting transformations. Lock the test set and match tuning cost.",
       "writing": "Introduce the benchmark and baseline table before held-out metrics, uncertainty, ablations and error slices."
     },
     "systems": {
+      "countercheck": "Match load, hardware, warm-up and tail latency under repeated runs.",
+      "return_if": "Different resources or loads invalidate the advantage.",
       "question": "Which workload exposes a resource bottleneck?",
       "terms": "throughput, tail latency, workload trace, scalability",
       "method": "Control warm-up, load, concurrency, environments, budgets and repetitions.",
       "writing": "Present architecture and workload rationale before throughput curves, tail behavior and resource costs."
     },
     "prototype": {
+      "countercheck": "Check realistic tasks, failure cases, participant selection and safety stops.",
+      "return_if": "A demo is presented as validated use.",
       "question": "Which physical constraint limits performance?",
       "terms": "prototype, calibration, tolerances, measurement uncertainty",
       "method": "Document requirements, measurement reference, controls, test range and replicates.",

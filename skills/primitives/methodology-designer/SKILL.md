@@ -5,6 +5,14 @@ description: "Align research questions, estimands, constructs, data, models, ass
 
 # Methodology Designer
 
+For full studies use the [design challenge](../research-workspace-contract/references/mission.md).
+Include a simpler comparator, rival, discriminating observation, parameter and
+effective sample budget, timing, dependence, multiplicity, sensitivity and explicit
+interpretation of null or inconclusive evidence where applicable. Separate a
+difference test from two within-period tests. Never infer causal effect from
+forecast precedence. For interpretive studies challenge witness selection and
+alternative readings instead of adding irrelevant estimators.
+
 Use the [inference audit](references/inference-audit.md) before outcomes
 are inspected and after execution. Bind diagnostics to possible changes of
 conclusion. Preserve exploratory labels and any changed target.

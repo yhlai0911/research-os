@@ -12,36 +12,48 @@
   },
   "tracks": {
     "time-series": {
+      "countercheck": "Compare nested forecasts with identical histories. Check calendar gaps, clocks, lag stability, break contrasts, dependence and multiplicity. For Granger claims test the source lag block conditional on own history and stated controls. Require out-of-time evidence for forecast usefulness.",
+      "return_if": "Timing leakage, nonstationary misspecification or comparing separate p-values carries the conclusion.",
       "question": "Which observation and release clocks distinguish a contemporaneous association from a usable forecast?",
       "terms": "time series, realized volatility, expanding window, structural break, overlapping returns, vintage",
       "method": "Build a complete calendar before lags and differences. Justify levels or changes, account for persistence, seasonal shifts, shared endpoints and dependence. For forecasts split chronologically, enforce available labels and compare a baseline.",
       "writing": "State frequency, missing months, effective sample, time order, HAC lag or block rule and units. Test coefficient differences jointly before ranking horizons."
     },
     "asset-pricing": {
+      "countercheck": "Match total or price returns to the benchmark. Rebuild weights at formation, delistings, costs and exposures.",
+      "return_if": "Future membership or an incompatible return convention drives alpha.",
       "question": "Is the return premium incremental to an implementable risk benchmark?",
       "terms": "cross-section of returns, portfolio sorts, factor spanning, alpha, delisting",
       "method": "Freeze breakpoints and formation lags using point-in-time constituents. Include delistings, align excess return units and test turnover, costs, multiple sorts and dependence across portfolios.",
       "writing": "Show portfolio construction, gross and net spreads, factor exposures and uncertainty. Separate in-sample fit from implementable performance."
     },
     "investor-behavior": {
+      "countercheck": "Test whether an observable trading pattern also fits liquidity or selection effects.",
+      "return_if": "Trading proxies alone are used to infer beliefs.",
       "question": "Whose beliefs, feelings or trades are observed and which rival mechanism predicts a different response?",
       "terms": "belief elicitation, investor sentiment, attention, salience, survey nonresponse, crash probabilities",
       "method": "Verify exact items, threshold equality, denominators, smoothing, nonresponse and changing respondent mix. Compare a competing signal on common support. Separate cross-sectional composition from within-person updating.",
       "writing": "Quote or paraphrase the actual measure with a locator. Report meaningful changes in percentage points, rival predictions and what aggregate evidence cannot identify."
     },
     "event": {
+      "countercheck": "Check event clock, overlapping windows, concurrent releases and alternative benchmark.",
+      "return_if": "The event was already known or another simultaneous release is inseparable.",
       "question": "Which information surprise was observable to whom and when?",
       "terms": "announcement, abnormal return, anticipation",
       "method": "Fix the event clock, benchmark, competing news and inference across related events.",
       "writing": "Present a timeline, event-window table and benchmark-relative magnitudes."
     },
     "panel": {
+      "countercheck": "Inspect within-unit support and attrition. Reassess cluster counts, timing and anticipation.",
+      "return_if": "Unsupported comparison groups or single-cluster inference drive the effect.",
       "question": "How does within-unit change differ from between-unit variation?",
       "terms": "longitudinal, selection, fixed effects",
       "method": "Map exits and missing waves. State identifying variation and dependence structure.",
       "writing": "Show sample flow and variable definitions before models, then within-unit evidence and sensitivity."
     },
     "interview": {
+      "countercheck": "Trace a negative case through sampling, consent, transcription, coding and reflexive interpretation.",
+      "return_if": "Selection or disclosure makes the account untenable.",
       "question": "How do actors explain a practice?",
       "terms": "organizational process, case study, stakeholder interviews",
       "method": "Justify varied cases, consent and coding. Retain contradictory cases and positionality.",

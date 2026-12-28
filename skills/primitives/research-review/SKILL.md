@@ -5,6 +5,16 @@ description: "Review research as a skeptical journal panel across contribution, 
 
 # Research Review
 
+For degree or independent review use [academic calibration](references/level.md)
+and the [original-question challenge](../research-workspace-contract/references/mission.md).
+For evidence-bearing checks add --require-evidence to check_review.py. Each axis
+needs a one-based page, exact quote from that page, challenge and consequence.
+Use page 1 for the whole plain-text design. For a manuscript supply --pdf
+and run with uv run --no-project --with pymupdf python. Reviewers of an image-only
+copy can provide locators, but verify quotes on the corresponding text PDF after
+disclosure controls. Without verifiable text, use manual checks and state limitations.
+A structural pass never grants academic approval.
+
 For a requested blind comparison read [blind review](references/blind-review.md).
 Keep the key and ordinary author-facing records separate from the reader packet.
 

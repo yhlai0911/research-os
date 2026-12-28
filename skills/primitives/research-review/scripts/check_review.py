@@ -28,7 +28,7 @@ def text(value):
 
 
 def check(target, author, records, packet=None, pdf=None, previous=None, base=None, response=None,
-          previous_packet=None, previous_check=None):
+          previous_packet=None, previous_check=None, require_evidence=False):
     author = text(author).casefold()
     sha = digest(target)
     packet_sha = digest(packet) if packet else None
@@ -65,6 +65,16 @@ def check(target, author, records, packet=None, pdf=None, previous=None, base=No
                 raise ValueError("invalid previous issue list")
             open_ids.update(text(issue) for issue in saved["unreconciled"])
     reports, reviewers, issues, resolved = {}, set(), set(), set()
+    findings = set()
+    if require_evidence:
+        if packet and not previous:
+            raise ValueError("a release recheck requires the original panel and response")
+        if pdf:
+            import pymupdf
+            with pymupdf.open(pdf) as document:
+                pages = [page.get_text() for page in document]
+        else:
+            pages = [target.read_text(encoding="utf-8")]
     for path in records:
         row = json.loads(path.read_text("utf-8"), object_pairs_hook=unique)
         reviewer = text(row["reviewer"]).casefold()
@@ -95,6 +105,19 @@ def check(target, author, records, packet=None, pdf=None, previous=None, base=No
                 raise ValueError("invalid verdict")
             for k in ("locator", "evidence"):
                 text(result[k])
+            if require_evidence:
+                page = result.get("page")
+                quote = "".join(text(result.get("quote")).split())
+                finding = "".join(text(result["evidence"]).casefold().split())
+                if type(page) is not int or not 1 <= page <= len(pages):
+                    raise ValueError("page outside reviewed target")
+                if quote not in "".join(pages[page - 1].split()):
+                    raise ValueError("quotation absent on specified page")
+                if finding in findings:
+                    raise ValueError("repeated finding across axes")
+                findings.add(finding)
+                for field in ("challenge", "consequence"):
+                    text(result.get(field))
             if verdict != "pass":
                 for k in ("id", "owner", "retest"):
                     text(result[k])
@@ -113,12 +136,16 @@ def check(target, author, records, packet=None, pdf=None, previous=None, base=No
                 previous_check_sha256=digest(previous_check) if previous_check else None,
                 pdf_sha256=pdf_sha, resolved=sorted(resolved), issues=sorted(issues),
                 unreconciled=sorted(open_ids - resolved), closure_checked=bool(previous),
-                reviewers=sorted(reviewers), verdict=worst, identity_authenticated=False)
+                reviewers=sorted(reviewers), verdict=worst, identity_authenticated=False,
+                quotes_checked=require_evidence, merit_verified=False,
+                scope="rendered" if pdf else "source", submission_authorized=False)
 
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--author", required=True)
+    p.add_argument("--require-evidence", action="store_true",
+                   help="Locate axis quotes on actual PDF pages (requires pymupdf) or page 1 of a text design.")
     p.add_argument("--target", required=True, type=Path)
     p.add_argument("--packet", type=Path)
     p.add_argument("--pdf", type=Path)
@@ -131,8 +158,9 @@ if __name__ == "__main__":
     args = p.parse_args()
     try:
         result = check(args.target, args.author, args.records, args.packet, args.pdf,
-                       args.previous, args.base, args.response, args.previous_packet, args.previous_check)
-    except (ValueError, AttributeError, TypeError, OSError, KeyError, IndexError) as exc:
+                       args.previous, args.base, args.response, args.previous_packet, args.previous_check,
+                       args.require_evidence)
+    except (ValueError, AttributeError, TypeError, OSError, KeyError, IndexError, ImportError, RuntimeError) as exc:
         p.error(str(exc))
     print(json.dumps(result, indent=2))
     raise SystemExit(0 if result["verdict"] == "pass" else 3)

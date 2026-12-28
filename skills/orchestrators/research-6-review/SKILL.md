@@ -5,6 +5,9 @@ description: Attack the current research design or draft as a skeptical journal 
 
 # Step 6 - Review
 
+At design, result and full-text checkpoints use the [mission challenge](../../primitives/research-workspace-contract/references/mission.md).
+Return the original-question finding separately from within-design quality.
+
 > **Mainline step 6 of 6.** Open the first response by telling the user where they are. After review, the next step is a named repair gate or, only when readiness passes, a deliverable (`to-plan`, `to-proposal`, or `to-paper`).
 
 Lead with **reject**. The purpose is to surface the reasons a referee would decline, while repair is still cheap.

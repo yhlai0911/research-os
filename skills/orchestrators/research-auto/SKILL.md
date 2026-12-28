@@ -5,6 +5,9 @@ description: Develop a topic, direction, problem, source, or partial idea throug
 
 # Research Auto
 
+Use the same [mission rules](../../primitives/research-workspace-contract/references/mission.md)
+as the guided path. Resolve signal exclusions before selecting the next bottleneck.
+
 For academic plans and papers, after intake use the [advisory worksheet](../../primitives/research-review/references/rubrics.md)
 to guide drafting and review. Honor the user's target and final choice. Give
 section evidence and revision options. Ratings never gate progress or acceptance.

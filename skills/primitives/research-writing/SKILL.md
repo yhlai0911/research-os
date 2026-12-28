@@ -5,6 +5,10 @@ description: "Write and revise evidence-led academic prose as a cumulative argum
 
 # Research Writing
 
+Apply the [level and chapter tests](../research-review/references/level.md)
+to each substantive handoff. Mapped passages without an independently reconstructed
+argument cannot justify degree readiness.
+
 For academic plans and papers, after intake use the [advisory worksheet](../research-review/references/rubrics.md)
 to guide drafting and review. Honor the user's target and final choice. Give
 section evidence and revision options. Ratings never gate progress or acceptance.

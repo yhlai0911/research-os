@@ -5,6 +5,10 @@ description: "Render verified research into plans, proposals, manuscript drafts,
 
 # Render Research Deliverable
 
+Apply [level and release checks](../research-review/references/level.md).
+For full research handoffs separate a provisional release from academic clearance.
+Check the exact final artifact, not the intent to revise.
+
 Papers, plans and academic proposals share [academic draft conventions](../research-writing/references/manuscript-format.md).
 Use black on white in Traditional Chinese and English by default. Use the
 correct genre and language template, then inspect the actual submitted format.

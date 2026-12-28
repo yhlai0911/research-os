@@ -62,7 +62,8 @@ def load_module(name, root, stages):
     if not isinstance(module.get("tracks"), dict) or not module["tracks"]:
         raise ValueError(f"missing topic tracks: {name}")
     for track, content in module["tracks"].items():
-        require_fields(content, ("question", "terms", "method", "writing"), f"{name}:{track}")
+        require_fields(content, ("question", "terms", "method", "writing", "countercheck", "return_if"),
+                       f"{name}:{track}")
     return module, hashlib.sha256(raw).hexdigest()
 
 
@@ -80,8 +81,8 @@ def selections(args):
             continue
         if line.startswith("## "):
             in_mission = line.strip() == "## Mission"
-        if in_mission and line.startswith("- Research modules:"):
-            entries.append(line.split(":", 1)[1].strip())
+        if in_mission and re.match(r"^\s*[-*]\s*(Research modules|研究模組)\s*[:：]", line, re.I):
+            entries.append(re.split(r"[:：]", line, maxsplit=1)[1].strip())
     if not entries or entries == ["none"]:
         return []
     if len(entries) != 1 or not entries[0]:
@@ -165,7 +166,20 @@ def compose(core, args):
                         "catalog_sha256": hashlib.sha256(data).hexdigest(),
                         "rule": "User and verified venue first. Confirm stage, language and identity policy before drafting.",
                     }
-        row["discipline_checks"] = {name: checks[stage] for name, checks in modules.items()}
+        row["discipline_checks"] = {}
+        for name, checks in modules.items():
+            item = checks[stage].copy()
+            selection = practices[name]
+            if selection["track"]:
+                guide_key = {"idea": "question", "topic": "question", "literature": "terms",
+                             "writing": "writing"}.get(stage, "method")
+                item["track"] = selection["track"]
+                item["obligation"] = selection["topic_guidance"][guide_key]
+                if stage in ("design", "analysis", "review"):
+                    test = selection["topic_guidance"]["countercheck"]
+                    item["test"] += " " + test
+                    item["return_if"] = selection["topic_guidance"]["return_if"]
+            row["discipline_checks"][name] = item
         rows[stage] = row
     return {
         "status": "checklist-only",

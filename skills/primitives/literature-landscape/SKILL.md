@@ -5,6 +5,12 @@ description: "Map a literature into theories, mechanisms, methods, data, finding
 
 # Literature Landscape
 
+Distinguish search exhaustion from evidence sufficiency. A zero-screen search
+requires new vocabulary, a different collection or explicit unresolved access.
+For a degree mission identify the nearest rival, a local or contrary witness and
+a methods source, with locators and a design consequence or an explicit limitation.
+Read originals for load-bearing use. Keep abstract-only claims provisional.
+
 For academic studies use [close reading](references/close-reading.md).
 Trace the nearest comparison and strongest challenge to their exact versions
 and carry the resulting scope change into the design and manuscript.
