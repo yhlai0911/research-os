@@ -50,4 +50,12 @@ Start from the [receipt shape](../assets/execution-receipt.json). Replace exampl
 - For `partial` or `blocked`, keep available evidence, use empty lists for absent outputs or checks, and include `reason` and `next_action` with the owner and retry condition. Use verdict `blocked` for unavailable evidence. These receipts never clear a dependency.
 - Preserve older receipts. When evidence is insufficient for verification, reconcile or supersede the affected package with a documented recheck. Never backfill an old seal.
 
+For every frozen `- Hypothesis:` line add one item in `hypotheses`, for example
+`{"id":"H1","outcome":"inconclusive","evidence":"Table 2, CI [-1,2] crosses 0","interpretation":"Withdraw a directional conclusion"}`.
+Allowed outcomes are supported, inconclusive, contradicted. Keep this empty for
+tasks without hypotheses. A report-only null result can pass the procedure
+gate when tested and disclosed. A failed stop rule remains a failed check and
+cannot continue. A downstream task assuming H1 must verify with
+`--requires-support H1`, even when the report itself was eligible.
+
 Use [workpackage gates](../../../primitives/research-workspace-contract/references/workpackage-gates.md) for post-seal verification and routing.

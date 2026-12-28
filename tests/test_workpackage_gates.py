@@ -48,7 +48,7 @@ class Package:
             check["result"] = "pass"
             check["evidence"] = "4 out of 4 present"
 
-    def run(self, command, *, attempt="WP-01-a01", owner="agent-a", code=0, kind=None):
+    def run(self, command, *, attempt="WP-01-a01", owner="agent-a", code=0, kind=None, support=()):
         args = [
             sys.executable,
             str(HELPER),
@@ -62,6 +62,8 @@ class Package:
             args += ["--source", str(self.source), "--expected-sha256", self.sha]
         if kind:
             args += ["--kind", kind]
+        for key in support:
+            args += ["--requires-support", key]
         if command != "verify":
             args += ["--owner", owner]
         if command == "release":
@@ -80,6 +82,42 @@ def claimed(tmp_path):
     package = Package(tmp_path)
     assert package.run("claim")["status"] == "claimed"
     return package
+
+
+@pytest.mark.parametrize("mode", ["require-support", "report"])
+def test_signed_rules_and_claim_specific_readiness(tmp_path, mode):
+    task = Package(tmp_path)
+    with task.source.open("a") as f:
+        f.write(f"- Hypothesis: H1 | {mode}\n- Hypothesis: H2 | report\n")
+    task.sha = digest(task.source)
+    task.data["source_sha256"] = task.sha
+    task.run("claim")
+    assert task.run("seal", code=2)["reason"] == "missing-hypothesis"
+    item = {"id": "H1", "outcome": "inconclusive", "evidence": "CI [-2, 3]",
+            "interpretation": "No directional finding"}
+    task.data["hypotheses"] = [item, item]
+    assert task.run("seal", code=2)["reason"] == (
+        "unsupported-required-hypothesis" if mode == "require-support" else "undeclared-or-duplicate-hypothesis"
+    )
+    task.data["hypotheses"][1] = dict(item, id="H2", outcome="supported",
+                                     evidence="CI [1, 2]", interpretation="positive")
+    if mode == "require-support":
+        assert task.run("seal", code=2)["reason"] == "unsupported-required-hypothesis"
+        task.data["domain_verdict"] = "kill"
+        task.data["checks"][1]["result"] = "fail"
+    task.run("seal")
+    result = task.run("verify", code=0 if mode=="report" else 3)
+    assert result["execution_status"] == "complete" and result["evidence_status"] == "verified"
+    assert result["hypothesis_outcomes"] == {"H1":"inconclusive","H2":"supported"}
+    assert task.run("verify", code=3, support=["H1","H2"])["unsupported_dependencies"] == ["H1"]
+    assert task.run("verify", code=3, support=["unknown"])["eligible"] is False
+    if mode == "report":
+        assert task.run("verify", support=["H2"])["eligible"] is True
+
+
+def test_legacy_receipt_does_not_assert_positive_evidence(claimed):
+    claimed.run("seal")
+    assert claimed.run("verify", support=["H1"], code=3)["hypothesis_outcomes"] == {}
 
 
 def test_attempt_ids_do_not_bypass_ownership(tmp_path):

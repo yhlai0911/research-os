@@ -254,6 +254,39 @@ def file_error(files: list, role: str, source: Path) -> str | None:
     return None
 
 
+def hypothesis_error(receipt: dict, source: Path) -> str | None:
+    """The frozen package, never the observed sign, defines the stopping rule."""
+    required = {}
+    for line in source.read_text("utf-8").splitlines():
+        if not line.strip().startswith("- Hypothesis:"):
+            continue
+        match = re.fullmatch(r"- Hypothesis:\s*([\w.-]+)\s*\|\s*(report|require-support)", line.strip())
+        if not match or match[1] in required:
+            return "invalid-hypothesis-declaration"
+        required[match[1]] = match[2]
+    rows = receipt.get("hypotheses", [])
+    if not isinstance(rows, list):
+        return "invalid-hypotheses"
+    seen = set()
+    for row in rows:
+        if not isinstance(row, dict) or not nonempty(row.get("id")):
+            return "invalid-hypothesis"
+        key = row["id"]
+        if key not in required or key in seen:
+            return "undeclared-or-duplicate-hypothesis"
+        seen.add(key)
+        if row.get("outcome") not in ("supported", "inconclusive", "contradicted"):
+            return "invalid-hypothesis-outcome"
+        if not nonempty(row.get("evidence")) or not nonempty(row.get("interpretation")):
+            return "missing-hypothesis-evidence"
+        if (required[key] == "require-support" and row["outcome"] != "supported"
+                and receipt["domain_verdict"] == "continue"):
+            return "unsupported-required-hypothesis"
+    if seen != required.keys():
+        return "missing-hypothesis"
+    return None
+
+
 def evidence_error(receipt: dict, source: Path) -> str | None:
     verdict = receipt["domain_verdict"]
     if verdict not in ("continue", "repair", "kill", "blocked"):
@@ -306,7 +339,7 @@ def evidence_error(receipt: dict, source: Path) -> str | None:
         gates.add(check["gate"])
     if not {"local", "falsifier", "project"} <= gates:
         return "missing-required-check"
-    return None
+    return hypothesis_error(receipt, source)
 
 
 def validate_execution_receipt(
@@ -382,10 +415,15 @@ def validate_execution_receipt(
         if reason:
             return None, {"status": "blocked", "reason": reason}
     # Hash exactly the bytes that were validated.
-    return {
+    result_fields = {
         "domain_verdict": execution_receipt["domain_verdict"],
         "execution_receipt_sha256": hashlib.sha256(raw).hexdigest(),
-    }, None
+    }
+    if kind == "workpackage" and result == "complete" and execution_receipt.get("hypotheses"):
+        result_fields["hypothesis_outcomes"] = {
+            row["id"]: row["outcome"] for row in execution_receipt["hypotheses"]
+        }
+    return result_fields, None
 
 
 def archive_active(active: Path, history: Path) -> tuple[bool, str | None]:
@@ -689,13 +727,20 @@ def verify(args: argparse.Namespace) -> int:
         return blocked(error["reason"])
     if any(record.get(k) != v for k, v in evidence.items()):
         return blocked("execution-receipt-changed")
-    eligible = status == "complete" and record["domain_verdict"] == "continue"
+    outcomes = evidence.get("hypothesis_outcomes", {})
+    if record.get("hypothesis_outcomes", {}) != outcomes:
+        return blocked("execution-receipt-changed")
+    unsupported = sorted(key for key in set(args.requires_support) if outcomes.get(key) != "supported")
+    eligible = status == "complete" and record["domain_verdict"] == "continue" and not unsupported
     return emit(
         {
             "status": "verified",
             "claim_id": args.claim_id,
             "eligible": eligible,
             "execution_status": status,
+            "evidence_status": "verified" if status == "complete" else "incomplete",
+            "hypothesis_outcomes": outcomes,
+            "unsupported_dependencies": unsupported,
             "domain_verdict": record["domain_verdict"],
             "execution_receipt": record["execution_receipt"],
         },
@@ -721,6 +766,7 @@ def parser() -> argparse.ArgumentParser:
     verify_parser.add_argument("--claim-id", required=True)
     verify_parser.add_argument("--source", type=Path, required=True)
     verify_parser.add_argument("--expected-sha256", required=True)
+    verify_parser.add_argument("--requires-support", action="append", default=[], metavar="ID")
     verify_parser.set_defaults(handler=verify)
 
     seal_parser = commands.add_parser("seal")

@@ -82,6 +82,8 @@ proposed → ready → claimed externally → sealed receipt
 
 After graph approval, mark a package `ready` only when its blockers, immutable inputs, context envelope, acceptance checks, falsifier, and expected receipt are complete. Keep it `proposed` while a design choice remains and `blocked` when an external prerequisite is unavailable.
 
+Before approval declare each tested hypothesis as a line `- Hypothesis: H1 | report` or `- Hypothesis: H1 | require-support`. Bind its threshold, adverse interpretation and action to the ID. Use report for descriptive tasks that must deliver even null findings. Use require-support for a load-bearing premise. Pin predecessor IDs needing support in the dependent task.
+
 A ready package record is immutable execution input. If its question, procedure, input versions, authority, or thresholds change, supersede it with a new version and hash instead of editing it in place. Claim and outcome state live in atomic claims and sealed receipts; do not rewrite the package merely to say `claimed` or `complete`.
 
 **Complete when:** the index pins each current package version and hash. Distinguish design readiness from eligibility using verified predecessor verdicts and active claims. Record the reason and responsible role for each waiting branch.

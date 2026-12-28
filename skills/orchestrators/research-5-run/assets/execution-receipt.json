@@ -5,6 +5,7 @@
   "status": "<complete, partial or blocked>",
   "domain_verdict": "<continue, repair, kill or blocked>",
   "inputs": [],
+  "hypotheses": [],
   "outputs": [{"path": "<absolute immutable output path>", "sha256": "<output SHA-256>"}],
   "checks": [
     {"gate": "local", "result": "<pass or fail>", "evidence": "<observation vs threshold and pointer>"},

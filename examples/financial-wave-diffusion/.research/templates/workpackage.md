@@ -45,6 +45,13 @@
 
 ## Falsifier and stop rule
 
+For each testable claim declare one separate line below. Replace the example
+ID and specify its threshold above. Use report to preserve all outcomes or
+require-support when a failed claim must stop this branch. Remove the example
+entirely for a package without hypotheses.
+
+- Hypothesis: H1 | report
+
 ## Receipt
 
 - Separate execution receipt path per attempt:

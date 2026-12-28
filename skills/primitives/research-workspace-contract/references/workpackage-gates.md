@@ -39,6 +39,13 @@ uv run --no-project python <research-workspace-contract>/scripts/atomic_claim.py
   --source <absolute-package-path> --expected-sha256 <pinned-sha256>
 ```
 
+Append `--requires-support H1` for each claim that the **receiving** task
+assumes true. Unknown, legacy and non-supported claims cannot satisfy that
+dependency. Omit the switch for a faithful report of all outcomes. Inspect
+`execution_status`, `evidence_status`, `hypothesis_outcomes` and `eligible`
+separately. Verified evidence means the recorded files and checks match.
+It does not imply a positive scientific finding.
+
 Exit 0 means the execution completed with `continue` and the files match.
 Exit 3 preserves a verified outcome that cannot advance the dependent study.
 Exit 2 means evidence is missing, inconsistent or unreadable. In all cases inspect

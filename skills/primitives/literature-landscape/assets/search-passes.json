@@ -1,0 +1,10 @@
+{
+  "scope": "<population, dates, languages and inclusion rules>",
+  "initial_query": "<original query>",
+  "seeds": ["<canonical work ID>"],
+  "passes": [
+    {"date": "YYYY-MM-DD", "kind": "backward", "seed": "<canonical work ID>", "source": "<full text>", "query": "<reference list>", "locator": "<screening log rows>", "status": "checked", "screened": 1, "new": ["<new material method or mechanism>"]},
+    {"date": "YYYY-MM-DD", "kind": "forward", "seed": "<canonical work ID>", "source": "<citation index>", "query": "<citing works>", "locator": "<request log row>", "status": "blocked", "reason": "<access gap>"},
+    {"date": "YYYY-MM-DD", "kind": "reformulated", "source": "<database>", "query": "<new query>", "locator": "<screening log rows>", "status": "checked", "screened": 1, "new": []}
+  ]
+}

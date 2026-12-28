@@ -1,0 +1,13 @@
+{
+  "reviewer": "<assigned non-author ID>",
+  "target_sha256": "<exact manuscript source SHA-256>",
+  "packet_sha256": null,
+  "axes": {
+    "contribution": {"verdict": "minor-revision", "locator": "<section>", "evidence": "<finding and consequence>", "id": "C1", "owner": "<repair owner>", "retest": "<specific test>"},
+    "theory": {"verdict": "pass", "locator": "<section>", "evidence": "<checked scope and reason>"},
+    "identification": {"verdict": "pass", "locator": "<section>", "evidence": "<checked scope and reason>"},
+    "measurement": {"verdict": "pass", "locator": "<section>", "evidence": "<checked scope and reason>"},
+    "evidence": {"verdict": "pass", "locator": "<section>", "evidence": "<checked scope and reason>"},
+    "execution": {"verdict": "pass", "locator": "<section>", "evidence": "<checked scope and reason>"}
+  }
+}
