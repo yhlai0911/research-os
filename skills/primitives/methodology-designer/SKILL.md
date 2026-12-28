@@ -5,6 +5,10 @@ description: "Align research questions, estimands, constructs, data, models, ass
 
 # Methodology Designer
 
+Use the [inference audit](references/inference-audit.md) before outcomes
+are inspected and after execution. Bind diagnostics to possible changes of
+conclusion. Preserve exploratory labels and any changed target.
+
 Use **alignment** as the gate: require an unbroken chain from question to observable evidence, not merely a fashionable method.
 
 ## Load the research contract

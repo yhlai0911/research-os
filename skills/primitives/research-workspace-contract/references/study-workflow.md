@@ -63,6 +63,14 @@ uv run --no-project python <research-workspace-contract>/scripts/compose_study.p
 
 ## Work from the available entry point
 
+Apply the relevant checks at their stage, reusing existing records.
+For substantive [literature work](../../literature-landscape/references/close-reading.md)
+identify the comparison that changes the design. At [method selection](../../methodology-designer/references/inference-audit.md)
+choose a discriminating check before seeing results. On execution reconcile
+the main finding independently. For [writing](../../research-writing/references/section-revision.md)
+follow the argument from conclusion back to its sources and revise the
+weakest link. Keep the human-readable evidence with the research artifacts.
+
 - **Idea and topic.** With no starting point, ask the first necessary question
   about interest, setting or access. Once grounded, vary the question or
   explanatory logic across plausible candidates. Compare substantive stakes,

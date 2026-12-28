@@ -1,5 +1,7 @@
 # Research OS
 
+[文獻精讀、方法核對與匿名複審](docs/EMPIRICAL_REVIEW.zh-TW.md)說明如何把相反證據寫進正文、核對研究推論、使用中英文黑白學術範本，以及固定題目與資料進行盲評。
+
 **從「我要寫計畫書還是論文」開始。** 研究助理一次釐清一個關鍵決定，方向確定後先查文獻與取材，再由研究者選題。需要本人提供資料或改變研究範圍時，保留進度並等候答覆。參閱[對話示範與兩份評分表](docs/RESEARCH_RUBRICS.zh-TW.md)。目標可調，評語供參考，定稿由研究者決定。
 
 **由研究助理帶路，從沒有題目到成文。** `research-assistant` 已隨 [PR #6](https://github.com/yhlai0911/research-os/pull/6) 合併到 `main`，包含在同一套 **43 個核心 skills** 與安裝流程中。它辨認階段、選擇並交接適用 skill，再讀回產物與下一步；具體研究由接收 skill 實施。新手不必先記技能名稱。先看[研究助理入門](docs/RESEARCH_ASSISTANT.zh-TW.md)。既有安裝需核對來源 commit；合併不會自動更新你電腦上的副本。

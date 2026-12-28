@@ -13,6 +13,11 @@ Build an **argument** in which each paragraph earns the next claim. Write from v
 
 ## Default academic prose
 
+Use the [section revision guide](references/section-revision.md) for full
+drafts and substantive rewrites. Revise the weakest passage against a source,
+then check the consequences in every section. Default to black on white
+academic pages for Chinese and English alike.
+
 Use [authoring](references/authoring.md) to develop actual sections from
 evidence, in a full study or a targeted section assignment. Follow the
 requested scope. Do not substitute a diagnostic checklist for requested prose.

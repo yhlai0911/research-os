@@ -17,6 +17,23 @@ anonymous acknowledgments, ethics clearance or disclosures.
 
 ## Draft defaults
 
+Use the same scholarly presentation for papers, plans and proposals in
+every language. Default to black text and rules on white paper, serif body,
+numbered sections, ordinary running paragraphs, page numbers, captions and
+managed references. Let the argument flow across pages. Do not insert colored
+section banners, summary cards, display counters, dashboard headers or a
+forced page break per section. A separate reading companion is optional.
+Respect an explicit template or purpose-dependent color in an exhibit.
+
+For example, from research-writing run
+`uv run --no-project python scripts/setup_manuscript.py education-psychology --language zh-TW --kind plan --create NEW`.
+Use paper, plan or proposal. Proposal seeds a general prospective draft.
+English and Traditional Chinese templates use identical typographic defaults.
+Chinese needs XeLaTeX, xeCJK and Noto Serif CJK TC. Localize the managed
+bibliography as needed. Check both the PDF and a clean rebuild. The academic
+profile flags visible color on rendered pages for review, including graphics.
+Check legitimate color with the user-supplied format before changing it.
+
 When no venue or guide is specified, use the general academic draft. Do not
 wait for style input. Use legible serif text, ordinary paragraphs, page
 numbers, clear exhibits and a field-appropriate managed citation system.

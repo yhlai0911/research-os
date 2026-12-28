@@ -57,6 +57,12 @@ Use `$research-grilling` for decisions and `$research-domain-modeling` for canon
 
 ## Convert possibility into a research design
 
+For an academic study apply [close reading](../../primitives/literature-landscape/references/close-reading.md)
+before design, the [inference audit](../../primitives/methodology-designer/references/inference-audit.md)
+at design and execution, and [section revision](../../primitives/research-writing/references/section-revision.md)
+when drafting. Ask only where the researcher must resolve a consequential
+choice. A restricted search warrants a narrower statement and explicit limits.
+
 Clarify what the study will explain, estimate, predict, design, or decide. Require a bounded unit, population, setting, period, construct, estimand or prediction target, mechanism or inferential logic, observable evidence, and failure condition.
 
 Do not force three designs. Invoke `$design-research-three-ways` only when the first design is anchoring the project, alternatives have materially different assumptions, or theory-first, identification-first, and data-first routes could change the answer. Otherwise repair the current design directly.

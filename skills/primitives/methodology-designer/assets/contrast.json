@@ -1,0 +1,36 @@
+{
+  "design_sha256": "<design digest>",
+  "data_sha256": "<data digest>",
+  "target": "<question, estimand, scope and unit>",
+  "uncertainty": "<target and assumptions>",
+  "rival": "<competing account>",
+  "diagnostic": "<test and consequence>",
+  "flow": {
+    "input": null,
+    "retained": null,
+    "excluded": {}
+  },
+  "unit": "<reported unit>",
+  "tolerance": null,
+  "primary": {
+    "method": "<estimator>",
+    "locator": "<source locator>",
+    "n": null,
+    "estimate": null,
+    "se": null
+  },
+  "crosscheck": {
+    "method": "<independent calculation>",
+    "locator": "<source locator>",
+    "n": null,
+    "estimate": null,
+    "se": null
+  },
+  "sensitivity": [
+    {
+      "change": "<changed assumption>",
+      "same_target": true,
+      "interpretation": "<result and change to conclusion>"
+    }
+  ]
+}

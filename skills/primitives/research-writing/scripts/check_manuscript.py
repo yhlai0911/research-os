@@ -31,6 +31,13 @@ def snapshot(pdf):
         return text, images
 
 
+def has_chroma(page):
+    # Inspect painted output too. Colored rules and shaded panels have no text spans.
+    pix = page.get_pixmap(dpi=100, colorspace=pymupdf.csRGB, alpha=False)
+    rgb = pix.samples
+    return not (rgb[0::3] == rgb[1::3] == rgb[2::3])
+
+
 def inspect(pdf, profile, spec, rebuilt=None):
     findings = []
     details = []
@@ -50,6 +57,8 @@ def inspect(pdf, profile, spec, rebuilt=None):
             text = page.get_text()
             pages.append(text)
             width, height = page.rect.width, page.rect.height
+            if profile == "academic" and has_chroma(page):
+                findings.append(f"{i}:color-review")
             if not text.strip():
                 findings.append(f"{i}:empty-or-image-only")
             if (financial or profile == "education-apa") and (

@@ -5,6 +5,9 @@ description: "Review research as a skeptical journal panel across contribution, 
 
 # Research Review
 
+For a requested blind comparison read [blind review](references/blind-review.md).
+Keep the key and ordinary author-facing records separate from the reader packet.
+
 For academic plans and papers, after intake use the [advisory worksheet](references/rubrics.md)
 to guide drafting and review. Honor the user's target and final choice. Give
 section evidence and revision options. Ratings never gate progress or acceptance.
