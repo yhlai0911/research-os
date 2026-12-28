@@ -1,0 +1,78 @@
+{
+  "finance-review": {
+    "module": "finance-social-science",
+    "venue": "Review of Financial Studies",
+    "stage": "anonymous manuscript, separate cover",
+    "sources": [
+      "https://sfs.org/guidelines-for-submissions/",
+      "https://sfs.org/wp-content/uploads/2019/10/manuscriptexample.pdf",
+      "https://sfs.org/wp-content/uploads/2019/09/coverpageexample.pdf"
+    ],
+    "rules": "Manuscript file and example. Title and abstract first, start text on next page. Anonymous throughout. Separate title, names, affiliations and email on cover. Double spacing, at most 28 lines per page, at least 11 pt, abstract at most 100 words. Footnotes only. Alt text below each figure caption.",
+    "manual": "Check figure descriptions, word count in manuscript language, footnotes, appendix anonymity, separate cover and file metadata.",
+    "anonymous": true,
+    "columns": 1,
+    "body_page": 2,
+    "minimum_pt": 11,
+    "max_lines": 28
+  },
+  "finance-jf": {
+    "module": "finance-social-science",
+    "venue": "Journal of Finance",
+    "stage": "identified submission",
+    "sources": [
+      "https://afajof.org/submissions/",
+      "https://afajof.org/wp-content/uploads/JF_Submission_Guidelines.pdf"
+    ],
+    "rules": "Submission Guidelines and Requirements, PDF §1(e–j). Title, authors, affiliations and abstract (100 words maximum) on page one, author disclosures immediately following. At most 60 pages including tables and internal appendices, 12 pt, at least 1.5 spacing, one inch sides and 1.5 inches top and bottom. Right-numbered equations. End with nontechnical conclusions.",
+    "manual": "Confirm author-specific disclosures and AI policy, titles, IDs, page count including references, any separate internet appendix and word count.",
+    "anonymous": false,
+    "columns": 1,
+    "body_page": 3,
+    "minimum_pt": 12,
+    "max_pages": 60
+  },
+  "education-apa": {
+    "module": "education-psychology",
+    "venue": "APA 7 professional paper",
+    "stage": "professional draft, not student paper",
+    "sources": [
+      "https://owl.purdue.edu/owl/research_and_citation/apa_style/apa_formatting_and_style_guide/general_format.html"
+    ],
+    "rules": "Purdue OWL, General APA Guidelines, Title Page and Abstract. Letter, inch margins, double spacing, professional running head and page number, author note, abstract on a new page, typically at most 250 words. Repeat title above introduction.",
+    "manual": "Secondary university guide. Verify against the manual and journal. Check title-page author note, participant reporting, heading levels, citations, reference indents and journal masking.",
+    "anonymous": false,
+    "columns": 1,
+    "body_page": 3,
+    "minimum_pt": 12
+  },
+  "engineering-ieee": {
+    "module": "computing-engineering",
+    "venue": "IEEE Transactions on Robot Learning",
+    "stage": "double-anonymous journal submission",
+    "sources": [
+      "https://www.ieee-ras.org/publications/t-rl/information-for-authors/",
+      "https://journals.ieeeauthorcenter.ieee.org/wp-content/uploads/sites/7/IEEE-Editorial-Style-Manual-for-Authors.pdf"
+    ],
+    "rules": "IEEE RAS T-RL, Manuscript Preparation. IEEEtran journal, two columns, 10 pt. Anonymous first page includes abstract (at most 200 words), index terms and start of text. IEEE numeric references.",
+    "manual": "Recheck the current T-RL name, submission category and page limits. Check double anonymity, including supplements, and conference versus journal class options.",
+    "anonymous": true,
+    "columns": 2,
+    "body_page": 1,
+    "minimum_pt": 10
+  },
+  "history-hj": {
+    "module": "humanities-history",
+    "venue": "The Historical Journal",
+    "stage": "initial submission only",
+    "sources": [
+      "https://www.cambridge.org/core/journals/historical-journal/information/author-instructions/preparing-your-materials"
+    ],
+    "rules": "Preparing your materials, initial submission items 1–4. Anonymous. Single title up to 20 words, abstract up to 200 words. Paginated, double spaced throughout, Arabic footnotes at page bottom. Roman section divisions without subheadings. State the word count including notes.",
+    "manual": "Confirm note numbering, archival locators and double spacing in notes. Accepted text has different note placement. Recheck required file type and article length.",
+    "anonymous": true,
+    "columns": 1,
+    "body_page": 1,
+    "minimum_pt": 12
+  }
+}

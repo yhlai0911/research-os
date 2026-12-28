@@ -33,11 +33,20 @@ record on the revision, linking the same frozen delta as citation review.
 Use [check_review.py](scripts/check_review.py) from this skill:
 
 ```bash
-uv run --no-project python scripts/check_review.py --author AUTHOR --target MAIN.tex RECORD.json
-uv run --no-project python scripts/check_review.py --author AUTHOR --target NEW.tex --packet DELTA.json RECHECK.json
+uv run --no-project python scripts/check_review.py --author AUTHOR --target MAIN.tex --pdf MAIN.pdf RECORD.json
+uv run --no-project python scripts/check_review.py --author AUTHOR --base MAIN.tex --previous RECORD.json --target NEW.tex --pdf NEW.pdf --response REPLY.md --packet DELTA.json RECHECK.json
 ```
 
 Set packet_sha256 to the exact packet digest for comparison, null on first read.
+For a compiled manuscript set pdf_sha256 on every pass. On initial-to-revised
+comparison pin response_sha256, repeat --previous for all first-panel records
+and include each closed ID once across the panel in resolved, each with id,
+locator and evidence. Leave unresolved items open. A historic source-only
+check does not verify the PDF or closure. For further revisions preserve
+the chain and reconcile outstanding issues manually.
+Apply [the manuscript review](../research-writing/assets/manuscript-review.md)
+to check actual venue layout, denominators and timing, closest-study column
+and outcome definitions, and inference on dependent estimates.
 Use repeated `--include rows.tex --include refs.bib` with build_comparison_packet.py
 for shared relative inputs. Inspect changed sections, tables, displayed equations,
 citations and input changes against the rendered documents, including inline

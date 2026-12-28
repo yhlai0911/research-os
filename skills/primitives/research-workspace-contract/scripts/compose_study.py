@@ -140,6 +140,21 @@ def compose(core, args):
             row["workflow"] = destination["skill"]
             row["deliverable"] = destination["deliverable"]
             row["results_rule"] = destination["analysis"]
+            if args.destination == "paper" and modules:
+                writing = CONTRACT.parent / "research-writing"
+                catalog = writing / "references/manuscripts.json"
+                data = catalog.read_bytes()
+                profiles = json.loads(data, object_pairs_hook=unique_object)
+                primary = next(iter(modules))
+                choices = [key for key, spec in profiles.items() if spec["module"] == primary]
+                if choices:
+                    row["manuscript"] = {
+                        "module": primary,
+                        "draft_default": choices[0],
+                        "available": choices,
+                        "catalog_sha256": hashlib.sha256(data).hexdigest(),
+                        "rule": "User and verified venue first. Confirm stage, language and identity policy before drafting.",
+                    }
         row["discipline_checks"] = {name: checks[stage] for name, checks in modules.items()}
         rows[stage] = row
     return {

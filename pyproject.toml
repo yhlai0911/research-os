@@ -9,6 +9,7 @@ dependencies = [
 
 [dependency-groups]
 dev = [
+  "pymupdf==1.26.5",
   "pytest>=8.4.1",
 ]
 

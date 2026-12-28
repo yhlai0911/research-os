@@ -48,6 +48,9 @@ Package all permitted inputs needed to rebuild: main and included TeX, bibliogra
 
 ## Acceptance and mechanical preflight
 
+For manuscripts also apply [manuscript format](manuscript-format.md) to both
+first and revised versions. A compiler success alone cannot pass layout.
+
 Completion requires three distinct kinds of evidence:
 
 1. Academic review: the argument/literature/equation/interpretation functions above are developed, supported and internally aligned; material findings are repaired or remain clearly blocking.

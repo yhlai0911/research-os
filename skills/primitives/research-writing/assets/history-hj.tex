@@ -1,0 +1,34 @@
+\documentclass[12pt,letterpaper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{fontspec,amsmath,booktabs,graphicx,setspace}
+\setmainfont{Liberation Serif}
+\setlength{\parindent}{.5in}
+\setlength{\parskip}{0pt}
+\setlength{\emergencystretch}{1em}
+\raggedbottom
+\clubpenalty=10000
+\widowpenalty=10000
+\pagestyle{plain}
+\usepackage[bottom]{footmisc}
+% For research enable managed note citations and check each against the journal.
+% \usepackage[style=verbose-note,backend=biber]{biblatex}
+% \addbibresource{refs.bib}
+\setcounter{secnumdepth}{0}
+\newcounter{division}
+\newcommand{\division}{\stepcounter{division}\par\begin{center}\Roman{division}\end{center}\noindent\ignorespaces}
+% Stretch the whole document, including bottom notes.
+\renewcommand{\baselinestretch}{1.66}
+\begin{document}
+\begin{center}
+\textbf{Article Title}\par
+Word count including notes
+\end{center}
+\noindent\textit{Abstract.} State the historical question, archive, argument and historiographical consequence.
+
+Open with a source or a puzzle. Situate the interpretation within the debate.
+\division
+Explain how the source was produced, transmitted and preserved.\footnote{Give the repository, collection, series, item, date and precise folio.}
+% Use \footcite[locator]{key} with the managed note backend enabled.
+\division
+Confront a conflicting witness, trace the limits of the record, and return to the argument.
+\end{document}

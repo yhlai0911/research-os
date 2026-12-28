@@ -4,6 +4,8 @@
 
 **繁體中文** · [English](README.en.md) · [English quickstart](docs/QUICKSTART.en.md) · [繁體中文使用教學](docs/USAGE_GUIDE.zh-TW.md)
 
+[學術論文寫作與排版](docs/MANUSCRIPT_FORMAT.zh-TW.md)收錄財金匿名稿與具名稿、教育心理專業稿、工程雙欄稿及歷史初稿的 LaTeX 範本、依據和逐頁驗收方式。
+
 **既有影片範例：**[Granger 有聲 v4（7:57.93）](https://github.com/yhlai0911/research-os/releases/download/granger-tutorial-voiced-v4/research-os-granger-follow-along-voiced-v4.mp4) · [逐步說明](docs/TUTORIAL_GRANGER.zh-TW.md) · [40 場景與重建來源](jobs/research-os-granger-tutorial/v4/README.md)。這是較早的公開公債資料案例；目前技能與安裝方式以本文件為準，舊片不作為新版研究助理原生啟動證據。銀行碩士教學案例的 ElevenLabs 重配尚在製作，尚無可在此提供的公開新版影片 release 或下載連結（狀態：2026-10-25）。
 
 Research OS 是一套可組合的 Agent Skills，用來把一個主題、方向、方程式、現象、資料、草稿或審查意見，透過自適應對話推進成可反駁、可執行、可審查的研究計畫、企劃案或論文。它不把「寫出很多字」當作完成；它會主動查證文獻與資料、區分研究者決策和可查事實、模擬審查攻擊、修補根因，再把已驗證狀態封裝成單一 Research Brief，最後依目的轉譯成所需成果。

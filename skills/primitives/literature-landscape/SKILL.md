@@ -21,6 +21,11 @@ genuinely reformulated query, dates, screening counts and locators. List new
 material mechanisms, methods or disputes in `new`, not mere duplicate hits.
 An inaccessible list is blocked or partial with a reason. Explain real zero hits.
 Run `uv run --no-project python scripts/check_coverage.py LEDGER.json` from this skill.
+Follow additional_passes before closing a search. If access or scope prevents
+completion, label limits and narrow the claim. Also list unresolved external
+database or full-text gaps in access_limits with source, query, locator, reason
+and impact. A completed local pass can still have restricted coverage. Distinguish
+rescreening existing hits from retrieving new works. Never infer novelty from a pass.
 Exit 3 lists the next passes after any material addition or interrupted route.
 Keep unresolved coverage partial and disclose it in writing. Exit 0 only
 checks bounded search closure. Inspect full texts, screening logs, counterevidence

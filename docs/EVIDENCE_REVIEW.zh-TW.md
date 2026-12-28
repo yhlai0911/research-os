@@ -22,6 +22,8 @@ uv run --no-project python "$S/literature-landscape/scripts/check_coverage.py" "
 
 退出碼 3 表示仍有查找工作。查詢被拒絕應保存原因，不能當成零筆結果。退出碼 0 僅表示指定種子與查詢的紀錄達到停搜條件。仍須核對全文、反例及未涵蓋的資料庫，不據此主張首創。
 
+將其他資料庫的取用限制另記在 access_limits，逐筆填 source、query、locator、reason、impact。即使已完成界定範圍內的搜尋，coverage 仍可顯示 restricted。必要檢索尚未完成時，不能靠這份清單取代。
+
 ## 能交付的研究與能採信的主張
 
 工作包核准前，逐行列出假說及判準。例如下列工作必須如實報告兩項檢驗。
@@ -54,12 +56,14 @@ uv run --no-project python "$C/atomic_claim.py" verify --state-root "$WORKPACKAG
 
 ```bash
 R="$S/research-review/scripts/check_review.py"
-uv run --no-project python "$R" --author author-a --target v1/main.tex review.json
+uv run --no-project python "$R" --author author-a --target v1/main.tex --pdf v1/main.pdf review.json
 uv run --no-project python "$C/build_comparison_packet.py" --base v1/main.tex --target v2/main.tex --include rows.tex --include refs.bib --output delta.json
 sha256sum v2/main.tex delta.json
-uv run --no-project python "$R" --author author-a --target v2/main.tex --packet delta.json recheck.json
+uv run --no-project python "$R" --author author-a --target v2/main.tex --packet delta.json --pdf v2/main.pdf --base v1/main.tex --previous review.json --response response.md recheck.json
 ```
 
 複審記錄應填寫新稿及差異檔兩個雜湊。審查工具拒收作者自審、目標不符和過期的比較檔。退出碼 3 表示尚有意見或缺軸，2 表示輸入不合規。工具不驗證真人身分。無法安排獨立審稿時標示為自審。
 
 差異工具辨識一般 LaTeX 章節、表格、展示公式、引用命令及明列的附檔。遇到自訂巨集、行內公式、圖檔、跨檔章節和未指定的輸入，請另檢視原始碼及編譯頁面。差異檔不代表學術判決。
+
+兩輪均填 pdf_sha256，複審另填 response_sha256 和 resolved 陣列。每項結案需列原 id、修訂位置 locator 及重驗證據 evidence。多人初審時重複指定 --previous。若仍有舊意見未處置，不能只憑新版六軸全部通過結案。舊式呼叫保留相容性，結果 closure_checked 為 false 時未執行逐項核對。版面與原始碼重建請依[論文初稿體例](MANUSCRIPT_FORMAT.zh-TW.md)另行檢查。

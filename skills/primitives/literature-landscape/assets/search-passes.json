@@ -1,6 +1,7 @@
 {
   "scope": "<population, dates, languages and inclusion rules>",
   "initial_query": "<original query>",
+  "access_limits": [],
   "seeds": ["<canonical work ID>"],
   "passes": [
     {"date": "YYYY-MM-DD", "kind": "backward", "seed": "<canonical work ID>", "source": "<full text>", "query": "<reference list>", "locator": "<screening log rows>", "status": "checked", "screened": 1, "new": ["<new material method or mechanism>"]},
