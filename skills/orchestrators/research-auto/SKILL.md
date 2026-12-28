@@ -83,6 +83,15 @@ When the brief is `conditional` or `blocked`, do not upgrade it in a downstream 
 
 ## Produce the requested artifact
 
+For an authorized empirical manuscript with new analysis, apply steps 4 and 5
+before drafting findings. Freeze hypotheses and reporting versus stopping rules,
+verify the execution receipt and use only supported dependencies. Carry the
+literature coverage result into the draft. If simulated review is requested,
+preserve the first compiled draft and route it through the independent panel
+in `$research-review`, then return the response, revision and comparison check.
+When explicitly delegated to choose a field track, record the best fit and
+apply relevant secondary tests without changing the project's primary field.
+
 If the destination is the Research Brief or a topic verdict, stop with that accepted artifact and next action. Otherwise invoke `$render-research-deliverable` with the recorded destination, audience, intended use, language, format, export preference, and institutional constraints.
 
 Use a paper blueprint when results do not exist. Use a manuscript draft only when executed results, uncertainty, provenance, and citations are registered. Use a grant or project proposal only within verified call or stakeholder constraints; leave budget and commitments unresolved unless authorized.

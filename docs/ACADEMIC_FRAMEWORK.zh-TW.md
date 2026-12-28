@@ -20,7 +20,7 @@
 
 | 領域 ID | 三種主題選項 | 常見材料或檢查 |
 |---|---|---|
-| `finance-social-science` | `event` 事件研究、`panel` 追蹤資料、`interview` 訪談 | 公告時間、樣本流失、制度脈絡或競爭解釋 |
+| `finance-social-science` | `event` 事件研究、`panel` 追蹤資料、`interview` 訪談、`time-series` 時間序列、`asset-pricing` 資產定價、`investor-behavior` 投資人行為 | 資訊時點、存活偏誤、投組成本、抽樣變動與競爭解釋 |
 | `education-psychology` | `intervention` 教學介入、`psychometrics` 量表驗證、`interview` 訪談 | 參與者保護、工具效度、情境與不同經驗 |
 | `computing-engineering` | `prediction` 預測、`systems` 系統效能、`prototype` 原型 | 資料切分、負載與基準、量測誤差 |
 | `humanities-history` | `archive` 檔案、`close-reading` 細讀、`historiography` 史學史 | 全宗與版本、語境、異文、反向解讀 |

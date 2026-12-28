@@ -11,6 +11,24 @@
     "citation": "APA author-date"
   },
   "tracks": {
+    "time-series": {
+      "question": "Which observation and release clocks distinguish a contemporaneous association from a usable forecast?",
+      "terms": "time series, realized volatility, expanding window, structural break, overlapping returns, vintage",
+      "method": "Build a complete calendar before lags and differences. Justify levels or changes, account for persistence, seasonal shifts, shared endpoints and dependence. For forecasts split chronologically, enforce available labels and compare a baseline.",
+      "writing": "State frequency, missing months, effective sample, time order, HAC lag or block rule and units. Test coefficient differences jointly before ranking horizons."
+    },
+    "asset-pricing": {
+      "question": "Is the return premium incremental to an implementable risk benchmark?",
+      "terms": "cross-section of returns, portfolio sorts, factor spanning, alpha, delisting",
+      "method": "Freeze breakpoints and formation lags using point-in-time constituents. Include delistings, align excess return units and test turnover, costs, multiple sorts and dependence across portfolios.",
+      "writing": "Show portfolio construction, gross and net spreads, factor exposures and uncertainty. Separate in-sample fit from implementable performance."
+    },
+    "investor-behavior": {
+      "question": "Whose beliefs, feelings or trades are observed and which rival mechanism predicts a different response?",
+      "terms": "belief elicitation, investor sentiment, attention, salience, survey nonresponse, crash probabilities",
+      "method": "Verify exact items, threshold equality, denominators, smoothing, nonresponse and changing respondent mix. Compare a competing signal on common support. Separate cross-sectional composition from within-person updating.",
+      "writing": "Quote or paraphrase the actual measure with a locator. Report meaningful changes in percentage points, rival predictions and what aggregate evidence cannot identify."
+    },
     "event": {
       "question": "Which information surprise was observable to whom and when?",
       "terms": "announcement, abnormal return, anticipation",

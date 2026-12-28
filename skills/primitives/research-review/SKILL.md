@@ -24,6 +24,28 @@ Preserve the resolved claims registry's `schema_version`, declared `statuses`, e
 
 ## Run six independent attacks
 
+For simulated manuscript review, request an independent fresh non-author context
+before revision. Send the frozen target, evidence and task without the author's
+verdict. Separate axes when feasible. The reviewer writes the [review record](assets/independent-review.json)
+in resolved reviews, one or more axes per assigned reviewer. Each axis appears
+once per panel. Authors respond separately. Recheck changed evidence in a new
+record on the revision, linking the same frozen delta as citation review.
+Use [check_review.py](scripts/check_review.py) from this skill:
+
+```bash
+uv run --no-project python scripts/check_review.py --author AUTHOR --target MAIN.tex RECORD.json
+uv run --no-project python scripts/check_review.py --author AUTHOR --target NEW.tex --packet DELTA.json RECHECK.json
+```
+
+Set packet_sha256 to the exact packet digest for comparison, null on first read.
+Use repeated `--include rows.tex --include refs.bib` with build_comparison_packet.py
+for shared relative inputs. Inspect changed sections, tables, displayed equations,
+citations and input changes against the rendered documents, including inline
+math and macro expansions. Do not rely on a no-op if file coverage is incomplete.
+Exit 2 rejects invalid identity or evidence. Exit 3 requires repair or missing
+axes. Exit 0 checks recorded passes, not reviewer authenticity or scholarship.
+If no reviewer is available, label self-review and leave independence unverified.
+
 Apply the [academic study workflow](../research-workspace-contract/references/study-workflow.md) at review. Inspect field-specific evidence and the actual genre, including contested interpretations, failed tests and conflicts between subfields. Challenge convention-based assumptions. Test the required functions even if chapter titles differ.
 
 Review these axes in separate contexts or parallel subagents when available. In comparison mode, every axis must acknowledge the same packet ID and hash and may inspect unchanged context only to understand a changed item:

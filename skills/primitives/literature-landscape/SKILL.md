@@ -15,6 +15,17 @@ Build a **map** of the field's structure, not a chronological list of papers.
 
 ## Map the landscape
 
+Track actual passes alongside the map using [search-passes.json](assets/search-passes.json).
+Declare closest works as canonical seeds. Log both directions per seed and a
+genuinely reformulated query, dates, screening counts and locators. List new
+material mechanisms, methods or disputes in `new`, not mere duplicate hits.
+An inaccessible list is blocked or partial with a reason. Explain real zero hits.
+Run `uv run --no-project python scripts/check_coverage.py LEDGER.json` from this skill.
+Exit 3 lists the next passes after any material addition or interrupted route.
+Keep unresolved coverage partial and disclose it in writing. Exit 0 only
+checks bounded search closure. Inspect full texts, screening logs, counterevidence
+and seed relevance before accepting coverage. Never infer novelty automatically.
+
 Apply the [academic study workflow](../research-workspace-contract/references/study-workflow.md) at the literature stage. Translate the puzzle into concept groups, field synonyms, variant spellings and counter-terms. Search both the closest question and competing explanations. Deduplicate versions by stable identifiers and bibliographic identity. Record actual queries, inspected full text versus abstracts or metadata, screening reasons and coverage limits. If search access is absent, return the protocol and unverified leads only.
 
 1. Declare the focal question, adjacent fields, populations, contexts, period, source types, and inclusion and exclusion rules.

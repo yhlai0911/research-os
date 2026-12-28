@@ -42,6 +42,11 @@ Keep the ready package byte-for-byte immutable while it is claimed. The atomic c
 
 ## Execute the declared slice
 
+Read the pinned hypothesis lines before executing. Record one outcome per ID
+as described in the execution contract. Verify every premise required by the
+next task with `--requires-support ID`. Report null findings without granting
+clearance to any claim that depends on a positive result.
+
 For an empirical short note explicitly required within this workpackage, use `--destination note` in the study composer. Report observed results and limitations within the approved scope. An unspecified destination grants no authority and does not classify an existing result as planned.
 
 Use the analysis guidance in the [academic study workflow](../../primitives/research-workspace-contract/references/study-workflow.md) for the pinned discipline and track. Compare it to the approved envelope. If an unmet requirement changes that envelope, return the decision to planning before executing.
