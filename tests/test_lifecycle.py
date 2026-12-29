@@ -22,6 +22,28 @@ def test_ambiguous_orders():
     assert d.choose("修訂完整論文再找人審一次")["action"] == "clarify"
 
 
+@pytest.mark.parametrize("request_text", [
+    NEW + "。可以直接開一個新的空白專案，找合法公開的資料。先不要真的投稿。你覺得我該從哪裡開始？",
+    "I have never written a journal paper. Start a new project. Don't submit the paper yet."
+])
+def test_local_start_preserves_publication_limit(call, request_text):
+    preview = d.choose(request_text)
+    assert preview.get("need") == "guide" or preview["action"] == "ask"
+    assert call("start", request_text, deliverable="paper")["required"] == "confirm-new"
+    task = call("start", request_text, deliverable="paper", new=True)
+    assert task["text"] == request_text and task["automatic"]
+    assert task["skill"] == "research-setup" and not call("trace")["submission_authorized"]
+
+
+@pytest.mark.parametrize("request_text", [
+    "先不要真的投稿。", "請不要開新專案。先不要投稿。", "可以開新專案嗎？先不要開。",
+    "Do not start a new project. Don't publish.", "可以開新案，請勿投稿，先不要開始。"
+])
+def test_refusal_still_wins(call, request_text):
+    assert call("start", request_text, new=True, deliverable="paper")["required"] == "confirm-new"
+    assert not call("history")
+
+
 def test_declined_start_does_not_create_journal(tmp_path):
     db = tmp_path / "private"
     def run(request, *flags):

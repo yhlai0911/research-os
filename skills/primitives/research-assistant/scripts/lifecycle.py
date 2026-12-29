@@ -12,6 +12,31 @@ REVISION = re.compile(
 REREVIEW = re.compile(r"另外.{0,5}審|再.{0,5}(?:審一次|送審|審查|複審)|重新審|re-review", re.I)
 
 
+def setup_words(request):
+    """Separate a ban on submission from a positive local setup instruction.
+
+    Only mask a bounded publication clause for routing. Preserve the original
+    utterance in the journal. A --new grant and an empty project are still required.
+    """
+    text = unicodedata.normalize("NFKC", request).replace("’", "'")
+    positive = re.search(r"(?:可以|請|幫我|同意|允許|直接).{0,8}(?:開|建|啟動|初始化).{0,10}(?:專案|工作區|新案)"
+                         r"|(?:start|open|initialize|create)\s+(?:a\s+)?(?:new |blank )*(?:project|workspace)\b",
+                         text, re.I)
+    if positive:
+        text = re.sub(r"(?:先)?(?:不要|不用|請勿|先不)(?:真的|實際|直接|對外|代為|幫我)*"
+                      r"(?:投稿|送出|發表|公開)(?=[,。!？?、;\s]|$)"
+                      r"|\b(?:do not|don't|never)\s+(?:actually\s+)?(?:submit|publish)"
+                      r"(?:\s+the\s+(?:paper|manuscript))?(?:\s+(?:yet|externally))?(?=[.!?,;]|$)",
+                      " ", text, flags=re.I)
+    return text
+
+
+def declined(request):
+    return re.search(r"不要|不用|先不|請勿|暫停|別(?:再)?(?:開|建)|不(?:想|同意|允許)"
+                     r"|\b(?:don't|do not)(?! know\b)|\bnever (?:start|open|create|initialize)\b|not now",
+                     setup_words(request), re.I)
+
+
 def bootstrap(root, db, authorized, destination, events):
     """An empty ledger is insufficient evidence of a new project."""
     if not destination:

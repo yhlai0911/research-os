@@ -71,7 +71,8 @@ def choose(text):
         if CUE.search(text):
             return begin(text)
         matches = [k for k, pattern in CUES.items() if re.search(pattern, text, re.I)]
-        if re.search(r"不要|不用|別再|不想|暫時不|先不|請勿|無須|do not|don't|not now|暫停", text, re.I):
+        if re.search(r"不要|不用|別再|不想|暫時不|先不|請勿|無須|do not|don't|not now|暫停",
+                     lifecycle.setup_words(text), re.I):
             return {"action": "clarify", "candidates": matches}
         # "Revise in response to a review" names the input, not a new reviewer.
         if lifecycle.REVISION.search(text.replace("修訂稿", "")):
@@ -243,7 +244,7 @@ def transact(db, root, op, text="", actor="", task=0, files=(), depends=(),
             e["task"] = task
         gate = s["admission"]
         if op == "start":
-            if re.search(r"不要|不用|先不|請勿|don't|do not", text, re.I):
+            if lifecycle.declined(text):
                 return dict(action="wait", required="confirm-new", executed=False, authorization_granted=False)
             stop = lifecycle.bootstrap(root, db_file(db), new, deliverable, events)
             if stop:
@@ -530,7 +531,7 @@ def main():
         p.error("journal cannot be a symlink")
     if a.op == "start" and not a.journal.exists():
         wait = lifecycle.bootstrap(a.root.resolve(), a.journal.resolve(), a.new, a.deliverable, [])
-        if wait or re.search(r"不要|不用|先不|請勿|don't|do not", a.text, re.I):
+        if wait or lifecycle.declined(a.text):
             return dict(action="wait", required=wait or "confirm-new", executed=False, authorization_granted=False)
     with sqlite3.connect(a.journal, timeout=20) as db:
         op = "status" if a.op == "resume" else a.op
