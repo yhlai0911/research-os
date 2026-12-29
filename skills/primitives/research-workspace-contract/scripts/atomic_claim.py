@@ -1,4 +1,4 @@
-"""Claim, seal, verify or release one Research OS target."""
+"""Preflight, claim, seal, verify or release one Research OS target."""
 
 from __future__ import annotations
 
@@ -8,6 +8,7 @@ import json
 import os
 import re
 from datetime import UTC, datetime
+from graphlib import CycleError, TopologicalSorter
 from pathlib import Path
 from uuid import uuid4
 
@@ -75,6 +76,14 @@ def claim(args: argparse.Namespace) -> int:
             {"status": "blocked", "reason": "invalid-claim-id", "claim_id": args.claim_id},
             2,
         )
+    if args.kind == "workpackage":
+        # Reject malformed new packages before creating a state root or lock.
+        # admit() checks the same pinned bytes again under the admission lock.
+        try:
+            preflight_package(args.source, claim_id=args.claim_id, owner=args.owner,
+                              expected_sha256=args.expected_sha256, allow_legacy=True)
+        except PackageError as exc:
+            return emit(dict(status="blocked", reason=str(exc), source=str(args.source)), 2)
     state_root = args.state_root.resolve()
     # Serialize only admission, never the research work. Closing the handle
     # releases the OS lock even if a claimant exits unexpectedly.
@@ -254,16 +263,202 @@ def file_error(files: list, role: str, source: Path) -> str | None:
     return None
 
 
-def hypothesis_error(receipt: dict, source: Path) -> str | None:
-    """The frozen package, never the observed sign, defines the stopping rule."""
+class PackageError(ValueError):
+    """The proposed or frozen plan cannot be handed off as declared."""
+
+
+def declarations(text: str) -> dict[str, str]:
     required = {}
-    for line in source.read_text("utf-8").splitlines():
+    for line in text.splitlines():
         if not line.strip().startswith("- Hypothesis:"):
             continue
         match = re.fullmatch(r"- Hypothesis:\s*([\w.-]+)\s*\|\s*(report|require-support)", line.strip())
         if not match or match[1] in required:
-            return "invalid-hypothesis-declaration"
+            raise PackageError("invalid-hypothesis-declaration")
         required[match[1]] = match[2]
+    return required
+
+
+def read_reviewer(text: str, owner: str | None, *, legacy: bool) -> str:
+    rows = re.findall(r"^[ \t]*- Acceptance reviewer:[ \t]*(.*)$", text, re.MULTILINE)
+    if not rows and legacy:
+        return "self"
+    if len(rows) != 1 or not nonempty(rows[0]):
+        raise PackageError("ambiguous-acceptance-reviewer")
+    reviewer = rows[0].strip()
+    if reviewer != "self" and owner and reviewer.casefold() == owner.strip().casefold():
+        raise PackageError("reviewer-must-differ-from-owner")
+    return reviewer
+
+
+def dependencies(text: str, value: str) -> dict:
+    """Parse explicit dependency fields. Never infer support from the prose."""
+    # Older frozen packages may repeat a single exact attempt and digest.
+    pinned = re.fullmatch(
+        r"(([\w.-]+)-v[\w.-]+-[a-f0-9]{8,64}-a[0-9]+)"
+        r"(?:\s+(?:(?:需\s+)?verify\s+continue[，,]\s*)?SHA(?:-256)?[: \t]+([a-f0-9]{64}))?",
+        value,
+    )
+    pins = {}
+    if pinned:
+        ids = [pinned[2]]
+        pins[pinned[2]] = {"claim_id": pinned[1]}
+        if pinned[3]:
+            pins[pinned[2]]["source_sha256"] = pinned[3]
+    else:
+        ids = [] if value == "none" else re.split(r"[ \t]*,[ \t]*|[ \t]+", value)
+    if len(set(ids)) != len(ids) or any(not valid_claim_id(k) or k == "none" for k in ids):
+        raise PackageError("invalid-blocked-by")
+    support = {}
+    for row in re.findall(r"(?m)^[ \t]*- Requires support:(.*)$", text):
+        fields = row.split()
+        if len(fields) < 2 or fields[0] not in ids or fields[0] in support:
+            raise PackageError("invalid-support-dependency")
+        if len(set(fields[1:])) != len(fields[1:]):
+            raise PackageError("duplicate-support-dependency")
+        support[fields[0]] = fields[1:]
+    return dict(blocked_by=ids, requires_support=support, dependency_pins=pins)
+
+
+def package_key(text: str) -> str:
+    header = re.match(r"\s*#[ \t]+([A-Za-z0-9][A-Za-z0-9._-]*)(?:[ \t]*:|[ \t]*\r?$)", text, re.M)
+    if not header or header[1] in {"WP-NN", "none"}:
+        raise PackageError("invalid-package-id")
+    return header[1]
+
+
+def _check_package(source, raw, text, *, claim_id, expected_sha256, owner=None,
+                   attempt=None, allow_legacy=False) -> dict:
+    sha = hashlib.sha256(raw).hexdigest()
+    if expected_sha256 is not None and sha != expected_sha256:
+        raise PackageError("source-hash-mismatch")
+    if re.search(r"\\[nr](?:\\n)?[ \t]*(?:- [\w ]+:|## )", text):
+        raise PackageError("literal-newline-in-package")
+    if allow_legacy and not re.search(r"(?m)^\s*- (Status|Version|Immutable when ready):", text):
+        return {}
+
+    def field(label: str) -> str:
+        rows = re.findall(rf"^[ \t]*- {label}:(.*)$", text, re.MULTILINE)
+        if len(rows) != 1 or not nonempty(rows[0]):
+            raise PackageError("invalid-" + label.lower().replace(" ", "-"))
+        return rows[0].strip()
+
+    key = package_key(text)
+    version = field("Version")
+    if not valid_claim_id(version):
+        raise PackageError("invalid-version")
+    if field("Status") != "ready" or field("Immutable when ready") != "yes":
+        raise PackageError("package-not-ready")
+    prefix = f"{key}-v{version}-"
+    # A frozen file cannot contain the final hash of its own bytes.
+    if re.search(re.escape(prefix) + r"(?:[A-Za-z0-9._-]+-)?a[0-9]+(?![A-Za-z0-9])", text):
+        raise PackageError("move-attempt-id-to-index")
+    if claim_id is None:
+        claim_id = f"{prefix}{sha[:8]}-a{'1' if attempt is None else attempt}"
+    pin = re.fullmatch(re.escape(prefix) + r"([0-9a-f]{8,64})-a(0*[1-9][0-9]*)", claim_id)
+    if (not pin or not sha.startswith(pin[1]) or (attempt is not None and pin[2] != str(attempt))):
+        raise PackageError("attempt-identity-mismatch")
+    return dict(package_id=key, version=version, source=str(source), source_sha256=sha,
+                claim_id=claim_id, reviewer=read_reviewer(text, owner, legacy=False),
+                hypotheses=declarations(text), **dependencies(text, field("Blocked by")))
+
+
+def preflight_package(source: Path, *, claim_id: str | None = None,
+                      expected_sha256: str | None = None, owner: str | None = None,
+                      attempt: str | None = None, allow_legacy: bool = False) -> dict:
+    """Derive the immutable identity from one snapshot, without reserving work."""
+    source = source.resolve()
+    if not source.is_file():
+        raise PackageError("source-not-found")
+    raw = source.read_bytes()
+    return _check_package(source, raw, raw.decode("utf-8-sig"), claim_id=claim_id,
+                          expected_sha256=expected_sha256, owner=owner,
+                          attempt=attempt, allow_legacy=allow_legacy)
+
+
+def preflight_plan(paths: list[Path]) -> list[dict]:
+    """Match each attached ready package to its unique graph row. Never claim."""
+    docs = {}
+    for path in paths:
+        if path.suffix.lower() != ".md":
+            continue
+        if not path.is_file():
+            raise PackageError(f"source-not-found: {path.name}")
+        raw = path.read_bytes()
+        docs[path.resolve()] = raw, raw.decode("utf-8-sig")
+    rows = re.compile(
+        r"^[ \t]*([A-Za-z0-9._-]+)[ \t]+v(\S+)[ \t]+([0-9a-f]{64})[ \t]+([A-Za-z0-9._-]+)"
+        r"(?=[ \t\r\n，]|$)", re.M
+    )
+    pins = {}
+    for path, (_, text) in docs.items():
+        for row in rows.finditer(text):
+            if row[1] in pins:
+                raise PackageError(f"ambiguous-index-row: {row[1]}")
+            pins[row[1]] = (path, row)
+    plans = {}
+    for path, (raw, text) in docs.items():
+        if not re.search(r"(?m)^[ \t]*(?:- Immutable when ready:|# WP[._-]?[0-9])", text):
+            continue
+        if not re.search(r"(?m)^[ \t]*- Status:[ \t]*ready\b", text):
+            if re.search(r"(?m)^- Immutable when ready:", text) and not re.search(
+                r"(?m)^- Status:[ \t]*(proposed|blocked|superseded)[ \t]*\r?$", text
+            ):
+                raise PackageError(f"invalid-status: {path.name}")
+            continue
+        try:
+            key = package_key(text)
+            if key in plans or key not in pins or pins[key][0] == path:
+                raise PackageError(f"missing-or-ambiguous-index-row: {key}")
+            index, pin = pins[key]
+            item = _check_package(path, raw, text, claim_id=pin[4], expected_sha256=pin[3])
+            if pin[2] != item["version"]:
+                raise PackageError(f"index-version-mismatch: {key}")
+        except PackageError as exc:
+            raise PackageError(f"{path.name}: {exc}") from exc
+        plans[key] = dict(item, index=str(index))
+    if pins.keys() != plans.keys():
+        raise PackageError(f"missing-ready-source: {sorted(pins.keys() - plans.keys())}")
+    if len({item["index"] for item in plans.values()}) > 1:
+        raise PackageError("multiple-package-indexes")
+    for key, item in plans.items():
+        for dep in item["blocked_by"]:
+            if dep not in plans:
+                raise PackageError(f"missing-dependency: {key} -> {dep}")
+            pin = item["dependency_pins"].get(dep, {})
+            if any(plans[dep][name] != value for name, value in pin.items()):
+                raise PackageError(f"stale-dependency: {key} -> {dep}")
+            for hypothesis in item["requires_support"].get(dep, []):
+                if hypothesis not in plans[dep]["hypotheses"]:
+                    raise PackageError(f"undeclared-support: {key} -> {dep} {hypothesis}")
+    try:
+        sorter = TopologicalSorter({key: p["blocked_by"] for key, p in plans.items()})
+        return [plans[k] for k in sorter.static_order()]
+    except CycleError as exc:
+        raise PackageError(f"cyclic-dependencies: {exc.args[1]}") from exc
+
+
+def preflight(args: argparse.Namespace) -> int:
+    try:
+        if args.command == "plan":
+            items = preflight_plan([args.index, *args.source])
+            if not items or items[0]["index"] != str(args.index.resolve()):
+                raise PackageError("no-ready-packages-in-index")
+            return emit(dict(status="checked", claimed=False, packages=items))
+        item = preflight_package(args.source, owner=args.owner, attempt=args.attempt,
+                                 claim_id=args.claim_id, expected_sha256=args.expected_sha256)
+        row = "{package_id} v{version} {source_sha256} {claim_id}".format(**item)
+        return emit(dict(status="checked", claimed=False, index_row=row, **item))
+    except PackageError as exc:
+        return emit(dict(status="blocked", claimed=False, reason=str(exc)), 2)
+
+
+def hypothesis_error(receipt: dict, source: Path) -> str | None:
+    """The frozen package, never the observed sign, defines the stopping rule."""
+    try:
+        required = declarations(source.read_text("utf-8"))
+    except PackageError as exc:
+        return str(exc)
     rows = receipt.get("hypotheses", [])
     if not isinstance(rows, list):
         return "invalid-hypotheses"
@@ -301,16 +496,12 @@ def evidence_error(receipt: dict, source: Path) -> str | None:
     readback = receipt["readback"]
     if not isinstance(readback, dict) or not nonempty(readback.get("artifact_index")):
         return "missing-index-readback"
-    reviewers = re.findall(
-        r"^[ \t]*- Acceptance reviewer:[ \t]*(.*)$", source.read_text("utf-8"), re.MULTILINE
-    )
-    reviewer = reviewers[0].strip() if reviewers else "self"
-    if len(reviewers) > 1 or not reviewer:
-        return "ambiguous-acceptance-reviewer"
+    try:
+        reviewer = read_reviewer(source.read_text("utf-8"), receipt["owner"], legacy=True)
+    except PackageError as exc:
+        return str(exc)
     if reviewer == "self":
         reviewer = receipt["owner"]
-    elif reviewer == receipt["owner"]:
-        return "reviewer-must-differ-from-owner"
     if readback.get("reviewer") != reviewer or not nonempty(readback.get("review_evidence")):
         return "missing-or-mismatched-review"
 
@@ -677,30 +868,37 @@ def release(args: argparse.Namespace) -> int:
     )
 
 
-def verify(args: argparse.Namespace) -> int:
-    """Recheck one pinned dependency without creating or repairing any state."""
+def verified_execution(source: Path, claim_id: str, expected_sha256: str,
+                       requires_support=(), *, state_root: Path | None = None) -> dict:
+    """Read one sealed result. A dependent may supply its support map or the IDs for this source."""
+    try:
+        return _verified_execution(source, claim_id, expected_sha256, requires_support, state_root)
+    except PackageError:
+        raise
+    except (OSError, ValueError, TypeError, KeyError) as exc:
+        raise PackageError("unreadable-state") from exc
 
-    def blocked(reason: str) -> int:
-        return emit(
-            {"status": "blocked", "eligible": False, "claim_id": args.claim_id, "reason": reason}, 2
-        )
 
-    if not valid_claim_id(args.claim_id):
-        return blocked("invalid-claim-id")
-    source = args.source.resolve()
-    if not source.is_file() or digest(source) != args.expected_sha256:
-        return blocked("source-hash-mismatch")
-    active, sealed, terminal, history = claim_paths(args.state_root.resolve(), args.claim_id)
+def _verified_execution(source, claim_id, expected_sha256, requires_support, state_root):
+    if not valid_claim_id(claim_id):
+        raise PackageError("invalid-claim-id")
+    source = source.resolve()
+    if not source.is_file() or digest(source) != expected_sha256:
+        raise PackageError("source-hash-mismatch")
+    if isinstance(requires_support, dict) and requires_support:
+        key = preflight_package(source, claim_id=claim_id, expected_sha256=expected_sha256)["package_id"]
+        requires_support = requires_support.get(key, [])
+    active, sealed, terminal, history = claim_paths((state_root or source.parent).resolve(), claim_id)
     if active.exists() or not all(p.is_file() for p in (terminal, sealed, history / "claim.json")):
-        return blocked("seal-incomplete")
+        raise PackageError("seal-incomplete")
     record = read_json(terminal)
     original = read_json(history / "claim.json")
     if (
         record != read_json(sealed)
         or record.get("terminal_state") != "sealed"
-        or record.get("claim_id") != args.claim_id
+        or record.get("claim_id") != claim_id
         or record.get("source") != str(source)
-        or record.get("source_sha256") != args.expected_sha256
+        or record.get("source_sha256") != expected_sha256
         or record.get("kind", "workpackage") != "workpackage"
         or not nonempty(record.get("owner"))
         or not nonempty(record.get("execution_receipt"))
@@ -710,47 +908,69 @@ def verify(args: argparse.Namespace) -> int:
             for k in ("claim_id", "owner", "source", "source_sha256", "claimed_at", "kind")
         )
     ):
-        return blocked("seal-identity-mismatch")
+        raise PackageError("seal-identity-mismatch")
     status = record.get("status")
     if status not in ("complete", "partial", "blocked"):
-        return blocked("invalid-execution-status")
+        raise PackageError("invalid-execution-status")
     evidence, error = validate_execution_receipt(
         Path(record["execution_receipt"]),
-        args.claim_id,
+        claim_id,
         record["owner"],
         status,
-        args.expected_sha256,
+        expected_sha256,
         source,
         "workpackage",
     )
     if error:
-        return blocked(error["reason"])
+        raise PackageError(error["reason"])
     if any(record.get(k) != v for k, v in evidence.items()):
-        return blocked("execution-receipt-changed")
+        raise PackageError("execution-receipt-changed")
     outcomes = evidence.get("hypothesis_outcomes", {})
     if record.get("hypothesis_outcomes", {}) != outcomes:
-        return blocked("execution-receipt-changed")
-    unsupported = sorted(key for key in set(args.requires_support) if outcomes.get(key) != "supported")
+        raise PackageError("execution-receipt-changed")
+    unsupported = sorted(key for key in set(requires_support) if outcomes.get(key) != "supported")
     eligible = status == "complete" and record["domain_verdict"] == "continue" and not unsupported
-    return emit(
-        {
-            "status": "verified",
-            "claim_id": args.claim_id,
-            "eligible": eligible,
-            "execution_status": status,
-            "evidence_status": "verified" if status == "complete" else "incomplete",
-            "hypothesis_outcomes": outcomes,
-            "unsupported_dependencies": unsupported,
-            "domain_verdict": record["domain_verdict"],
-            "execution_receipt": record["execution_receipt"],
-        },
-        0 if eligible else 3,
-    )
+    return {
+        "status": "verified",
+        "claim_id": claim_id,
+        "eligible": eligible,
+        "execution_status": status,
+        "evidence_status": "verified" if status == "complete" else "incomplete",
+        "hypothesis_outcomes": outcomes,
+        "unsupported_dependencies": unsupported,
+        "domain_verdict": record["domain_verdict"],
+        "execution_receipt": record["execution_receipt"],
+    }
+
+
+def verify(args: argparse.Namespace) -> int:
+    """Recheck one pinned dependency without creating or repairing any state."""
+    try:
+        result = verified_execution(args.source, args.claim_id, args.expected_sha256,
+                                    args.requires_support, state_root=args.state_root)
+    except PackageError as exc:
+        return emit(
+            {"status": "blocked", "eligible": False, "claim_id": args.claim_id, "reason": str(exc)}, 2
+        )
+    return emit(result, 0 if result["eligible"] else 3)
 
 
 def parser() -> argparse.ArgumentParser:
     root = argparse.ArgumentParser()
     commands = root.add_subparsers(dest="command", required=True)
+
+    pre = commands.add_parser("preflight", help="Check a frozen package and derive its index row")
+    pre.add_argument("--source", type=Path, required=True)
+    pre.add_argument("--claim-id")
+    pre.add_argument("--attempt")
+    pre.add_argument("--expected-sha256")
+    pre.add_argument("--owner", default="self")
+    pre.set_defaults(handler=preflight)
+
+    plan = commands.add_parser("plan", help="Check ready records against an index without claiming")
+    plan.add_argument("--index", type=Path, required=True)
+    plan.add_argument("--source", action="append", type=Path, required=True)
+    plan.set_defaults(handler=preflight)
 
     claim_parser = commands.add_parser("claim")
     claim_parser.add_argument("--kind", choices=("workpackage", "decision"), default="workpackage")

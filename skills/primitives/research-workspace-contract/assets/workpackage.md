@@ -7,6 +7,11 @@
 - Brief: BRIEF-NNNN
 - Updated: YYYY-MM-DD
 
+<!-- Use a unique ID in the title, e.g. WP01. Replace "none" above with
+comma-separated predecessor IDs if needed. Add a separate line such as
+`- Requires support: WP01 H1 H2`
+only for a predecessor whose findings must hold. Remove this comment. -->
+
 ## Assignment
 
 - Decision owner:
@@ -58,4 +63,5 @@ entirely for a package without hypotheses.
 - Required output paths and evidence IDs:
 - Registration and readback targets:
 
-Keep this package immutable once ready. Record actual results in the separate receipt.
+Keep this package immutable once ready. Put its own attempt ID and SHA-256
+in the graph only. Record actual results in the separate receipt.

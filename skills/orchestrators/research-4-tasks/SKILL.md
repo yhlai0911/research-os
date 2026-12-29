@@ -86,6 +86,8 @@ Before approval declare each tested hypothesis as a line `- Hypothesis: H1 | rep
 
 A ready package record is immutable execution input. If its question, procedure, input versions, authority, or thresholds change, supersede it with a new version and hash instead of editing it in place. Claim and outcome state live in atomic claims and sealed receipts; do not rewrite the package merely to say `claimed` or `complete`.
 
+Run the [read-only preflight](../../primitives/research-workspace-contract/references/workpackage-gates.md#preflight-the-execution-set) before handing off. Derive each attempt ID from the final bytes with `atomic_claim.py preflight`. Copy its `index_row` into the Markdown graph only. Check the full graph with `atomic_claim.py plan`. Attach this index and all current ready package files together. Return failures to the planner with the file and reason. Do not claim work during planning.
+
 **Complete when:** the index pins each current package version and hash. Distinguish design readiness from eligibility using verified predecessor verdicts and active claims. Record the reason and responsible role for each waiting branch.
 
 ## Register and verify
