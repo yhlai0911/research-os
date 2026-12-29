@@ -15,7 +15,10 @@ unchanged study to chase a favorable outcome.
 2. Use only the original direction, confirmed question, journal and level from
    `dispatch.py prompt --actor E`. Before reading findings, history, briefing,
    directions from an author, or manuscript files, fill [editor-blind.json](../assets/editor-blind.json)
-   as a new `*-editor-blind.json` under the assigned reviews directory. Preserve
+   as a new `*-editor-blind.json` under the returned project-relative
+   `output_dir` (a dot means the project root). Use exclusive creation,
+   e.g. Python's file mode `x`. Do not inspect directory listings, guess a
+   reviews path or write it to a scratch directory. Preserve
    the exact `question` and actor. Relate three distinct, concrete tests to
    `confirmed_question`. What would add value over the nearest paper? What
    would distinguish rival explanations? What could merit rejection even

@@ -11,6 +11,27 @@ import pytest
 from test_continuity import d
 
 
+def test_blind_directory_is_relative_and_does_not_list_other_files(tmp_path):
+    assert d.lifecycle.blind_directory(tmp_path) == "."
+    config = tmp_path / ".research/config.yaml"
+    config.parent.mkdir()
+    config.write_text("canonical:\n  reviews: private/round 2\n")
+    folder = tmp_path / "private/round 2"
+    folder.mkdir(parents=True)
+    (folder / "old-verdict.md").write_text("Prior decision")
+    assert d.lifecycle.blind_directory(tmp_path) == "private/round 2"
+
+
+@pytest.mark.parametrize("folder", ["..", "outside-link", "missing", "null", "[]", "''"])
+def test_blind_directory_never_suggests_invalid_destinations(tmp_path, folder):
+    config = tmp_path / ".research/config.yaml"
+    config.parent.mkdir()
+    config.write_text(f"canonical:\n  reviews: {folder}\n")
+    (tmp_path / "outside-link").symlink_to(tmp_path.parent, target_is_directory=True)
+    with pytest.raises(ValueError, match="reviews directory"):
+        d.lifecycle.blind_directory(tmp_path)
+
+
 SKILL = Path(__file__).resolve().parents[1] / "skills/primitives/research-review"
 TOOL = SKILL / "scripts/editor_verdict.py"
 editor = runpy.run_path(str(TOOL))

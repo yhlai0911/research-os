@@ -230,7 +230,7 @@ def transact(db, root, op, text="", actor="", task=0, files=(), depends=(),
         if op == "trace":
             return lifecycle.trace(s)
         if op == "prompt":
-            return lifecycle.preflight(s, actor)
+            return dict(lifecycle.preflight(s, actor), output_dir=lifecycle.blind_directory(root))
         if op == "blind":
             text = "freeze independent editorial criteria"
         if op == "advance":

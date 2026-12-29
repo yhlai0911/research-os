@@ -189,6 +189,29 @@ def role_key(name):
     return "".join(unicodedata.normalize("NFKC", name).split()).casefold()
 
 
+def blind_directory(root):
+    """Give the editor a write location without exposing a directory listing."""
+    config = root / ".research/config.yaml"
+    if not config.exists() and not config.is_symlink():
+        return "."
+    source = resolve(root, ".research/config.yaml")
+    try:
+        import yaml
+    except ImportError as exc:
+        raise ValueError("Use uv run --no-project --with pyyaml python for configured projects") from exc
+    try:
+        doc = yaml.safe_load(source.read_text(encoding="utf-8"))
+        folder = doc.get("canonical", {}).get("reviews", ".")
+    except (yaml.YAMLError, AttributeError) as exc:
+        raise ValueError("check canonical.reviews in project configuration") from exc
+    if not isinstance(folder, str) or not folder.strip():
+        raise ValueError("expected a project reviews directory")
+    path = (root / folder).resolve()
+    if not path.is_relative_to(root) or not path.is_dir():
+        raise ValueError("missing or out-of-project reviews directory")
+    return path.relative_to(root).as_posix()
+
+
 def preflight(state, actor):
     step = state["frontier"]
     if step["required"] != "editor-blind" or not actor.strip():
@@ -197,7 +220,9 @@ def preflight(state, actor):
         raise ValueError("use a fresh editor")
     return dict(editorial_context(state), actor=actor,
                 fields=["actor", "question", "contribution_test", "design_test", "rejection_test"],
-                output="*-editor-blind.json", instructions="Set tests before reading the manuscript or reports.")
+                output="*-editor-blind.json",
+                instructions="Set tests before reading the manuscript or reports. Create a new file in "
+                             "output_dir relative to the project root. Do not list or overwrite other files.")
 
 
 def editorial(state, inspect, stop):

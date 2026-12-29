@@ -143,7 +143,7 @@ def editorial(root, go, installed):
     criteria = json.loads((installed/"research-review/assets/editor-blind.json").read_text())
     criteria.update(actor="E", question=prompt["question"], contribution_test="nearest competitor",
                     design_test="equal observation windows", rejection_test="data leakage")
-    blind = save(root/"1-editor-blind.json", criteria)
+    blind = save(root/prompt["output_dir"]/"1-editor-blind.json", criteria)
     go("blind", actor="E", task=prompt["task"], files=[blind])
     task = go("advance", actor="E")
     with pymupdf.open(root/"papers/v2/main.pdf") as doc:
@@ -153,7 +153,7 @@ def editorial(root, go, installed):
     assert {"R0", "Writer", "independent", "auditor"} <= set(info["excluded"])
     save(root/"inputs.json", task)
     row = call(root, installed/"research-review/scripts/editor_verdict.py", "prepare",
-               "--main", info["main"], "--pdf", info["pdf"], "--blind", blind.name,
+               "--main", info["main"], "--pdf", info["pdf"], "--blind", blind.relative_to(root),
                "--inputs", "inputs.json")
     for key, axis in row["axes"].items():
         axis.update(page=1, quote="Step0 claim about Introduction.", challenge=f"test {key}",
