@@ -164,7 +164,8 @@ def choice_action(text, option, options):
     if option not in options or option.casefold() in ("continue", "yes", "ok", "no"):
         return None
     match = re.fullmatch(
-        r"((?:我(?:要|決定)?選(?:擇)?|i (?:choose|pick|select)\b)\s*(?:(?:方案|option\b)\s*)?)?"
+        r"((?:我(?:要|決定)?選(?:擇)?(?:這一?[輪轮次]的?|本[輪轮次]的?)?|i (?:choose|pick|select)\b)"
+        r"\s*(?:(?:方案|option\b)\s*)?)?"
         + re.escape(option) + r"(?:\s*方案)?(?:([。.,!])\s*(.*))?", answer, re.S | re.I)
     if not match:
         return None
@@ -178,11 +179,21 @@ def choice_action(text, option, options):
     independent = declaration and separator != ","
     if not independent and not re.match(r"因為|理由|我(?:比較)?(?:好奇|想知道|想了解|想看)|because\b", rest):
         return None
-    if not re.search(r"\w", rest) or WITHDRAWAL.search(rest) or RECONSIDER.search(rest):
+    # A research question about an outcome and a delegated measurement choice
+    # need not revoke an explicit decision. Never mask denial, a new option,
+    # reconsideration of the topic itself or a request to stop.
+    if not re.search(r"\w", rest) or WITHDRAWAL.search(rest):
+        return None
+    if independent:
+        rest = re.sub(r"(我(?:比較)?想知道[^。!?\n]{1,75}?)是不是(?=(?:也|會|更|比較|較|容易|可能))",
+                      r"\1是否", rest)
+        rest = re.sub(r"(?:請你|請)?幫我選(?:擇)?(?=(?:有根據的|合理的?|合適的?|一個)?"
+                      r"(?:門檻|標準|量尺|指標|基準|衡量方式|定義)(?:[,。!?\s]|$))", "協助決定", rest)
+    if RECONSIDER.search(rest):
         return None
     action = "select"
     for sentence in re.split(r"(?<=[。.!?])|\n", rest):
-        if QUESTION.search(sentence):
+        if QUESTION.search(sentence) or re.search(r"用白話(?:解釋|說明)|解釋一下|說明一下", sentence):
             if (not independent or not MEANING.search(sentence)
                     or re.search(r"選項|方案|我的選擇|\b(?:choice|option|decision|topic)\b", sentence)):
                 return None
