@@ -5,7 +5,9 @@ first. From confirmed direction complete survey, gap audit, evidence probe and
 independent screening before selection. Deepen reading after selection.
 Revisit this boundary at each handoff. The composer lists possible stages,
 never permission to run them. [Next step](../scripts/next_step.py) can
-identify an unanswered decision or invalidated dependency.
+identify an unanswered decision or invalidated dependency. For a live guided
+mission use --root PROJECT --journal DB for the same handoff as dispatch
+status.frontier. Keep the separate JSON snapshot path for standalone checks.
 
 Use for academic research or writing after resolving the project with the
 [writeback protocol](writeback-protocol.md). A narrow request enters at the
@@ -20,8 +22,11 @@ as a map of responsibilities, evidence and acceptance, never as a second index.
    only for the user's selected mission. When authorized to persist a choice,
    maintain one line under Mission in the resolved context, for example
    `- Research modules: education-psychology:intervention computing-engineering:prediction`.
-   Order matters. Use `none` or no line for the generic core. A one-off audit
-   does not change the project. Do not copy a selection into a new project.
+   Order matters. Use `none` to explicitly keep the generic core. Without
+   a line the standalone composer uses core. At confirmed intake the assistant
+   can match a field from the direction when no choice is recorded.
+   A one-off audit does not change the project. Do not copy a selection into
+   a new project.
 2. Run the read-only [composer](../scripts/compose_study.py) before framing,
    searching, designing, drafting or reviewing. Pass only the applicable options.
    In installed projects pass the actual flat skills root, including for symlinks.

@@ -12,6 +12,9 @@ For full papers and thesis revisions use the [chapter cycle](../../primitives/re
 Recover the intended use and its source. Pass the goal, chapter plan and
 open questions to the renderer. Inspect its goal-specific depth report and
 whole-text finding before calling a draft complete.
+For [guided delivery](../../primitives/research-assistant/references/guided-delivery.md)
+return the manuscript body, *-depth.json and PDF for the same version.
+Show the passage, its evidence and the strongest objection for each repair.
 
 For full research apply [article depth](../../primitives/research-writing/references/article-depth.md).
 For a Taiwanese degree use [Taiwan formats](../../primitives/research-writing/references/taiwan.md)

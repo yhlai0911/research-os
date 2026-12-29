@@ -70,7 +70,7 @@
       "stop": "A working paper and its final article count as independent evidence."
     },
     "data": {
-      "test": "Check official definitions, survey weights where relevant, licence, sampling frame, identifier history, release lag and revisions.",
+      "test": "Check official definitions, survey weights where relevant, licence, sampling frame, identifier history, release lag and revisions. For traded series reconcile price versus total returns, corporate actions, close times and membership changes on matched dates.",
       "stop": "Survivors or revised values are treated as the historical universe known at the time."
     },
     "topic": {
@@ -78,11 +78,11 @@
       "stop": "The title promises causality from an association or universal coverage from one venue."
     },
     "design": {
-      "test": "For panels justify comparison units, timing and dependence. For interpretive work specify case selection, positionality and rival accounts.",
+      "test": "For panels justify comparison units, timing and dependence. For regime comparisons define the within-period quantity, direct contrast and boundary rationale. For predictive links distinguish lead-lag from shared shocks and asynchronous trading. For interpretive work specify case selection, positionality and rival accounts.",
       "stop": "The estimator name replaces an identification argument or case-selection rationale."
     },
     "analysis": {
-      "test": "Check event overlap and clustering, time-ordered validation and realistic costs where relevant. Retain contradictory narratives in mixed methods.",
+      "test": "Check event overlap and clustering, time-ordered validation and realistic costs where relevant. Estimate period differences directly with dependence-aware uncertainty. Separate significance within each period cannot establish change. Retain contradictory narratives in mixed methods.",
       "stop": "Future information, selection or selective reporting invalidates the comparison."
     },
     "writing": {

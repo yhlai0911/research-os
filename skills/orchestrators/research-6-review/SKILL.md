@@ -8,6 +8,12 @@ description: Attack the current research design or draft as a skeptical journal 
 At design, result and full-text checkpoints use the [mission challenge](../../primitives/research-workspace-contract/references/mission.md).
 Return the original-question finding separately from within-design quality.
 
+For a guided result or proposal review follow the [handoff evidence rules](../../primitives/research-assistant/references/guided-delivery.md).
+Read the pinned target and the underlying work. For results locate a decisive
+observation in a sealed exhibit, reproduce the comparison, and explain whether
+it warrants the claim under the prior decision rule. Return adverse findings
+even if every file and package passed structural checks.
+
 > **Mainline step 6 of 6.** Open the first response by telling the user where they are. After review, the next step is a named repair gate or, only when readiness passes, a deliverable (`to-plan`, `to-proposal`, or `to-paper`).
 
 Lead with **reject**. The purpose is to surface the reasons a referee would decline, while repair is still cheap.

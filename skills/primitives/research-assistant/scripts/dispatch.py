@@ -11,6 +11,8 @@ from pathlib import Path
 from mission import HERE, RULES, digest, resolve, route
 from topic_flow import CUE, begin, respond
 import admission
+import continuation
+import field_fit
 import manuscript
 
 # Ordered, explainable bilingual cues. A named user-only skill still needs a direct call.
@@ -82,6 +84,9 @@ def choose(text):
                     matches.remove(key)
         if "scope" in matches and ("review" in matches or "anchoring" in matches):
             matches.remove("scope")
+        if "challenge" in matches and "review" in matches and not re.search(
+                CUES["review"], text.replace("正式審查", ""), re.I):
+            matches.remove("review")
         # A generic noun alone should not obscure a specific bounded request.
         if "data" in matches and "rights" in matches and "資料授權" in text:
             matches.remove("data")
@@ -111,8 +116,11 @@ def instruction(skill):
 
 def project(events, root):
     tasks, answers, decisions, stale = {}, {}, [], []
+    field = {}
     for e in events:
         op, i = e["op"], e["seq"]
+        if op in ("intake", "field"):
+            field = e.get("field", {})
         if op == "open":
             tasks[i] = dict(e, status="pending")
         elif op == "ask":
@@ -130,6 +138,8 @@ def project(events, root):
             tasks[e["task"]].update(status=op, replacement=e)
         elif op in ("finish", "fail"):
             tasks[e["task"]].update(status=op, result=e)
+    if field:
+        field = field_fit.refresh(root, field)
     for i, task in tasks.items():
         if task["status"] == "replace":
             stale.append(i)
@@ -142,7 +152,10 @@ def project(events, root):
         try:
             changed = digest(instruction(task["skill"])) != task["instruction"]
             changed |= any(digest(resolve(root, f)) != sha for f, sha in files.items())
-        except (OSError, ValueError):
+            if task.get("package") and task["status"] == "finish" and not changed:
+                result = task["result"]
+                changed |= continuation.execution(root, task, result["files"]) != result["execution"]
+        except (OSError, ValueError, KeyError, TypeError):
             changed = True
         if changed or set(task["depends"]) & set(stale):
             stale.append(i)
@@ -152,13 +165,16 @@ def project(events, root):
     if gate:
         gate["skill"] = RULES[gate["need"]]["skill"] if gate["need"] else None
         gate["reviewer_required"] = gate["next"] in ("screen", "defense")
-    return dict(tasks=tasks, waiting=answers, topic_questions=topics, decisions=decisions,
-                admission=gate,
+    state = dict(tasks=tasks, waiting=answers, topic_questions=topics, decisions=decisions,
+                admission=gate, field=field,
                 manuscript=manuscript.progress(gate, tasks, stale),
                 stale=[i for i in stale if tasks[i]["status"] != "replace"],
                 pending=[i for i, t in tasks.items() if t["status"] == "pending"],
                 failed=[i for i, t in tasks.items() if t["status"] == "fail"],
                 academic_approval=False, native_selection_verified=False)
+    state["frontier"] = continuation.frontier(state)
+    state["briefing"] = continuation.briefing(state)
+    return state
 
 
 def commit_event(db, event):
@@ -167,7 +183,8 @@ def commit_event(db, event):
     return event
 
 
-def transact(db, root, op, text="", actor="", task=0, files=(), depends=()):
+def transact(db, root, op, text="", actor="", task=0, files=(), depends=(),
+             modules=None, deliverable=None, answer=None):
     db.execute("BEGIN IMMEDIATE")
     try:
         db.execute("CREATE TABLE IF NOT EXISTS journal (id INTEGER PRIMARY KEY, body TEXT NOT NULL)")
@@ -176,15 +193,21 @@ def transact(db, root, op, text="", actor="", task=0, files=(), depends=()):
             raise ValueError("journal belongs to a different project")
         s = project(events, root)
         tasks = s["tasks"]
+        step = s["frontier"]
+        if (modules and op not in ("intake", "field") or answer is not None and op != "select"
+                or deliverable and (op != "intake" or deliverable not in continuation.DELIVERABLES)):
+            raise ValueError("use --module on intake/field, --deliverable on intake, --answer on select")
         text = text.strip()
         if op == "status" or (op == "open" and RESUME.fullmatch(text)):
             return s
+        if op == "briefing":
+            return dict(frontier=step, briefing=s["briefing"])
         if op == "history":
             return events
         if op == "advance":
             if text:
                 raise ValueError("advance takes no prompt; use open for new input")
-            text = "continue confirmed admission"
+            text = "continue confirmed work"
         actor = actor.strip()
         if not actor or not text:
             raise ValueError("supply actor and text, reason or source")
@@ -193,17 +216,35 @@ def transact(db, root, op, text="", actor="", task=0, files=(), depends=()):
         if task:
             e["task"] = task
         gate = s["admission"]
-        if op in ("intake", "select"):
+        if op in ("intake", "field", "select"):
             if s["waiting"] or s["pending"]:
                 raise ValueError("resolve open questions and tasks first")
             if op == "intake":
                 level = text.split()[0]
                 if level not in admission.LEVELS or len(text.split()) < 2:
                     raise ValueError("supply level and confirmed direction")
-                return commit_event(db, dict(e, level=level, protocol=2))
+                field = field_fit.bind(root, text, modules, destination=deliverable)
+                return commit_event(db, dict(e, level=level, protocol=2, field=field,
+                                             deliverable=deliverable))
             if not gate:
                 raise ValueError("no active intake")
-            admission.check_choice(events, gate, task, text)
+            if op == "field":
+                if gate["next"] != "landscape" or any(
+                        t.get("intake") == gate["intake"] and t["status"] == "finish"
+                        for t in tasks.values()):
+                    raise ValueError("open a fresh intake before changing a reviewed field")
+                if not modules and s["field"].get("reason") == "explicit":
+                    modules = s["field"]["modules"] or ["none"]
+                field = field_fit.bind(root, gate["direction"], modules,
+                                       destination=gate.get("deliverable"))
+                return commit_event(db, dict(e, field=field))
+            if step["required"] == "field":
+                return commit_event(db, dict(e, op="routing", **step))
+            pending = admission.check_choice(events, gate, task, text, answer)
+            if pending:
+                return commit_event(db, dict(e, op="routing", **step))
+            if answer:
+                e["explanation"] = answer
             return commit_event(db, e)
         if op in ("open", "advance"):
             if op == "open":
@@ -211,22 +252,12 @@ def transact(db, root, op, text="", actor="", task=0, files=(), depends=()):
                 if r["action"] == "ask" and not s["topic_questions"]:
                     return commit_event(db, dict(e, op="ask", **r))
             if s["waiting"]:
-                return commit_event(db, dict(e, op="routing", action="wait",
-                                             waiting=s["waiting"], topic_questions=s["topic_questions"]))
+                return commit_event(db, dict(e, op="routing", **step))
             if op == "advance":
-                draft = s["manuscript"]
-                need = gate.get("need") or draft.get("next")
-                if not need:
-                    return commit_event(db, dict(e, op="routing", action="wait",
-                                                 required=draft.get("action", gate.get("next", "intake"))))
-                if s["pending"]:
-                    return commit_event(db, dict(e, op="routing", action="wait",
-                                                 pending=s["pending"], required=gate["next"]))
-                r = dict(route(need, "guided", True), mode="guided")
-                e.update(op="open", automatic=True, text=gate["next"])
-                if draft:
-                    e["text"] = "manuscript " + need
-                    files = [*files, draft["pdf"]]
+                if step["action"] != "inspect":
+                    return commit_event(db, dict(e, op="routing", **step))
+                r = dict(route(step["need"], "guided", True), mode="guided")
+                e.update(op="open", automatic=True, text=step["required"])
                 op = "open"
             if r["action"] != "inspect":
                 return commit_event(db, dict(e, op="routing", intake_required=bool(
@@ -237,21 +268,45 @@ def transact(db, root, op, text="", actor="", task=0, files=(), depends=()):
                     return commit_event(db, dict(e, op="routing", action="intake", intake_required=True))
                 e["intake_required"] = True
             if gate:
-                step = gate["next"]
+                need = r["need"]
+                if (s["field"] and s["field"]["status"] not in ("core", "active")
+                        and need not in admission.SUPPORT):
+                    return commit_event(db, dict(e, op="routing", action="wait", required="field",
+                                                 field=s["field"]))
+                if s["field"].get("status") == "active":
+                    e["field_context"] = field_fit.handoff(s["field"], need)
+                if step.get("need") == need:
+                    files = [*files, *step["files"]]
+                    depends = [*depends, *step["depends"]]
+                if gate.get("deliverable") and gate["next"] == "ready":
+                    if need in continuation.MANAGED:
+                        repair = need == "packages" and step["required"] in (
+                            "repair-packages", "repair-execution", "unsupported-dependency", "repair-results")
+                        rewrite = (need == gate["deliverable"] and step["required"] in
+                                   ("read-findings", "read-proposal", "reconcile-version", "develop-chapter"))
+                        if step.get("need") != need and not repair and not rewrite:
+                            return commit_event(db, {**e, **step, "op": "routing", "action": "wait"})
+                        if rewrite and need == "paper":
+                            depends = [*depends, *tasks[s["manuscript"]["task"]]["depends"]]
+                        e.update(guided_delivery=True)
+                        for key in ("target", "package"):
+                            if step.get("need") == need and key in step:
+                                e[key] = step[key]
+                stage = gate["next"]
                 chain = list(gate["completed"].values())
                 depends = list(dict.fromkeys([*depends, *chain]))
-                if step == "intake" and r["need"] not in ("guide", "setup", "contract", "status", "handoff"):
+                if stage == "intake" and r["need"] not in ("guide", "setup", "contract", "status", "handoff"):
                     return commit_event(db, dict(e, op="routing", action="intake", intake_required=True))
-                if step != "ready" and r["need"] not in admission.SUPPORT:
+                if stage != "ready" and r["need"] not in admission.SUPPORT:
                     if r["need"] != gate["need"] or any(
-                            tasks[k].get("stage") == step for k in s["pending"]):
+                            tasks[k].get("stage") == stage for k in s["pending"]):
                         return commit_event(db, dict(e, op="routing", action="wait",
-                                                     required=step, need=gate["need"]))
-                    if step in ("screen", "defense") and any(
+                                                     required=stage, need=gate["need"]))
+                    if stage in ("screen", "defense") and any(
                             tasks[k]["actor"].strip().casefold() == actor.casefold()
                             and tasks[k]["need"] != "review" for k in chain):
                         raise ValueError("use a separate reviewer")
-                    e.update(stage=step, intake=gate["intake"])
+                    e.update(stage=stage, intake=gate["intake"])
         if op in ("open", "finish"):
             hashes = {}
             for name in files:
@@ -263,6 +318,9 @@ def transact(db, root, op, text="", actor="", task=0, files=(), depends=()):
             draft = s["manuscript"]
             if (draft.get("pdf") in hashes and r["need"] in manuscript.CHECKS
                     and hashes[draft["pdf"]] == draft["pdf_sha256"]):
+                if draft["action"] == "develop-chapter":
+                    return commit_event(db, dict(e, op="routing", action="wait",
+                                                 required="develop-chapter", repairs=draft["repairs"]))
                 manuscript.check_reader(tasks, draft["task"], actor, gate["completed"]["defense"])
                 e["checking"] = draft["task"]
                 depends = list(dict.fromkeys([*depends, draft["task"]]))
@@ -289,6 +347,8 @@ def transact(db, root, op, text="", actor="", task=0, files=(), depends=()):
             if t["actor"] != actor or t["status"] != ("finish" if op == "replace" else "pending"):
                 raise ValueError("wrong owner or state")
             if op == "finish":
+                if t.get("field_context") and s["field"].get("status") != "active":
+                    raise ValueError("field changed, reconcile before continuing")
                 if not hashes or task in s["stale"] or s["waiting"]:
                     raise ValueError("need current evidence and resolved questions")
                 if set(hashes) & set(t["inputs"]):
@@ -307,10 +367,19 @@ def transact(db, root, op, text="", actor="", task=0, files=(), depends=()):
                         e["repair"] = repair
                 if t.get("checking"):
                     e["finding"] = manuscript.finding(root, t, hashes, s["manuscript"])
+                if t.get("guided_delivery"):
+                    e.update(continuation.verify_delivery(root, t, hashes, tasks, gate["level"]))
+                if t.get("checking") and t["need"] == "review" and gate.get("deliverable") == "paper":
+                    depth = tasks[t["checking"]]["result"]["depth"]
+                    if e["finding"]["target_sha256"] != depth["target_sha256"]:
+                        raise ValueError("review the manuscript source used for the chapter map")
                 e.update(files=hashes, interface="followthrough")
         elif op not in ("remember", "ask"):
             raise ValueError("unknown operation")
-        return commit_event(db, e)
+        result = commit_event(db, e)
+        if op == "open" and s["briefing"]:
+            return dict(result, briefing=s["briefing"])
+        return result
     finally:
         db.rollback()
 
@@ -321,7 +390,10 @@ def db_file(db):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("op", choices="preview open advance status history intake select ask reply remember finish fail replace resume".split())
+    p.add_argument("op", choices="preview open advance status briefing history intake field select ask reply remember finish fail replace resume".split())
+    p.add_argument("--deliverable", choices=continuation.DELIVERABLES)
+    p.add_argument("--module", action="append")
+    p.add_argument("--answer")
     p.add_argument("text", nargs="?", default="")
     p.add_argument("--root", type=Path)
     p.add_argument("--journal", type=Path)
@@ -340,12 +412,14 @@ def main():
         p.error("journal cannot be a symlink")
     with sqlite3.connect(a.journal, timeout=20) as db:
         op = "status" if a.op == "resume" else a.op
-        result = transact(db, a.root.resolve(), op, a.text, a.actor, a.task, a.file, a.depends)
+        result = transact(db, a.root.resolve(), op, a.text, a.actor, a.task, a.file, a.depends,
+                          a.module, a.deliverable, a.answer)
     if a.op == "resume":
         t = result["tasks"][a.task]
-        if t["status"] != "pending" or a.actor != t["actor"] or result["waiting"] or a.task in result["stale"]:
+        if (t["status"] != "pending" or a.actor != t["actor"] or result["waiting"] or a.task in result["stale"]
+                or t.get("field_context") and result["field"].get("status") != "active"):
             p.error("cannot resume: inspect status")
-        result = t
+        result = dict(t, briefing=result["briefing"])
     if isinstance(result, dict) and result.get("op") == "open":
         path = instruction(result["skill"])
         if digest(path) != result["instruction"]:

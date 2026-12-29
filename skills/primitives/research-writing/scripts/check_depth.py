@@ -56,6 +56,19 @@ def plan(goal):
 
 def lines(path, main):
     text = path.read_text(encoding="utf-8")
+    if path.suffix.lower() in (".txt", ".md"):
+        # Allow an exported body or Markdown manuscript. Exclude headings, code,
+        # comments and back matter. Do not interpret TeX commands in plain text.
+        text = re.sub(r"<!--.*?-->", "", text, flags=re.S)
+        text = re.split(r"(?im)^#{1,6}\s+(?:references|bibliography|appendix|參考文獻|附錄)\b", text)[0]
+        fenced = False
+        prose = []
+        for line in text.splitlines():
+            if line.lstrip().startswith(("```", "~~~")):
+                fenced = not fenced
+                line = ""
+            prose.append("" if fenced or line.lstrip().startswith(("#", "|")) else line)
+        return prose
     text = re.sub(r"(?<!\\)%[^\n]*", "", text)
     if path == main:
         pre, sep, body = text.partition(r"\begin{document}")
@@ -76,6 +89,8 @@ def body_files(main):
         if source in bodies:
             continue
         bodies[source] = lines(source, main)
+        if source.suffix.lower() != ".tex":
+            continue
         for line in bodies[source]:
             for name in re.findall(r"\\(?:input|include)\s*\{([^{}\\]+)\}", line):
                 p = (root / (name if name.endswith(".tex") else name + ".tex")).resolve()
