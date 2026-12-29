@@ -31,6 +31,13 @@ before outlining. Run the [chapter cycle](references/chapter-cycle.md) from
 planning through whole-text review. Verify the goal-specific evidence links
 with scripts/check_depth.py on each version. Never
 inflate a short note or relabel an incomplete paper based on a page count.
+For journal-level work use the [journal cycle](references/journal-cycle.md)
+from outlet calibration through independent chapter readings and revisions.
+Return the current fit and unresolved concerns to the final editor.
+On a guided `article_step=draft` submit the preliminary before.tex (or
+before.md or before.txt) and a byte-for-byte copy of comparison.json in
+the new paper version directory. Leave chapter assessment to the separate
+reader. Render the paper only after answering their findings.
 For Taiwanese theses use [Taiwan formats](references/taiwan.md) in place of
 the journal layout. Preserve the field's argument and evidence requirements.
 

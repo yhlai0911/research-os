@@ -73,6 +73,12 @@ Do not silently broaden scope. A newly discovered design decision stops executio
 
 ## Test the package and the project
 
+For a guided lifecycle 3 paper read [empirical diagnostics](references/empirical.md)
+before sealing each eligible package. Include exactly one versioned
+`*-diagnostics.json` and its inputs as outputs, even for data-only work.
+Compute applicable checks on the actual observations. Preserve the findings
+for automatic methods routing and independent review.
+
 Run the package-local acceptance checks and its predeclared falsifier. Then run the project-level integration, reproducibility, or consistency check named in the package. Invoke `$research-review` when the package changes a load-bearing contribution, theory, identification, measurement, result, or destination-readiness claim.
 
 Classify the domain result:

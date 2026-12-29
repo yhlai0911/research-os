@@ -1,0 +1,33 @@
+{
+  "outlet": "<confirmed journal name>",
+  "purpose": "<reader, article type and original decision locator>",
+  "policy": {
+    "source": "<official URL, archive or publication identifier>",
+    "accessed": "<YYYY-MM-DD>",
+    "access": "unavailable",
+    "locator": "<where to find the rule or what failed>",
+    "length": "<limits with unit and inclusions, or uncertainty>",
+    "layout": "<printed vs submitted format and why raw pages differ>"
+  },
+  "selection": "<search period, corpus, inclusion criteria and omissions>",
+  "comparables": [
+    {
+      "title": "<article title>",
+      "source": "<persistent link or bibliographic identifier>",
+      "accessed": "<YYYY-MM-DD>",
+      "access": "metadata",
+      "locator": "<author, issue, passage or catalog record>",
+      "pages": null,
+      "comparison": "<closest decision or method, observed writing choice and its limits>",
+      "consequence": "<specific change to evidence, design or exposition>"
+    }
+  ],
+  "limits": "<access restrictions, unexamined alternatives or residual uncertainty>",
+  "chapters": {
+    "<top-level heading>": {
+      "question": "<what a reader must learn>",
+      "evidence": "<materials, exhibits or pending evidence>",
+      "scope": "<planned reasoning and indicative space with justification>"
+    }
+  }
+}

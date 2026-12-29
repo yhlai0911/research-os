@@ -5,6 +5,13 @@ description: "Review research as a skeptical journal panel across contribution, 
 
 # Research Review
 
+For an assigned final journal editor, follow the [fresh editorial reading](references/editor.md)
+before opening a manuscript or prior opinions. Freeze the original-question
+tests using the [blind criteria](assets/editor-blind.json), then use
+[editor_verdict.py](scripts/editor_verdict.py) for the full-version opinion.
+This role has separate completion criteria and never replaces the panel or
+reference audit.
+
 For topic, defense and manuscript review apply [level and value checks](../research-assistant/references/admission.md). Independently challenge close substitutes before design correctness. Reject cosmetic alternatives and unsupported originality.
 
 At first submission request code, source and edition registers, correction and

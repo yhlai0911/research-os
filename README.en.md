@@ -1,5 +1,10 @@
 # Research OS
 
+For a first journal paper, follow [the project through editorial review](skills/primitives/research-assistant/references/lifecycle.md).
+Calibrate against actual articles, investigate empirical flags, commission chapter
+readings and preserve each version. A fresh editorial assessment advises the
+author. Neither a page count nor a program can certify scholarly merit.
+
 Research OS is a library of academic research skills for AI assistants.
 Researchers bring a question or a direction and retain control of scope and
 final decisions. The assistant selects the relevant skills, checks evidence

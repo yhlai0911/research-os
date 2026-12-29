@@ -4,6 +4,7 @@ import hashlib
 import json
 from pathlib import Path
 import re
+import runpy
 
 TASKS = {
     "question": ("contribution-design", "從具體爭議導出研究問題，指出答案會改變哪個判斷。"),
@@ -18,10 +19,12 @@ TASKS = {
     "procedure": ("methodology-designer", "逐步示範一個材料如何進入結論，交代排除和失敗案例。"),
     "synthesis": ("research-writing", "說明各章彼此依賴之處，處理章與章之間的矛盾。"),
     "originality": ("contribution-design", "對照最強既有解釋，逐項論證原創貢獻及其成立條件。"),
+    "audience": ("journal-fit", "對照同類刊文，說明此結果改變了領域讀者的哪個判斷及其限制。"),
 }
 CORE = tuple(TASKS)[:7]
 DEGREE = ("debate", "procedure", "synthesis")
 EXTRA = {"article": (), "undecided": (), "capstone": ("application",),
+         "journal": DEGREE + ("originality", "audience"),
          "master": DEGREE, "doctoral": DEGREE + ("originality",)}
 FUNCTIONS = set(CORE)
 
@@ -51,10 +54,13 @@ def plan(goal):
     form = base.pop("section_template")
     base["sections"] = {k: dict(form, owner=TASKS[k][0], next=TASKS[k][1])
                         for k in CORE + EXTRA[goal]}
+    if goal == "journal":
+        base["journal"] = {"author": "<writer ID>", "comparison": "<inventory path>",
+                           "comparison_sha256": "<inventory SHA-256>", "rounds": []}
     return base
 
 
-def lines(path, main):
+def lines(path, main, headings=False):
     text = path.read_text(encoding="utf-8")
     if path.suffix.lower() in (".txt", ".md"):
         # Allow an exported body or Markdown manuscript. Exclude headings, code,
@@ -67,7 +73,8 @@ def lines(path, main):
             if line.lstrip().startswith(("```", "~~~")):
                 fenced = not fenced
                 line = ""
-            prose.append("" if fenced or line.lstrip().startswith(("#", "|")) else line)
+            skip = line.lstrip().startswith("|") or (not headings and line.lstrip().startswith("#"))
+            prose.append("" if fenced or skip else line)
         return prose
     text = re.sub(r"(?<!\\)%[^\n]*", "", text)
     if path == main:
@@ -79,7 +86,7 @@ def lines(path, main):
     return text.splitlines()
 
 
-def body_files(main):
+def body_files(main, headings=False):
     """Follow only literal local input/include directives. Never execute TeX."""
     root = main.parent
     bodies = {}
@@ -88,7 +95,7 @@ def body_files(main):
         source = pending.pop()
         if source in bodies:
             continue
-        bodies[source] = lines(source, main)
+        bodies[source] = lines(source, main, headings=headings)
         if source.suffix.lower() != ".tex":
             continue
         for line in bodies[source]:
@@ -123,7 +130,7 @@ def passages(lines):
         yield i, paragraph, clean
 
 
-def check(main, ledger, goal=None):
+def check(main, ledger, goal=None, author=None):
     row = json.loads(ledger.read_text(encoding="utf-8"), object_pairs_hook=unique)
     main = main.resolve()
     if digest(main) != row["target_sha256"]:
@@ -178,6 +185,15 @@ def check(main, ledger, goal=None):
         else:
             located[key] = {"file": str(source.relative_to(main.parent)), "line": hits["anchor"][0],
                             "development_line": hits["development"][0], "sha256": digest(source)}
+    extra = {}
+    if goal == "journal":
+        if not isinstance(row.get("journal"), dict) or not row["journal"].get("rounds"):
+            gaps["journal"] = ["missing independent chapter readings and outlet comparison"]
+        else:
+            reader = runpy.run_path(str(Path(__file__).with_name("journal_cycle.py")))
+            extra = reader["audit"](main, row, located, author)
+            for chapter in extra["journal"]["unresolved"]:
+                gaps[f"chapter:{chapter}"] = ["resolve reader's open evidence challenge"]
     repairs = []
     for key, reasons in gaps.items():
         owner, task = TASKS.get(key, ("research-assistant", reasons[0]))
@@ -186,7 +202,7 @@ def check(main, ledger, goal=None):
                             action=item.get("next") or task))
     return {"target_sha256": digest(main), "ledger_sha256": digest(ledger),
             "goal": goal, "locations": located, "open": list(gaps), "repairs": repairs,
-            "coverage": "partial" if gaps else "mapped", "merit_verified": False}
+            "coverage": "partial" if gaps else "mapped", "merit_verified": False, **extra}
 
 
 if __name__ == "__main__":
@@ -194,6 +210,7 @@ if __name__ == "__main__":
     parser.add_argument("main", type=Path, nargs="?")
     parser.add_argument("ledger", type=Path, nargs="?")
     parser.add_argument("--goal", choices=EXTRA)
+    parser.add_argument("--author", help="check chapter reader against the delegated writer")
     parser.add_argument("--plan", choices=EXTRA)
     args = parser.parse_args()
     if args.plan:
@@ -204,7 +221,7 @@ if __name__ == "__main__":
     if not args.main or not args.ledger:
         parser.error("supply main and ledger")
     try:
-        result = check(args.main, args.ledger, args.goal)
+        result = check(args.main, args.ledger, args.goal, args.author)
     except (TypeError, ValueError, KeyError, AttributeError, OSError, RuntimeError) as err:
         parser.error(str(err))
     print(json.dumps(result, ensure_ascii=False, indent=2))

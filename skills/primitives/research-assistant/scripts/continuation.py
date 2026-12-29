@@ -1,6 +1,8 @@
 """One next handoff for the AI and the workspace. No execution or release authority."""
 import json
 import runpy
+import lifecycle
+import article
 from functools import lru_cache
 from pathlib import Path
 
@@ -13,7 +15,10 @@ MANAGED = {"packages", "execute", "challenge", *DELIVERABLES}
 
 @lru_cache
 def helper(skill, script):
-    return runpy.run_path(str(HERE.parent / skill / "scripts" / script))
+    path = HERE.parent / skill / "scripts" / script
+    if not path.is_file() and HERE.parent.name == "primitives":
+        path = HERE.parent.parent / "orchestrators" / skill / "scripts" / script
+    return runpy.run_path(str(path))
 
 
 def plan(root, files):
@@ -43,6 +48,8 @@ def execution(root, task, files):
     record = json.loads(target.read_text("utf-8"), object_pairs_hook=distinct_fields)
     if record["owner"].strip().casefold() != task["actor"].casefold():
         raise ValueError("execution owner differs from journal actor")
+    if task.get("lifecycle") and data["eligible"]:
+        data["diagnostics"] = helper("research-5-run", "check_empirical.py")["check"](root, target)
     return dict(data, execution_receipt=name)
 
 
@@ -99,7 +106,7 @@ def evidence_review(root, task, files, tasks):
     return verified
 
 
-def chapter_map(root, files, level):
+def chapter_map(root, files, level, author=None):
     """Locate development in the actual source. Freeze even the included bodies."""
     ledgers = [f for f in files if f.endswith(("-depth.json", ".depth.json"))]
     if len(ledgers) != 1:
@@ -113,7 +120,16 @@ def chapter_map(root, files, level):
     source = resolve(root, sources[0])
     tools = helper("research-writing", "check_depth.py")
     goal = {"master": "master", "doctoral": "doctoral", "journal": "article"}.get(level)
-    data = tools["check"](source, ledger, goal)
+    if author and level == "journal":
+        data = tools["check"](source, ledger, "journal", author=author)
+        for relative, expected in data.get("dependencies", {}).items():
+            bound = (source.parent / relative).relative_to(root)
+            path = resolve(root, bound)
+            if not path.is_relative_to(source.parent) or digest(path) != expected:
+                raise ValueError("journal evidence changed")
+            files[str(path.relative_to(root))] = expected
+    else:
+        data = tools["check"](source, ledger, goal)
     for path in tools["body_files"](source):
         files[str(path.relative_to(root))] = digest(path)
     return dict(data, source=sources[0], ledger=ledgers[0])
@@ -122,12 +138,26 @@ def chapter_map(root, files, level):
 def verify_delivery(root, task, files, tasks, level):
     """Check the artifact owned by the current skill, including manual rework."""
     need = task["need"]
+    if task.get("article_step"):
+        return article.verify(root, task, files, tasks, helper)
     if need == "packages":
         return dict(packages=plan(root, files))
     if need == "execute":
         return dict(execution=execution(root, task, files))
+    if task.get("repair_for"):
+        check = helper("research-5-run", "check_empirical.py")
+        data = tasks[task["repair_for"]]["result"]["execution"]["diagnostics"]
+        return dict(repair=check["repair"](root, data, files, actor=task["actor"]))
     if need == "challenge":
-        return dict(panel=evidence_review(root, task, files, tasks))
+        panel = evidence_review(root, task, files, tasks)
+        if task.get("assesses"):
+            repair = tasks[task["assesses"]]
+            if task["actor"].casefold() == repair["actor"].casefold():
+                raise ValueError("repair needs an independent reviewer")
+            check = helper("research-5-run", "check_empirical.py")
+            assessment = check["review"](root, repair["result"]["repair"], files, [task["actor"]])
+            return dict(assessment=assessment, panel=panel)
+        return dict(panel=panel)
     if need in ("plan", "proposal"):
         sources = [p for p in files if p.lower().endswith((".tex", ".md", ".txt"))]
         if len(sources) != 1:
@@ -138,10 +168,23 @@ def verify_delivery(root, task, files, tasks, level):
     pdfs = [p for p in files if p.lower().endswith(".pdf")]
     if len(pdfs) != 1 or not resolve(root, pdfs[0]).read_bytes().startswith(b"%PDF-"):
         raise ValueError("attach one rendered manuscript PDF")
-    depth = chapter_map(root, files, level)
+    depth = chapter_map(root, files, level, task["actor"] if task.get("lifecycle") else None)
+    if task.get("chapter_review"):
+        article.confirm(task, tasks, files, depth)
     if set(files) & set(task["inputs"]):
         raise ValueError("use distinct, versioned chapter outputs")
     return dict(depth=depth)
+
+
+def task_briefing(task, state):
+    """Keep authors, prior assessments and findings out of an editor's first reading."""
+    if not task.get("editor_for"):
+        return state["briefing"]
+    assignment = task["editorial"]
+    return dict(lifecycle.editorial_context(state), main=assignment["main"], pdf=assignment["pdf"],
+                blind=assignment["blind"],
+                instructions="Read the manuscript and form a provisional judgement before consulting "
+                             "prior reviews, author responses or the evidence index.")
 
 
 def briefing(state):
@@ -155,6 +198,8 @@ def briefing(state):
                   field_status=state["field"].get("status", "unbound"),
                   open_issues=state["manuscript"].get("open_issues", []))
     if gate.get("selection"):
+        if gate.get("selection_evidence"):
+            memory["selection_evidence"] = gate["selection_evidence"]
         memory["selection"] = gate["selection"]
         memory["learner_reply"] = next((r["text"] for r in state["decisions"]
                                         if r["seq"] == gate.get("selection_reply")), None)
@@ -174,6 +219,12 @@ def briefing(state):
                                   for r in state["decisions"] if r["seq"] in memory["conversation"][-4:]]
     memory["next"] = state["frontier"]["required"]
     memory["handoff"] = state["checkpoint"]
+    if gate.get("lifecycle"):
+        memory["lifecycle"] = gate["lifecycle"]
+        memory["evidence_history"] = lifecycle.transfers(state["tasks"], gate, state["stale"])
+        memory["decision_record"] = [{k: d.get(k) for k in ("seq", "actor", "question", "text")}
+                                     for d in state["decisions"] if d["seq"] > gate["intake"]]
+        memory["editor"] = state.get("editor")
     if state["manuscript"]:
         memory["manuscript"] = {k: v for k, v in state["manuscript"].items()
                                 if k in ("task", "pdf", "pdf_sha256", "action", "checks", "repairs")}
@@ -204,10 +255,13 @@ def _next(state):
     if obsolete:
         return stop("reconcile-pending", pending=obsolete,
                     owners={str(i): state["tasks"][i]["actor"] for i in obsolete})
-    if not gate or gate["next"] == "intake":
-        return stop("intake", pending=state["pending"])
     if state["pending"]:
         return stop("resume", pending=state["pending"])
+    setup = lifecycle.setup_task(state["tasks"])
+    if setup and not gate and lifecycle.retired(setup, state["stale"]):
+        return inspect("setup", "recover-setup", bootstrap=True, destination=setup["destination"])
+    if not gate or gate["next"] == "intake":
+        return stop("intake", pending=state["pending"])
     field = state["field"]
     if field and field["status"] not in ("active", "core"):
         return stop("field", field=field)
@@ -243,12 +297,23 @@ def _next(state):
                     revision_required=verdict["verdict"] != "pass")
     draft = state["manuscript"]
     if goal == "paper":
+        journal = gate.get("lifecycle") and gate["level"] == "journal"
+        if journal:
+            venue = article.plan(jobs, defense, stale, inspect, stop)
+            if "action" in venue:
+                return venue
         step = empirical(tasks, jobs, defense, stale)
+        if journal and step["required"] == "paper":
+            step = article.chapters(step, jobs, venue, stale, inspect, stop)
         if step["required"] != "paper" or not draft:
             return step
         if not set(step["depends"]).issubset(tasks[draft["task"]]["depends"]):
             return step
         depth = tasks[draft["task"]]["result"]["depth"]
+        if journal and state.get("requested_revision") and draft.get("pdf") and not draft["next"]:
+            step = inspect("paper", "revise-paper", revision_required=True,
+                           **lifecycle.revise(tasks, draft, stale))
+            return article.chapters(step, jobs, venue, stale, inspect, stop)
         if depth["open"] and draft["action"] != "reconcile-version":
             return stop("develop-chapter", revision_required=True, task=draft["task"],
                         repairs=depth["repairs"], source=depth["source"])
@@ -259,8 +324,28 @@ def _next(state):
                        reviewer_required=True)
     problems = [k for k, v in draft["checks"].items()
                 if v["status"] != "complete" or v.get("verdict") != "pass"]
-    return stop(draft["action"], open_issues=draft["open_issues"], check_findings=problems,
-                revision_required=bool(problems or draft["open_issues"] or draft["action"] != "read-findings"))
+    if gate.get("lifecycle") and draft["action"] == "read-findings":
+        if problems or draft["open_issues"]:
+            # Do not automatically rewrite a rejection, missing evidence or a third failed round.
+            stopped = any(v.get("verdict") in ("reject", "blocked") or v["status"] != "complete"
+                          for v in draft["checks"].values())
+            if not stopped and sum(t.get("revision_of") is not None for t in jobs) < 2:
+                step = inspect("paper", "revise-paper", revision_required=True, check_findings=problems,
+                               **lifecycle.revise(tasks, draft, stale))
+                if gate["level"] == "journal":
+                    return article.chapters(step, jobs, venue, stale, inspect, stop)
+                return step
+        elif gate["level"] == "journal":
+            step = lifecycle.editorial(state, inspect, stop)
+            if step:
+                return step
+    result = stop(draft["action"], open_issues=draft["open_issues"], check_findings=problems,
+                  revision_required=bool(problems or draft["open_issues"] or draft["action"] != "read-findings"))
+    if state.get("editor"):
+        advice = lifecycle.advice(state["editor"])
+        result.update(editorial_advice=advice, revision_advised=advice["revision_advised"],
+                      open_issues=sorted(set(draft["open_issues"]) | set(advice["open_items"])))
+    return result
 
 
 def empirical(tasks, jobs, defense, stale):
@@ -274,30 +359,38 @@ def empirical(tasks, jobs, defense, stale):
     items = current["result"]["packages"]
     children = [t for t in jobs if seq in t["depends"]]
     runs = {}
+    remedied = {}
     for p in items:
         key = p["package_id"]
         for dep, needed in p["requires_support"].items():
             outcomes = runs[dep]["result"]["execution"]["hypothesis_outcomes"]
-            missing = [h for h in needed if outcomes.get(h) != "supported"]
+            restricted = dep in remedied and tasks[remedied[dep]]["result"]["assessment"]["restricted"]
+            missing = [h for h in needed if restricted or outcomes.get(h) != "supported"]
             if missing:
                 return stop("unsupported-dependency", package=key, dependency=dep, hypotheses=missing)
         attempts = [t for t in children if t.get("package") == p]
         if not attempts:
             parents = [runs[k] for k in p["blocked_by"]]
-            return inspect("execute", package=p, depends=[seq, *(t["seq"] for t in parents)],
+            return inspect("execute", package=p, depends=[seq, *(t["seq"] for t in parents),
+                                                         *remedied.values()],
                            files=[p["source"], *(t["result"]["execution"]["execution_receipt"]
                                                    for t in parents)])
         last = attempts[-1]
         if last["seq"] in stale or last["status"] != "finish" or not last["result"]["execution"]["eligible"]:
             return stop("repair-execution", task=last["seq"], package=key)
         runs[key] = last
+        action, resolved = lifecycle.empirical_step(last, tasks, children, stale, inspect, stop)
+        if action:
+            return action
+        if resolved:
+            remedied[key] = resolved
     # Independent terminal branches each need their own review. Include upstream evidence.
     upstream = {k for p in items for k in p["blocked_by"]}
-    deps = [seq, *(t["seq"] for t in runs.values())]
+    deps = [seq, *(t["seq"] for t in runs.values()), *remedied.values()]
     receipts = [t["result"]["execution"]["execution_receipt"] for t in runs.values()]
     reviews = []
     for key, run in runs.items():
-        if key in upstream:
+        if key in upstream or key in remedied:
             continue
         target = run["result"]["execution"]["execution_receipt"]
         panels = [t for t in children if t.get("target") == target]

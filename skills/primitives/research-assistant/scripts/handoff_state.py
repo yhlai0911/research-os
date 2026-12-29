@@ -13,6 +13,23 @@ def checks(step, field):
     """Hand the receiver the relevant tools, not a presumption that the data exist."""
     need = step.get("need")
     actions = []
+    for use, spec, tool, instruction in (
+        (step.get("bootstrap"), "research-assistant/references/lifecycle.md",
+         "research-workspace-contract/scripts/init_research_workspace.py",
+         "Inspect dry run, apply additive changes under the grant, attach the actual --check JSON."),
+        (step.get("lifecycle") and need in ("execute", "method", "challenge"),
+         "research-5-run/references/empirical.md", "research-5-run/scripts/check_empirical.py",
+         "For paper packages seal the diagnostics. Resolve live flags separately before use."),
+        (step.get("article_step") == "outlet", "research-writing/references/journal-cycle.md",
+         "journal-fit/scripts/compare.py", "Record real outlet examples and policy. Freeze the section plan."),
+        (step.get("article_step") in ("draft", "chapters") or step.get("chapter_review"),
+         "research-writing/references/journal-cycle.md", "research-writing/scripts/journal_cycle.py",
+         "Draft first. Request one independent finding per section. Bind the reading and actual revisions."),
+        (step.get("editor_for"), "research-review/references/editor.md", "research-review/scripts/editor_verdict.py",
+         "Read independently before opening precedent. Return the evidence and your own advisory verdict."),
+    ):
+        if use:
+            actions.append(dict(when="For this assignment", read=spec, tool=tool, return_test=instruction))
     if need in ("survey", "gap", "anchoring", "method", "paper", "citations", "review"):
         actions.append(dict(
             when="When relying on research literature",
@@ -51,6 +68,10 @@ def target(state):
             return None
         files = {r: t["result"]["files"][r] for t in readers
                  for r in [t["result"]["finding"]["report"]]}
+        if state.get("editor"):
+            editor = state["editor"]
+            readers.append(tasks[editor["task"]])
+            files[editor["report"]] = editor["report_sha256"]
     elif step["required"] == "read-proposal":
         panel = tasks[step["task"]]
         main = panel["target"]
@@ -62,9 +83,12 @@ def target(state):
     else:
         return None
     files[main] = writer["result"]["files"][main]
-    return dict(task=writer["seq"], actor=writer["actor"], target=main,
+    link = dict(task=writer["seq"], actor=writer["actor"], target=main,
                 readers=[t["seq"] for t in readers], evidence=files,
                 intake=state["admission"]["intake"])
+    if step.get("editorial_advice"):
+        link["editorial_advice"] = step["editorial_advice"]
+    return link
 
 
 def record(state, event, files, root, db):
@@ -84,7 +108,16 @@ def record(state, event, files, root, db):
     text = path.read_text("utf-8")
     if any(sha not in text for sha in link["evidence"].values()):
         raise ValueError("missing target or review hashes in readback note")
-    if not re.search(r"[^\W\d_]", re.sub(r"[0-9a-f]{64}", "", text)) or not re.search(
+    narrative = re.sub(r"[0-9a-f]{64}", "", text)
+    if advice := link.get("editorial_advice"):
+        # Acknowledge the recommendation and its limits. The researcher may disagree.
+        items = {advice["recommendation"], *advice["open_items"]}
+        for item in sorted(items, key=len, reverse=True):
+            token = r"(?<![\w-])" + re.escape(item) + r"(?![\w-])"
+            if not re.search(token, text, re.ASCII):
+                raise ValueError(f"address the editorial recommendation and each open item: {item}")
+            narrative = re.sub(token, "", narrative, flags=re.ASCII)
+    if not re.search(r"[^\W\d_]", narrative) or not re.search(
             r"[^\W\d_]", event["text"]):
         raise ValueError("describe the actual limits of this version")
     return dict(event, binding=link, note=name, note_sha256=digest(path))
@@ -121,6 +154,8 @@ def project(events, state, root):
         output = latest["result"]
         summary["last_delivery"] = dict(receipt(latest), result=output["text"],
                                         evidence=output["files"])
+    if state.get("editor"):
+        summary["editor"] = state["editor"]
     if link:
         summary["binding"] = link
     if ack:

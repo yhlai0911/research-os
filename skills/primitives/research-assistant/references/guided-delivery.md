@@ -1,5 +1,8 @@
 # Carry a commission through writing and review
 
+For a new project see [project through review](lifecycle.md) for the entry,
+learner sign-off, diagnostics, journal chapter cycle and final editorial opinion.
+
 Use after the user delegates a full paper, academic plan or application.
 Explain choices to the researcher in their own words. Prepare the technical
 records yourself. For read-only work use the same reasoning and identify

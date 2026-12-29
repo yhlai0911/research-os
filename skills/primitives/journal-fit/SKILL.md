@@ -18,7 +18,17 @@ Preserve the resolved claims registry's `schema_version`, declared `statuses`, e
 
 ## Build the outlet set
 
-1. Identify three to five plausible journals spanning the real disciplinary boundary. Include a safer fit when appropriate.
+For a named or confirmed target load [comparable articles](references/comparables.md)
+before setting scope and again for each manuscript version. Use the one-outlet
+branch throughout. Compare articles within that venue and report remaining
+risks, preserving the researcher's choice. Skip the shortlist, ranking and
+fallback requirements below unless alternatives were requested. Before a draft
+exists, pin the brief and planned version, then recheck the resulting draft.
+On a guided `article_step=outlet` return the verified comparison.json in
+the resolved reviews directory. The chapter writer will copy this exact
+record into the new manuscript version before independent reading.
+
+1. For an open venue search identify three to five plausible journals spanning the real disciplinary boundary. Include a safer fit when appropriate.
 2. Verify current aims and scope, article types, author instructions, data and code policies, ethics requirements, fees, and submission constraints from official journal or publisher pages.
 3. Inspect recent relevant articles or official issue contents to test revealed audience fit. Do not rely on scope prose alone.
 4. Record the date of every volatile fact.
@@ -36,7 +46,7 @@ Reuse the current registered fit review for the same paper, or create `<paper-id
 
 Register the outcome and read it back per the writeback protocol.
 
-Set artifact status `complete` only when the shortlist and ranking have current primary-source support; use `partial` when nonfatal volatile facts or outlet comparisons remain unresolved, and `blocked` when the paper, contribution, official requirements, or required resolved path cannot be verified.
+Set artifact status `complete` only when the applicable recommendation has current primary-source support and the draft was rechecked. Use `partial` when nonfatal facts, outlet comparisons or manuscript confirmation remain unresolved, and `blocked` when the contribution, official requirements or required resolved path cannot be verified. Keep scope and access limits on a provisional plan.
 
 ## Stop conditions
 
@@ -50,7 +60,7 @@ Set artifact status `complete` only when the shortlist and ranking have current 
 
 Finish only when:
 
-- three to five plausible outlets have current primary-source evidence;
+- the target or three to five candidate outlets have current primary-source evidence;
 - every outlet is assessed on all substantive and operational dimensions;
 - facts and inferences are visibly separated and dated;
 - each recommendation names required changes and disqualifiers;

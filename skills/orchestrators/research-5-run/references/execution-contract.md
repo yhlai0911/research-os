@@ -58,4 +58,7 @@ gate when tested and disclosed. A failed stop rule remains a failed check and
 cannot continue. A downstream task assuming H1 must verify with
 `--requires-support H1`, even when the report itself was eligible.
 
+For lifecycle 3 papers include [measured diagnostics](empirical.md) in
+the eligible execution outputs. Precheck their bindings before sealing.
+
 Use [workpackage gates](../../../primitives/research-workspace-contract/references/workpackage-gates.md) for post-seal verification and routing.

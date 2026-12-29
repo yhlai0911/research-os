@@ -1,0 +1,12 @@
+{
+  "reviewer": "<independent actor>",
+  "repair_sha256": "<hash of response JSON>",
+  "decisions": [
+    {
+      "id": "<exact issue ID>",
+      "decision": "<accept-check, accept-limit or revise>",
+      "finding": "<what you challenged, recomputed and concluded>",
+      "evidence": {"file": "<new review evidence>", "line": "<positive integer>", "excerpt": "<verbatim>"}
+    }
+  ]
+}

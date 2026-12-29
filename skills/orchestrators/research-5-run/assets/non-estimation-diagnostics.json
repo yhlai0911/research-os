@@ -1,0 +1,11 @@
+{
+  "claim_id": "<immutable attempt>",
+  "kind": "non-estimation",
+  "rationale": "<which work was done, why estimation checks do not apply>",
+  "basis": {
+    "file": "<sealed UTF-8 evidence file>",
+    "line": "<positive integer>",
+    "excerpt": "<literal passage identifying the work>"
+  },
+  "concerns": []
+}

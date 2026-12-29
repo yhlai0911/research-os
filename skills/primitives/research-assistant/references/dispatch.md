@@ -1,5 +1,10 @@
 # Dispatch and recovery
 
+For a new full commission read [project through review](lifecycle.md) first.
+Use start on a confirmed empty project and advance to recover a failed setup.
+Use trace for local assignments. For lifecycle 3 bind the learner and screened
+options to the question even if an older example below omits them.
+
 Apply [admission](admission.md) for new unsettled directions. A guide load
 alone is not intake. After recording purpose and direction use intake with
 level and source. Do not call open for scope until review and selection.
@@ -7,7 +12,7 @@ For a change to the research question re-enter intake before design work.
 For an explicitly user-directed exception document the risk via remember
 and keep any unreviewed exploration outside the reviewed chain.
 
-Use [dispatch.py](../scripts/dispatch.py) with Python 3.11+. Start with
+Use [dispatch.py](../scripts/dispatch.py) with Python 3.11+. For a single bounded request use
 `preview "actual words"`. The resolver is bilingual and deliberately bounded.
 Exclude unrelated work. On ambiguity, resolve from context or ask one
 consequential question. Unknown or negative cues grant nothing. For multiple

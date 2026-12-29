@@ -5,6 +5,11 @@ description: Attack the current research design or draft as a skeptical journal 
 
 # Step 6 - Review
 
+Check the applicability and completeness of [execution diagnostics](../research-5-run/references/empirical.md)
+against the actual package and unabridged results. On `repair-review`, include
+one independent `*-repair-review.json` and fresh evidence alongside the
+six-axis report. Carry accepted restrictions into the final interpretation.
+
 For daily OHLC series independently test the [market checks](../../primitives/data-feasibility/references/market-data.md).
 Reconstruct the most consequential affected observation. Challenge shared
 lineage, adjustment basis and date gaps, then retest any direction claim.

@@ -4,6 +4,19 @@ Use only sections relevant to the design. These are design prompts, not evidence
 
 ## Finance and market data
 
+- Retain successful and failed fit windows, coefficient bounds, optimizer
+  diagnostics, exact decision dates and paired daily score differences.
+  If persistence reaches its imposed cap, inspect the objective near the
+  constraint, try defensible alternative caps and starting values, and retest
+  forecasts on common dates. Distinguish weak identification from stable
+  structural persistence. Keep data-driven changes exploratory.
+- For rare events compare realized support with design assumptions, count
+  independent episodes and affected periods, and assess score influence
+  and interval precision. Changing the threshold changes the target.
+  Reclassifying old dates does not increase the number of observed dates.
+  If refits are infeasible, withdraw the affected inference explicitly.
+  Keep the original and sensitivity estimates for independent review.
+
 - Record dataset provenance, license/access limits, observation timestamps and what was knowable at the decision date. Distinguish publication date, reporting period, release lag, and later revisions.
 - Check survivorship, delistings, universe reconstitution, corporate actions, stale prices, currency/unit conventions, and missingness before estimating returns or factors.
 - For prediction/backtests, split chronologically; prevent future information leaking into preprocessing, feature choice, tuning, and evaluation. Specify overlapping labels and whether purge/embargo is needed. Lock the test set before model selection.

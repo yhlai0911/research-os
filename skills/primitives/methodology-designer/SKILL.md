@@ -5,6 +5,11 @@ description: "Align research questions, estimands, constructs, data, models, ass
 
 # Methodology Designer
 
+For lifecycle 3 papers plan [empirical checks and responses](../../orchestrators/research-5-run/references/empirical.md)
+before execution. On `empirical-repair`, read the measured issues and frozen
+receipt first. Return one versioned `*-repair.json` with fresh linked evidence,
+preserving the primary estimate and restrictions for an independent reader.
+
 Apply the [comparison contract](../research-assistant/references/admission.md) after the focused survey. Explain which rival each method can separate and why a simpler one might suffice.
 
 For full studies use the [design challenge](../research-workspace-contract/references/mission.md).

@@ -15,6 +15,7 @@ import continuation
 import field_fit
 import handoff_state
 import manuscript
+import lifecycle
 
 # Ordered, explainable bilingual cues. A named user-only skill still needs a direct call.
 CUES = {
@@ -31,7 +32,7 @@ CUES = {
     "setup": r"初始化|(?:建立|建置|開設|新增)(?:一個)?(?:本機|本地|本地端)?(?:研究|專案)?工作區|initiali[sz]e|set up (?:a |the )?(?:local )?(?:research )?workspace",
     "contract": "工作區契約|workspace contract",
     "challenge": "正式審查|送審|organize review",
-    "review": "選題評估|學位評估|審稿|審查|盲評|複審|口試委員|peer review|review (my|this)|referee",
+    "review": "選題評估|學位評估|審稿|審查|審一次|盲評|複審|口試委員|peer review|review (my|this)|referee",
     "citations": "查核引文|核對引用|引用查核|citation audit|verify citations",
     "survey": "文獻|相關論文|工作論文|前人|誰做過|找論文|ssrn|econpapers|repec|working paper|literature|prior work|related papers",
     "data": "資料|數據|行情|股價|哪裡抓|data(set)?s?\\b|prices",
@@ -72,6 +73,13 @@ def choose(text):
         matches = [k for k, pattern in CUES.items() if re.search(pattern, text, re.I)]
         if re.search(r"不要|不用|別再|不想|暫時不|先不|請勿|無須|do not|don't|not now|暫停", text, re.I):
             return {"action": "clarify", "candidates": matches}
+        # "Revise in response to a review" names the input, not a new reviewer.
+        if lifecycle.REVISION.search(text.replace("修訂稿", "")):
+            if lifecycle.REREVIEW.search(text):
+                return {"action": "clarify", "candidates": ["paper", "review"]}
+            matches = ["paper"]
+        elif admission.need_intake(text):
+            matches = ["guide"]
         # Do not read the middle of 估計量 (estimator) as a request for econometrics.
         if "equation" in matches and "method" in matches and not re.search(
                 CUES["method"], text.replace("估計量", ""), re.I):
@@ -177,6 +185,9 @@ def project(events, root):
                 pending=[i for i, t in tasks.items() if t["status"] == "pending"],
                 failed=[i for i, t in tasks.items() if t["status"] == "fail"],
                 academic_approval=False, native_selection_verified=False)
+    state["blind"] = lifecycle.current_blind(events, state["manuscript"], root)
+    state["requested_revision"] = any(e["op"] == "revision-request" and
+                                      e["task"] == state["manuscript"].get("task") for e in events)
     state["frontier"] = continuation.frontier(state)
     state["checkpoint"] = handoff_state.project(events, state, root)
     state["briefing"] = continuation.briefing(state)
@@ -190,16 +201,19 @@ def commit_event(db, event):
 
 
 def transact(db, root, op, text="", actor="", task=0, files=(), depends=(),
-             modules=None, deliverable=None, answer=None):
+             modules=None, deliverable=None, answer=None, new=False, learner=None):
     db.execute("BEGIN IMMEDIATE")
     try:
         db.execute("CREATE TABLE IF NOT EXISTS journal (id INTEGER PRIMARY KEY, body TEXT NOT NULL)")
         events = [json.loads(r[0]) for r in db.execute("SELECT body FROM journal ORDER BY id")]
         s = project(events, root)
+        if learner is not None and op != "ask":
+            raise ValueError("--learner is for an explicit choice question")
         tasks = s["tasks"]
         step = s["frontier"]
         if (modules and op not in ("intake", "field") or answer is not None and op != "select"
-                or deliverable and (op != "intake" or deliverable not in continuation.DELIVERABLES)):
+                or new and op != "start"
+                or deliverable and (op not in ("start", "intake") or deliverable not in continuation.DELIVERABLES)):
             raise ValueError("use --module on intake/field, --deliverable on intake, --answer on select")
         text = text.strip()
         if op == "status" or (op == "open" and RESUME.fullmatch(text)):
@@ -210,6 +224,12 @@ def transact(db, root, op, text="", actor="", task=0, files=(), depends=(),
             return dict(frontier=step, briefing=s["briefing"], checkpoint=s["checkpoint"])
         if op == "history":
             return events
+        if op == "trace":
+            return lifecycle.trace(s)
+        if op == "prompt":
+            return lifecycle.preflight(s, actor)
+        if op == "blind":
+            text = "freeze independent editorial criteria"
         if op == "advance":
             if text:
                 raise ValueError("advance takes no prompt; use open for new input")
@@ -222,6 +242,24 @@ def transact(db, root, op, text="", actor="", task=0, files=(), depends=(),
         if task:
             e["task"] = task
         gate = s["admission"]
+        if op == "start":
+            if re.search(r"不要|不用|先不|請勿|don't|do not", text, re.I):
+                return dict(action="wait", required="confirm-new", executed=False, authorization_granted=False)
+            stop = lifecycle.bootstrap(root, db_file(db), new, deliverable, events)
+            if stop:
+                return dict(action="wait", required=stop, executed=False, authorization_granted=False)
+            e.update(op="open", automatic=True, bootstrap=True, destination=deliverable,
+                     lifecycle=3, intake_required=True)
+            op, r = "open", dict(route("setup", "guided", True), mode="guided")
+        if op == "blind":
+            brief = lifecycle.preflight(s, actor)
+            if len(files) != 1 or task and task != brief["task"]:
+                raise ValueError("attach one blind precommitment for the current manuscript")
+            tools = continuation.helper("research-review", "editor_verdict.py")
+            saved = tools["blind"](root, files[0], actor=actor, excluded=lifecycle.excluded(s),
+                                   question=brief["question"])
+            return commit_event(db, dict(e, task=brief["task"], path=files[0],
+                                         blind_sha256=saved["blind_sha256"]))
         if op == "readback":
             if depends:
                 raise ValueError("readback dependencies come from checkpoint")
@@ -239,8 +277,13 @@ def transact(db, root, op, text="", actor="", task=0, files=(), depends=(),
                 level = text.split()[0]
                 if level not in admission.LEVELS or len(text.split()) < 2:
                     raise ValueError("supply level and confirmed direction")
+                setup = lifecycle.setup_task(tasks)
+                if setup and (setup["status"] != "finish" or setup["seq"] in s["stale"]):
+                    raise ValueError("resolve project initialization first")
+                deliverable = deliverable or (setup or {}).get("destination")
                 field = field_fit.bind(root, text, modules, destination=deliverable)
                 return commit_event(db, dict(e, level=level, protocol=2, field=field,
+                                             lifecycle=3 if deliverable == "paper" and (setup or level == "journal") else 0,
                                              deliverable=deliverable))
             if not gate:
                 raise ValueError("no active intake")
@@ -256,14 +299,14 @@ def transact(db, root, op, text="", actor="", task=0, files=(), depends=(),
                 return commit_event(db, dict(e, field=field))
             if step["required"] == "field":
                 return commit_event(db, dict(e, op="routing", **step))
-            pending = admission.check_choice(events, gate, task, text, answer)
+            pending = admission.check_choice(events, gate, task, text, answer, actor=actor)
             if pending:
                 return commit_event(db, dict(e, op="routing", **step))
             if answer:
                 e["explanation"] = answer
             return commit_event(db, e)
         if op in ("open", "advance"):
-            if op == "open":
+            if op == "open" and not e.get("bootstrap"):
                 r = choose(text)
                 if r["action"] == "ask" and not s["topic_questions"]:
                     return commit_event(db, dict(e, op="ask", **r))
@@ -274,13 +317,15 @@ def transact(db, root, op, text="", actor="", task=0, files=(), depends=(),
                     return commit_event(db, dict(e, op="routing", **step))
                 r = dict(route(step["need"], "guided", True), mode="guided")
                 e.update(op="open", automatic=True, text=step["required"])
+                if step.get("bootstrap"):
+                    e.update(bootstrap=True, destination=step["destination"], lifecycle=3, intake_required=True)
                 op = "open"
             if r["action"] != "inspect":
                 return commit_event(db, dict(e, op="routing", intake_required=bool(
                     not gate and r["action"] == "clarify" and admission.need_intake(text)), **r))
             if not gate and (admission.need_intake(text) or
                              any(row.get("intake_required") for row in events)):
-                if r["need"] not in ("guide", "setup", "contract", "status", "handoff"):
+                if r["need"] not in ("setup", "contract", "status", "handoff"):
                     return commit_event(db, dict(e, op="routing", action="intake", intake_required=True))
                 e["intake_required"] = True
             if gate:
@@ -292,8 +337,24 @@ def transact(db, root, op, text="", actor="", task=0, files=(), depends=(),
                 if s["field"].get("status") == "active":
                     e["field_context"] = field_fit.handoff(s["field"], need)
                 if step.get("need") == need:
+                    if step.get("owner") and actor != step["owner"]:
+                        raise ValueError("hand back to the assigned actor: " + step["owner"])
                     files = [*files, *step["files"]]
                     depends = [*depends, *step["depends"]]
+                    for key in ("repair_for", "assesses", "issues", "revision_of", "unresolved",
+                                "editor_for", "editorial", "article_step", "chapter_writer", "comparison",
+                                "chapter_review", "preliminary", "editorial_advice", "revision_draft"):
+                        if key in step:
+                            e[key] = step[key]
+                    if e.get("article_step") == "chapters" and (
+                            tasks[e["chapter_writer"]]["actor"].casefold() == actor.casefold()):
+                        raise ValueError("choose a non-author chapter reader")
+                    if e.get("repair_for") or e.get("article_step"):
+                        e.update(guided_delivery=True)
+                if gate.get("lifecycle"):
+                    e["lifecycle"] = gate["lifecycle"]
+                    if need in manuscript.CHECKS and gate["next"] == "ready" and step.get("need") != need:
+                        return commit_event(db, {**e, **step, "op": "routing", "action": "wait"})
                 if gate.get("deliverable") and gate["next"] == "ready":
                     if need in continuation.MANAGED:
                         repair = need == "packages" and step["required"] in (
@@ -301,10 +362,25 @@ def transact(db, root, op, text="", actor="", task=0, files=(), depends=(),
                         rewrite = (need == gate["deliverable"] and step["required"] in
                                    ("read-findings", "read-proposal", "readback-recorded",
                                     "reconcile-version", "develop-chapter"))
+                        if rewrite and need == "paper" and not s["manuscript"].get("pdf"):
+                            rewrite = False
                         if step.get("need") != need and not repair and not rewrite:
                             return commit_event(db, {**e, **step, "op": "routing", "action": "wait"})
                         if rewrite and need == "paper":
-                            depends = [*depends, *tasks[s["manuscript"]["task"]]["depends"]]
+                            draft = s["manuscript"]
+                            if gate.get("lifecycle") and gate["level"] == "journal":
+                                if files or depends:
+                                    raise ValueError("revision inputs are selected from current findings")
+                                return commit_event(db, dict(e, op="revision-request", task=draft["task"],
+                                                             action="advance", executed=False))
+                            depends = [*depends, *tasks[draft["task"]]["depends"]]
+                            if gate.get("lifecycle") and draft.get("pdf"):
+                                change = lifecycle.revise(tasks, draft, s["stale"])
+                                depends = [*depends, *change["depends"]]
+                                files = [*files, *change["files"]]
+                                e.update(revision_of=change["revision_of"], unresolved=change["unresolved"])
+                                if "editorial_advice" in change:
+                                    e["editorial_advice"] = change["editorial_advice"]
                         e.update(guided_delivery=True)
                         for key in ("target", "package"):
                             if step.get("need") == need and key in step:
@@ -333,12 +409,16 @@ def transact(db, root, op, text="", actor="", task=0, files=(), depends=(),
                 hashes[str(path.relative_to(root))] = digest(path)
         if op == "open":
             draft = s["manuscript"]
-            if (draft.get("pdf") in hashes and r["need"] in manuscript.CHECKS
+            if (not e.get("editor_for") and draft.get("pdf") in hashes and r["need"] in manuscript.CHECKS
                     and hashes[draft["pdf"]] == draft["pdf_sha256"]):
                 if draft["action"] == "develop-chapter":
                     return commit_event(db, dict(e, op="routing", action="wait",
                                                  required="develop-chapter", repairs=draft["repairs"]))
                 manuscript.check_reader(tasks, draft["task"], actor, gate["completed"]["defense"])
+                if gate.get("lifecycle") and any(
+                        t.get("checking") == draft["task"] and t["need"] != r["need"]
+                        and t["actor"].casefold() == actor.casefold() for t in tasks.values()):
+                    raise ValueError("assign separate readers for text and citations")
                 e["checking"] = draft["task"]
                 depends = list(dict.fromkeys([*depends, draft["task"]]))
             for dep in depends:
@@ -350,11 +430,19 @@ def transact(db, root, op, text="", actor="", task=0, files=(), depends=(),
             if prior:
                 raise ValueError(f"resume open task first: {prior}")
             path = instruction(r["skill"])
+            # Reading the installed text is distinct from invocation by a native host.
+            text_sha = digest(path)
             e.update(skill=r["skill"], mode=r["mode"], need=r["need"], inputs=hashes,
-                     instruction=digest(path), depends=list(depends), handoff=r["return"])
+                     instruction=text_sha, depends=list(depends), handoff=r["return"],
+                     trigger="new-project" if e.get("bootstrap") else
+                     "frontier" if e.get("automatic") else "utterance",
+                     native_selection_verified=False)
+        elif op == "ask":
+            e.update(admission.bind_choice(events, gate, e, learner))
         elif op == "reply":
             if task not in s["waiting"]:
                 raise ValueError("no such unanswered question")
+            e.update(admission.verify_reply(events, gate, e))
             if task in s["topic_questions"]:
                 e.update(respond(events[task-1]["topic"], text))
         elif op in ("finish", "fail", "replace"):
@@ -370,6 +458,13 @@ def transact(db, root, op, text="", actor="", task=0, files=(), depends=(),
                     raise ValueError("need current evidence and resolved questions")
                 if set(hashes) & set(t["inputs"]):
                     raise ValueError("use distinct, versioned outputs")
+                if t.get("bootstrap"):
+                    setup = continuation.helper("research-workspace-contract", "init_research_workspace.py")
+                    checked, code = setup["receipt"](root, False, True)
+                    if code or not any(name.endswith(".json") and
+                                       json.loads(resolve(root, name).read_text("utf-8")) == checked
+                                       for name in hashes):
+                        raise ValueError("attach the actual successful workspace --check receipt")
                 if t.get("stage"):
                     if t["stage"] != gate["next"] or t["intake"] != gate["intake"]:
                         raise ValueError("admission changed, close obsolete task as failed")
@@ -384,6 +479,9 @@ def transact(db, root, op, text="", actor="", task=0, files=(), depends=(),
                         e["repair"] = repair
                 if t.get("checking"):
                     e["finding"] = manuscript.finding(root, t, hashes, s["manuscript"])
+                if t.get("editor_for"):
+                    tools = continuation.helper("research-review", "editor_verdict.py")
+                    e["editor"] = lifecycle.check_editor(root, t, hashes, s, tools)
                 if t.get("guided_delivery"):
                     e.update(continuation.verify_delivery(root, t, hashes, tasks, gate["level"]))
                 if t.get("checking") and t["need"] == "review" and gate.get("deliverable") == "paper":
@@ -395,7 +493,7 @@ def transact(db, root, op, text="", actor="", task=0, files=(), depends=(),
             raise ValueError("unknown operation")
         result = commit_event(db, e)
         if op == "open" and s["briefing"]:
-            return dict(result, briefing=s["briefing"])
+            return dict(result, briefing=continuation.task_briefing(e, s))
         return result
     finally:
         db.rollback()
@@ -407,10 +505,12 @@ def db_file(db):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("op", choices="preview open advance status briefing checkpoint readback history intake field select ask reply remember finish fail replace resume".split())
+    p.add_argument("op", choices="preview start open advance prompt blind trace status briefing checkpoint readback history intake field select ask reply remember finish fail replace resume".split())
+    p.add_argument("--new", action="store_true", help="only with start for an authorized new empty project")
     p.add_argument("--deliverable", choices=continuation.DELIVERABLES)
     p.add_argument("--module", action="append")
     p.add_argument("--answer")
+    p.add_argument("--learner")
     p.add_argument("text", nargs="?", default="")
     p.add_argument("--root", type=Path)
     p.add_argument("--journal", type=Path)
@@ -423,25 +523,32 @@ def main():
         return choose(a.text.strip())
     if not a.root or not a.root.is_dir() or not a.journal:
         p.error("provide an authorized project root and private journal")
-    if a.op not in ("open", "ask", "remember", "intake") and not a.journal.is_file():
+    if a.op not in ("start", "open", "ask", "remember", "intake") and not a.journal.is_file():
         p.error("missing journal: verify the project and private DB path; only for a new project "
                 "use open, intake, ask or remember to start one")
     if a.journal.is_symlink():
         p.error("journal cannot be a symlink")
+    if a.op == "start" and not a.journal.exists():
+        wait = lifecycle.bootstrap(a.root.resolve(), a.journal.resolve(), a.new, a.deliverable, [])
+        if wait or re.search(r"不要|不用|先不|請勿|don't|do not", a.text, re.I):
+            return dict(action="wait", required=wait or "confirm-new", executed=False, authorization_granted=False)
     with sqlite3.connect(a.journal, timeout=20) as db:
         op = "status" if a.op == "resume" else a.op
         result = transact(db, a.root.resolve(), op, a.text, a.actor, a.task, a.file, a.depends,
-                          a.module, a.deliverable, a.answer)
+                          a.module, a.deliverable, a.answer, a.new, a.learner)
     if a.op == "resume":
         t = result["tasks"][a.task]
         if (t["status"] != "pending" or a.actor != t["actor"] or result["waiting"] or a.task in result["stale"]
                 or t.get("field_context") and result["field"].get("status") != "active"):
             p.error("cannot resume: inspect status")
-        result = dict(t, briefing=result["briefing"])
+        result = dict(t, briefing=continuation.task_briefing(t, result))
     if isinstance(result, dict) and result.get("op") == "open":
         path = instruction(result["skill"])
         if digest(path) != result["instruction"]:
             p.error("instructions changed")
+        if result.get("editor_for"):
+            result = {k: v for k, v in result.items()
+                      if k not in ("editorial", "inputs", "field_context")}
         return dict(result, instructions=path.read_text(encoding="utf-8"),
                     applicable_checks=handoff_state.checks(result, result.get("field_context", {})))
     return result

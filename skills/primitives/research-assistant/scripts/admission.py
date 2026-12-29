@@ -1,4 +1,5 @@
 """Evidence order for a new direction. A receipt proves provenance, never merit."""
+import hashlib
 import json
 import re
 import unicodedata
@@ -25,7 +26,7 @@ def need_intake(text):
     return (re.search(r"新手|從零|不會寫|沒寫過|沒(?:有)?經驗|不知道怎麼|沒(?:有)?題目|"
                       r"第一次寫|只(?:有|知道).{0,8}方向|還沒定題|題目還沒定|從哪裡開始|"
                       r"beginner|never written|no topic|from scratch|first (?:thesis|dissertation|proposal)", text, re.I)
-            and re.search(r"論文|計[畫劃]書|thesis|dissertation|proposal", text, re.I))
+            and re.search(r"論文|計[畫劃]書|期刊|學刊|實證研究|thesis|dissertation|proposal|journal paper", text, re.I))
 
 
 def progress(events, tasks, stale):
@@ -36,11 +37,20 @@ def progress(events, tasks, stale):
         return dict(next="intake", need=None, intake=start["seq"], completed={}, approved=False)
     state = dict(level=start["level"], direction=start["text"], intake=start["seq"],
                  protocol=start.get("protocol", 1),
+                 lifecycle=start.get("lifecycle", 0),
                  deliverable=start.get("deliverable"),
                  completed={}, options=[], choice=None, next="landscape", approved=False)
     for e in events[start["seq"]:]:
         step = state["next"]
         if step == "choice" and e["op"] == "select":
+            if state["lifecycle"] >= 3:
+                state["selection_evidence"] = decision(events[:e["seq"]-1], state, e["task"], e["actor"])
+                reviewed = tasks[state["completed"]["screen"]]["result"]["receipt"]["reviews"]
+                action = choice_action(state["selection_evidence"]["reply"]["text"], e["text"],
+                                       [r["id"] for r in reviewed])
+                if (e["text"] not in state["options"] or not action
+                        or (action == "explain") != bool(e.get("explanation"))):
+                    raise ValueError("selection does not match recorded learner choice")
             state.update(choice=e["text"], next="question", selection=e["seq"],
                          selection_reply=e.get("task"))
         if e["op"] != "finish":
@@ -65,6 +75,7 @@ def progress(events, tasks, stale):
                 state.update(choice=None, options=[])
                 state.pop("selection", None)
                 state.pop("selection_reply", None)
+                state.pop("selection_evidence", None)
             continue
         state.pop("revise", None)
         state.pop("reason", None)
@@ -77,7 +88,7 @@ def progress(events, tasks, stale):
         after = tasks[state["completed"]["screen"]]["result"]["seq"]
         reply = next((e for e in reversed(events[after:]) if e["op"] == "reply"
                       and "topic" not in e), None)
-        if reply and reply["task"] > after:
+        if reply and reply["task"] > after and (state["lifecycle"] < 3 or "choice_evidence" in reply):
             reviewed = tasks[state["completed"]["screen"]]["result"]["receipt"]["reviews"]
             for option in state["options"]:
                 if learner_question(reply["text"], option, [r["id"] for r in reviewed]):
@@ -169,7 +180,72 @@ def explicit_choice(text, option, options):
     return choice_action(text, option, options) == "select"
 
 
-def check_choice(events, state, reply, option, answer=None):
+def identity(actor):
+    """Compare declared actors. These local labels cannot verify a person's identity."""
+    return unicodedata.normalize("NFKC", actor).strip().casefold()
+
+
+def reference(event):
+    row = {key: event[key] for key in ("seq", "task", "actor", "op", "text", "root", "utc")}
+    body = json.dumps(row, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+    return dict(seq=event["seq"], actor=event["actor"], text=event["text"],
+                sha256=hashlib.sha256(body.encode()).hexdigest())
+
+
+def bind_choice(events, state, question, learner):
+    """Only an addressed invitation about this screened menu can authorize selection."""
+    current = state.get("lifecycle", 0) >= 3 and state.get("next") == "choice"
+    if learner is None:
+        if current and question.get("task") == state["completed"]["screen"]:
+            raise ValueError("address this choice question with --learner")
+        return {}
+    if not current or question.get("task") != state["completed"]["screen"]:
+        raise ValueError("ask after review with --task <current screen open seq> --learner <actor>")
+    require({"learner": learner}, "learner")
+    team = {identity(e["actor"]) for e in events[state["intake"]-1:] if e["op"] in ("open", "intake")}
+    if identity(learner) in team | {identity(question["actor"])}:
+        raise ValueError("use a learner distinct from the team and questioner")
+    prompt = unicodedata.normalize("NFKC", question["text"]).translate(CHOICE_VARIANTS)
+    # A venue name containing 選擇權 or an indefinite English article is not an invitation or ID.
+    invitation = re.search(r"選(?!擇[權权]|項)|挑|哪(?:一)?(?:個|題|項)|\b(?:choose|pick|select|prefer|which)\b",
+                           prompt, re.I)
+    ids = set(re.findall(r"[A-Za-z0-9_-]+", prompt))
+    if not invitation or not ids.issuperset(state["options"]):
+        raise ValueError("invite a choice listing all eligible option IDs")
+    return dict(choice_prompt=dict(intake=state["intake"], screen=question["task"], learner=learner,
+                                   options=state["options"], question=reference(question)))
+
+
+def verify_reply(events, state, reply):
+    question = events[reply["task"]-1]
+    prompt = question.get("choice_prompt")
+    if not prompt:
+        return {}
+    if identity(reply["actor"]) != identity(prompt["learner"]):
+        raise ValueError("only the named learner can reply to this choice question")
+    # Let a learner close a pending question after evidence changed, without consent.
+    if state.get("next") != "choice" or state["completed"]["screen"] != prompt["screen"]:
+        return {}
+    current = bind_choice(events, state, question, prompt["learner"])
+    if question["op"] != "ask" or current.get("choice_prompt") != prompt:
+        raise ValueError("changed choice question or screen")
+    return dict(choice_evidence=dict(prompt, reply=reference(reply)))
+
+
+def decision(events, state, seq, actor):
+    reply = next((e for e in reversed(events) if e["op"] == "reply" and "topic" not in e), None)
+    if not reply or reply["seq"] != seq or "choice_evidence" not in reply:
+        raise ValueError("use the latest reply to the screened choice question addressed with --learner")
+    question = events[reply["task"]-1]
+    if not actor or identity(actor) != identity(question["actor"]):
+        raise ValueError("the original questioner must record the learner's choice")
+    evidence = verify_reply(events, state, reply).get("choice_evidence")
+    if not evidence or evidence != reply["choice_evidence"]:
+        raise ValueError("changed learner response or choice question")
+    return evidence
+
+
+def check_choice(events, state, reply, option, answer=None, actor=None):
     if state["next"] != "choice" or option not in state["options"]:
         raise ValueError("choose a reviewed option")
     screen = state["completed"]["screen"]
@@ -181,6 +257,8 @@ def check_choice(events, state, reply, option, answer=None):
     if reply not in responses or reply != max(responses) or responses[reply]["task"] <= next(
             e["seq"] for e in events if e["op"] == "finish" and e["task"] == screen):
         raise ValueError("use the latest answer to a question asked after review")
+    if state.get("lifecycle", 0) >= 3:
+        decision(events, state, reply, actor)
     pending = state.get("pending_choice", {})
     if pending.get("reply") == reply and pending.get("option") == option:
         if not answer:
