@@ -13,6 +13,7 @@ from topic_flow import CUE, begin, respond
 import admission
 import continuation
 import field_fit
+import handoff_state
 import manuscript
 
 # Ordered, explainable bilingual cues. A named user-only skill still needs a direct call.
@@ -115,6 +116,10 @@ def instruction(skill):
 
 
 def project(events, root):
+    if any(e.get("root") != str(root) for e in events):
+        raise ValueError("journal belongs to a different project")
+    if any(e.get("seq") != i for i, e in enumerate(events, 1)):
+        raise ValueError("journal sequence gap; recover the original history before continuing")
     tasks, answers, decisions, stale = {}, {}, [], []
     field = {}
     for e in events:
@@ -173,6 +178,7 @@ def project(events, root):
                 failed=[i for i, t in tasks.items() if t["status"] == "fail"],
                 academic_approval=False, native_selection_verified=False)
     state["frontier"] = continuation.frontier(state)
+    state["checkpoint"] = handoff_state.project(events, state, root)
     state["briefing"] = continuation.briefing(state)
     return state
 
@@ -189,8 +195,6 @@ def transact(db, root, op, text="", actor="", task=0, files=(), depends=(),
     try:
         db.execute("CREATE TABLE IF NOT EXISTS journal (id INTEGER PRIMARY KEY, body TEXT NOT NULL)")
         events = [json.loads(r[0]) for r in db.execute("SELECT body FROM journal ORDER BY id")]
-        if events and events[0]["root"] != str(root):
-            raise ValueError("journal belongs to a different project")
         s = project(events, root)
         tasks = s["tasks"]
         step = s["frontier"]
@@ -202,6 +206,8 @@ def transact(db, root, op, text="", actor="", task=0, files=(), depends=(),
             return s
         if op == "briefing":
             return dict(frontier=step, briefing=s["briefing"])
+        if op == "checkpoint":
+            return dict(frontier=step, briefing=s["briefing"], checkpoint=s["checkpoint"])
         if op == "history":
             return events
         if op == "advance":
@@ -216,6 +222,16 @@ def transact(db, root, op, text="", actor="", task=0, files=(), depends=(),
         if task:
             e["task"] = task
         gate = s["admission"]
+        if op == "readback":
+            if depends:
+                raise ValueError("readback dependencies come from checkpoint")
+            entry = handoff_state.record(s, e, files, root, db_file(db))
+            for previous in (r for r in events if r["op"] == "readback"):
+                old = root / previous["note"]
+                if (previous["note_sha256"] == entry["note_sha256"] or previous["note"] == entry["note"]
+                        or old.is_file() and old.samefile(root / entry["note"])):
+                    raise ValueError("use a fresh readback note")
+            return commit_event(db, entry)
         if op in ("intake", "field", "select"):
             if s["waiting"] or s["pending"]:
                 raise ValueError("resolve open questions and tasks first")
@@ -283,7 +299,8 @@ def transact(db, root, op, text="", actor="", task=0, files=(), depends=(),
                         repair = need == "packages" and step["required"] in (
                             "repair-packages", "repair-execution", "unsupported-dependency", "repair-results")
                         rewrite = (need == gate["deliverable"] and step["required"] in
-                                   ("read-findings", "read-proposal", "reconcile-version", "develop-chapter"))
+                                   ("read-findings", "read-proposal", "readback-recorded",
+                                    "reconcile-version", "develop-chapter"))
                         if step.get("need") != need and not repair and not rewrite:
                             return commit_event(db, {**e, **step, "op": "routing", "action": "wait"})
                         if rewrite and need == "paper":
@@ -390,7 +407,7 @@ def db_file(db):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("op", choices="preview open advance status briefing history intake field select ask reply remember finish fail replace resume".split())
+    p.add_argument("op", choices="preview open advance status briefing checkpoint readback history intake field select ask reply remember finish fail replace resume".split())
     p.add_argument("--deliverable", choices=continuation.DELIVERABLES)
     p.add_argument("--module", action="append")
     p.add_argument("--answer")
@@ -407,7 +424,8 @@ def main():
     if not a.root or not a.root.is_dir() or not a.journal:
         p.error("provide an authorized project root and private journal")
     if a.op not in ("open", "ask", "remember", "intake") and not a.journal.is_file():
-        p.error("missing journal")
+        p.error("missing journal: verify the project and private DB path; only for a new project "
+                "use open, intake, ask or remember to start one")
     if a.journal.is_symlink():
         p.error("journal cannot be a symlink")
     with sqlite3.connect(a.journal, timeout=20) as db:
@@ -424,7 +442,8 @@ def main():
         path = instruction(result["skill"])
         if digest(path) != result["instruction"]:
             p.error("instructions changed")
-        return dict(result, instructions=path.read_text(encoding="utf-8"))
+        return dict(result, instructions=path.read_text(encoding="utf-8"),
+                    applicable_checks=handoff_state.checks(result, result.get("field_context", {})))
     return result
 
 

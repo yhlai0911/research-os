@@ -127,7 +127,16 @@ def finding(root, task, hashes, state):
         raise ValueError("report needs status and exact PDF hash")
     result = dict(status=status[1], report=reports[0])
     if need == "citations":
-        return result
+        # Completing an inventory can expose a contradiction. Require the reader's
+        # separate disposition and retain adverse rows even if a heading says pass.
+        decisions = re.findall(r"^Disposition:[ \t]*(pass|repair|blocked)[ \t]*$", text, re.M)
+        issues = re.findall(r"^Open-issues:[ \t]*(\S[^\n]*)$", text, re.M)
+        adverse = re.findall(r"(?im)(?:^|\|)[ \t]*[*_~\x60]*(partially-entailed|not-entailed|"
+                             r"contradicted|unverifiable|citation-missing)[*_~\x60]*[ \t]*(?=\||$)", text)
+        verdict = decisions[0] if len(decisions) == 1 else "unresolved"
+        if verdict == "pass" and (adverse or issues != ["none"] or status[1] != "complete"):
+            verdict = "repair"
+        return dict(result, verdict=verdict, citation_issues=issues, adverse_rows=adverse)
     checks = [name for name in hashes if name.endswith(".check.json")]
     if len(checks) != 1:
         raise ValueError("attach one *.check.json from check_review.py")

@@ -170,6 +170,13 @@ def briefing(state):
         memory["revisit"] = dict(stage=gate["revise"], reason=gate.get("reason", "changed evidence"))
     # Include references to intervening answers and corrections, never import decisions from another topic.
     memory["conversation"] = [r["seq"] for r in state["decisions"] if r["seq"] > gate["intake"]]
+    memory["recent_decisions"] = [{k: r[k] for k in ("seq", "actor", "question", "text") if k in r}
+                                  for r in state["decisions"] if r["seq"] in memory["conversation"][-4:]]
+    memory["next"] = state["frontier"]["required"]
+    memory["handoff"] = state["checkpoint"]
+    if state["manuscript"]:
+        memory["manuscript"] = {k: v for k, v in state["manuscript"].items()
+                                if k in ("task", "pdf", "pdf_sha256", "action", "checks", "repairs")}
     return memory
 
 
@@ -251,7 +258,7 @@ def _next(state):
         return inspect(draft["next"], depends=[draft["task"]], files=[draft["pdf"]],
                        reviewer_required=True)
     problems = [k for k, v in draft["checks"].items()
-                if v["status"] != "complete" or v.get("verdict", "pass") != "pass"]
+                if v["status"] != "complete" or v.get("verdict") != "pass"]
     return stop(draft["action"], open_issues=draft["open_issues"], check_findings=problems,
                 revision_required=bool(problems or draft["open_issues"] or draft["action"] != "read-findings"))
 

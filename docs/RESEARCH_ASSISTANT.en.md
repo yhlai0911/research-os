@@ -6,6 +6,15 @@
 
 ## Start from what you actually have
 
+To resume, ask which question you agreed on, which evidence changed, which
+version was reviewed and what remains open. The assistant uses the same
+dispatch journal to recover the active owner and current evidence. See the
+[recovery and readback contract](../skills/primitives/research-assistant/references/operations.md).
+Ask for a worked example when choosing an option. For empirical claims ask
+which edition and table were actually read and whether the conclusion survives
+the removal of suspect observations. A version-bound readback records the
+handoff. It cannot grant a degree or authorize external submission.
+
 | Your situation | What to say | First useful effect |
 |---|---|---|
 | No topic | “I want to write a thesis, but I have no topic. Where should I start?” | Clarify purpose, level, interest and limits. Survey literature, challenge gaps, probe data and screen options independently. After the user chooses, `research-1-grill` narrows the question. |

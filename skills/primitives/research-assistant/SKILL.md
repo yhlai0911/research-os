@@ -27,6 +27,12 @@ completed checklist or successful command cannot settle scientific merit.
 For natural-language missions use the [dispatch and recovery protocol](references/dispatch.md)
 at intake and on every material handoff. Preview the actual request before
 substituting any skill name. Recover existing questions and decisions first.
+Use dispatch checkpoint to recover the active question, current evidence,
+review state and owner from the same private journal. Inspect applicable_checks
+on open, advance and resume. Run the applicable tools in their receiving
+skills. Do not create a parallel operation log for dispatched steps.
+After reading the final findings, document the scope and limitations and
+use [version-bound readback](references/operations.md) for completed handoffs.
 
 For full missions apply [ownership, stops and return](../research-workspace-contract/references/mission.md)
 and [operation records](references/operations.md). Use the [trigger table](assets/signals.tsv)

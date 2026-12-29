@@ -22,7 +22,13 @@ of silently mixing them. A passing file check establishes neither causality nor
 a correct repair. Send the manifest, code, rights and reproduction entry point
 with the first review packet. If not applicable, explain why.
 
-Use the [source register](assets/source-register.md). For numeric series run
+For daily market bars use the [market checks](references/market-data.md)
+and [quote audit](scripts/audit_market.py) before aggregation. Compare all
+four prices separately from full rows across the entire eligible panel.
+Trace suspect endpoints to the effective sample and rerun the core estimate
+when authorized. Keep original values unverified until independently resolved.
+
+Use the [source register](assets/source-register.md). For scalar numeric series run
 [snapshot checks](scripts/audit_series.py) on normalized date,series,value,basis
 CSV with an optional --reference and a justified --tolerance. Use like-for-like
 series and bases. Keep price, adjusted and return series distinct. Exit 3 flags

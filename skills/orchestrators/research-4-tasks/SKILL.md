@@ -5,6 +5,10 @@ description: Split a research brief into dependency-aware tracer workpackages.
 
 # Step 4 - Split into Tasks
 
+For daily OHLC observations plan [market checks](../../primitives/data-feasibility/references/market-data.md)
+before analysis. Freeze the return basis and define the observation-to-date
+mapping, the refit without exposed rows and the consequence of a reversal.
+
 > **Mainline step 4 of 6.** Open the first response by telling the user where they are: previous step `research-3-falsify`, next step `research-5-run`.
 
 Use **tracer study** as the leading concept. Decompose a ready research brief into small, end-to-end workpackages that reduce uncertainty and leave independently verifiable artifacts.

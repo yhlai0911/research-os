@@ -21,6 +21,21 @@ def detail(row, key):
     return " ".join(value.split())
 
 
+def check_extract(root, row):
+    """Check a private local excerpt without returning its text."""
+    source = (root / detail(row, "file")).resolve()
+    if not source.is_relative_to(root) or not source.is_file():
+        raise ValueError("extract outside local record or missing")
+    data = source.read_bytes()
+    digest = hashlib.sha256(data).hexdigest()
+    if digest != row["sha256"]:
+        raise ValueError("stale extract")
+    anchor = detail(row, "anchor")
+    if " ".join(data.decode("utf8").split()).count(anchor) != 1:
+        raise ValueError("anchor must identify one passage")
+    return digest
+
+
 def inspect(path):
     root = path.resolve().parent
     trace = json.loads(path.read_text(encoding="utf8"), object_pairs_hook=distinct)
@@ -61,17 +76,8 @@ def inspect(path):
             continue
         sample = detail(row, "sample").casefold()
         samples.setdefault(sample, []).append(work)
-        source = (root / detail(row, "file")).resolve()
-        if not source.is_relative_to(root) or not source.is_file():
-            raise ValueError("extract outside local record or missing")
-        data = source.read_bytes()
-        digest = hashlib.sha256(data).hexdigest()
-        if digest != row["sha256"]:
-            raise ValueError("stale extract")
+        digest = check_extract(root, row)
         texts.setdefault(digest, []).append(work)
-        anchor = detail(row, "anchor")
-        if " ".join(data.decode("utf8").split()).count(anchor) != 1:
-            raise ValueError("anchor must identify one passage")
         for field in ("locator", "contrast", "challenge"):
             detail(row, field)
         if level == "full":

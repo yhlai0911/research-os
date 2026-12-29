@@ -45,6 +45,18 @@ or information is actually missing.
 
 ## Evidence, failures and recovery
 
+- For research literature use [edition checks](../../literature-landscape/references/editions.md)
+  during survey and focused reading. Before choosing a gap, try legitimate
+  alternative versions of pivotal evidence and explain how access limits it.
+  Pass claim locators and the version register to the citation reviewer.
+- For daily OHLC records apply [market checks](../../data-feasibility/references/market-data.md)
+  in feasibility, execution and result review. Re-run on the full sample.
+  Carry the calendar, basis, independent-source attempts, observation dependencies
+  and refit results with the sealed evidence. Retain uncertainty if an upstream
+  price cannot be independently confirmed.
+- Use [operation records](operations.md) for version-bound readback after
+  the author reads the final reviews. Never make a separate progress log.
+
 - For package work follow the workspace contract's workpackage gates. For each
   terminal branch include an inspectable local text result among sealed outputs
   (csv, tsv, txt, md, log, tex or json). Preserve original formats too.

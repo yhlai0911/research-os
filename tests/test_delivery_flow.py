@@ -14,6 +14,29 @@ from test_review_chain import version, review, save
 from test_workpackage_gates import Package, digest
 
 
+def test_read_only_projection_refuses_gaps_and_foreign_events(tmp_path):
+    with pytest.raises(ValueError, match="sequence gap"):
+        d.project([dict(seq=2, root=str(tmp_path))], tmp_path)
+    with pytest.raises(ValueError, match="different project"):
+        d.project([dict(seq=1, root=str(tmp_path.parent))], tmp_path)
+
+
+def test_market_tool_survives_finance_subtrack():
+    actions = d.handoff_state.checks(dict(need="challenge"),
+                                     dict(modules=["finance-social-science:finance"]))
+    assert any(a["tool"].endswith("/audit_market.py") for a in actions)
+
+
+@pytest.mark.parametrize("decision", ["", "Disposition: pass\nOpen-issues: none\n",
+                                     "Disposition: repair\nOpen-issues: C12\n"])
+def test_citation_coverage_is_not_entailment(tmp_path, decision):
+    path = tmp_path / "r-citation-audit.md"
+    path.write_text("Status: complete\n" + decision + "a"*64 + "\n| C12 | not-entailed | p. 8 |\n")
+    result = d.manuscript.finding(tmp_path, dict(need="citations", checking=1),
+                                  {path.name: d.digest(path)}, dict(task=1, pdf_sha256="a"*64))
+    assert result["verdict"] != "pass" and result["adverse_rows"] == ["not-entailed"]
+
+
 def same_step(call, root):
     step = call("status")["frontier"]
     result = subprocess.run([sys.executable, BASE/"research-workspace-contract/scripts/next_step.py",
@@ -56,7 +79,8 @@ def admit(call, study, goal="paper"):
     assert call("status")["admission"]["next"] == "ready"
 
 
-def test_guidance_reaches_evidence_and_rendered_paper(call, study, tmp_path):
+@pytest.mark.parametrize("accepted", [False, True])
+def test_guidance_reaches_evidence_and_rendered_paper(call, study, tmp_path, accepted):
     admit(call, study)
     assert same_step(call, tmp_path)["skill"] == "research-4-tasks"
     assert call("open", "跑實證")["action"] == "wait"
@@ -107,7 +131,7 @@ def test_guidance_reaches_evidence_and_rendered_paper(call, study, tmp_path):
     call("finish", task=panel["seq"], files=[raw, path])
     assert same_step(call, tmp_path)["skill"] == "to-paper"
     writer = call("advance", "", actor="author")
-    args = version(tmp_path, 1, issues=["E"])
+    args = version(tmp_path, 1, issues=[] if accepted else ["E"])
     with pytest.raises(ValueError, match="rendered"):
         call("finish", task=writer["seq"], actor="author", files=[args["target"]])
     with pytest.raises(ValueError, match="chapter ledger"):
@@ -137,11 +161,28 @@ def test_guidance_reaches_evidence_and_rendered_paper(call, study, tmp_path):
     audit = call("advance", "", actor="auditor")
     assert audit["need"] == "citations"
     refs = tmp_path/"1-citation-audit.md"
-    refs.write_text("Status: partial\n"+h)
+    refs.write_text(("Status: complete\nDisposition: pass\nOpen-issues: none\n"
+                     if accepted else "Status: partial\n")+h)
     call("finish", task=audit["seq"], actor="auditor", files=[refs])
     step = same_step(call, tmp_path)
+    if accepted:
+        binding = call("checkpoint")["checkpoint"]["binding"]
+        assert set(binding["readers"]) == {audit["seq"], read["seq"]}
+        assert set(binding["evidence"].values()) == {h, digest(report), digest(refs)}
+        note = tmp_path/"read.md"
+        note.write_text("limited discussion\n"+"\n".join(binding["evidence"].values()))
+        call("readback", "qualified", actor="author", task=writer["seq"], files=[note])
+        assert same_step(call, tmp_path)["required"] == "readback-recorded"
+        assert call("checkpoint")["checkpoint"]["readback"] == "current"
+        refs.write_text("Status: partial\n"+h)
+        assert call("checkpoint")["checkpoint"]["readback"] == "recheck"
+        assert same_step(call, tmp_path)["required"] == "citations"
+        return
     assert step["required"] == "read-findings" and step["revision_required"]
     assert step["open_issues"] == ["E"] and step["check_findings"] == ["review", "citations"]
+    assert call("checkpoint")["checkpoint"]["readback"] == "not-ready"
+    with pytest.raises(ValueError, match="current findings"):
+        call("readback", "unresolved", task=writer["seq"], actor="author")
     package.input.write_text("extra observation")
     assert same_step(call, tmp_path)["required"] == "repair-execution"
     assert writer["seq"] in call("status")["stale"]
@@ -164,6 +205,33 @@ def test_no_empirical_results_for_prospective_work(call, study, tmp_path, goal):
     doc = review.check(target, "A", [raw], require_evidence=True)
     call("finish", task=job["seq"], files=[raw, save(tmp_path/"plan-check.json", doc)])
     assert same_step(call, tmp_path)["required"] == "read-proposal"
+    checkpoint = call("checkpoint")["checkpoint"]
+    assert checkpoint["readback"] == "due"
+    assert checkpoint["binding"]["task"] == t["seq"]
+    note = tmp_path/"note.md"
+    note.write_text("reviewed an earlier draft")
+    with pytest.raises(ValueError, match="hashes"):
+        call("readback", "prospective", task=t["seq"], files=[note.name])
+    note.write_text("no observed outcomes\n"+"\n".join(checkpoint["binding"]["evidence"].values()))
+    with pytest.raises(ValueError, match="actual limits"):
+        call("readback", "...", task=t["seq"], files=[note.name])
+    with pytest.raises(ValueError, match="current writer"):
+        call("readback", "prospective", task=t["seq"], actor="reader", files=[note.name])
+    ack = call("readback", "prospective", task=t["seq"], files=[note.name])
+    assert same_step(call, tmp_path)["receipt"] == ack["seq"]
+    assert call("checkpoint")["checkpoint"]["readback"] == "current"
+    assert call("advance", "")["required"] == "readback-recorded"
+    alias = tmp_path / "alias.md"
+    alias.hardlink_to(note)
+    call("remember", "carry forward")
+    with pytest.raises(ValueError):
+        call("readback", "prospective", task=t["seq"], files=[alias.name])
+    note.write_text("changed")
+    assert call("checkpoint")["checkpoint"]["readback"] == "recheck"
+    assert same_step(call, tmp_path)["required"] == "read-proposal"
+    target.write_text("changed")
+    assert call("checkpoint")["checkpoint"]["stale"]
+    assert "binding" not in call("checkpoint")["checkpoint"]
 
 
 def test_markdown_has_to_develop_the_claim_in_body(tmp_path):

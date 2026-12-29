@@ -39,15 +39,54 @@ def resolve(root, name):
     return path
 
 
-def audit(root, records):
-    """Re-read recorded local evidence. An acknowledgement is not authentication."""
+TRANSITIONS = {
+    "selected": {"attempted", "executed", "excluded", "failed"},
+    "attempted": {"executed", "failed"},
+    "failed": {"attempted"},
+    "executed": {"verified"},
+}
+
+
+def link(row, history, children):
+    """Only an explicit continuation can supersede a particular attempt."""
+    parent = row["previous"]
+    if not isinstance(parent, str) or parent not in history or parent in children:
+        raise ValueError("previous must identify a unique earlier leaf")
+    before = history[parent]
+    if row["state"] not in TRANSITIONS.get(before["state"], set()):
+        raise ValueError("invalid lifecycle transition")
+    keys = ["need", "skill", "input", "mode", "version"]
+    if row["state"] != "verified":
+        keys.append("actor")
+    else:
+        keys.extend(("interface", "operation", "instruction_sha256", "output",
+                     "output_sha256", "native_receipt", "native_sha256"))
+    if any(before.get(key) != row.get(key) for key in keys):
+        raise ValueError("link changed the task, version, owner or execution evidence")
+    children[parent] = row["id"]
+
+
+def audit(root, records, links=()):
+    """Validate every event. Project only the live ends of proven chains."""
     root = root.resolve()
-    seen, waiting, stale, pending, receipts = set(), {}, [], [], {}
+    history, children, waiting, stale, receipts = {}, {}, {}, [], {}
+    corrections = {}
+    for item in links:
+        key = item["id"]
+        if key in corrections or not isinstance(item["why"], str) or not item["why"].strip():
+            raise ValueError("ambiguous or undocumented historical link")
+        corrections[key] = item["previous"]
     for row in records:
         task = row["id"]
-        if not isinstance(task, str) or not task.strip() or task in seen:
+        if not isinstance(task, str) or not task.strip() or task in history:
             raise ValueError("missing or repeated task identity")
-        seen.add(task)
+        if task in corrections:
+            if "previous" in row:
+                raise ValueError("cannot change a recorded link")
+            row = dict(row, previous=corrections.pop(task))
+        if "previous" in row:
+            link(row, history, children)
+        history[task] = row
         state = row["state"]
         if state not in ("selected", "attempted", "executed", "verified", "excluded", "waiting", "failed"):
             raise ValueError("unknown state")
@@ -76,9 +115,13 @@ def audit(root, records):
                 for k in ("reviewer", "finding", "acceptance", "acceptance_sha256"):
                     if not isinstance(row[k], str) or not row[k].strip():
                         raise ValueError("missing verification evidence")
-                if row["acceptance"] == row["output"]:
+                if resolve(root, row["acceptance"]).samefile(resolve(root, row["output"])):
                     raise ValueError("need a separate readback")
                 files[row["acceptance"]] = row["acceptance_sha256"]
+            if len({(p.stat().st_dev, p.stat().st_ino) for p in
+                    (resolve(root, name) for name in files)}) != (
+                    1 + (row["interface"] == "native") + (state == "verified")):
+                raise ValueError("execution, host and readback need distinct evidence")
             for name, sha in files.items():
                 if digest(resolve(root, name)) != sha:
                     stale.append([task, name])
@@ -88,15 +131,24 @@ def audit(root, records):
             if not skill.exists() or digest(skill) != row["instruction_sha256"]:
                 stale.append([task, "instructions"])
             receipts[task] = state
-        elif state != "excluded":
-            pending.append(task)
         if row.get("answers"):
-            if row["answers"] not in waiting or not row.get("answer_source"):
+            if (row["answers"] not in waiting or row["answers"] == task
+                    or not isinstance(row.get("answer_source"), str) or not row["answer_source"].strip()):
                 raise ValueError("unbound reply")
             del waiting[row["answers"]]
-    return dict(events=len(seen), receipts=receipts, pending=pending, waiting=waiting,
+    if corrections:
+        raise ValueError("unknown historical link")
+    unlinked = [k for k, v in history.items() if v["state"] == "verified" and "previous" not in v]
+    for key in unlinked:
+        del receipts[key]
+    heads = {k: v["state"] for k, v in history.items() if k not in children}
+    pending = [k for k, state in heads.items() if state in ("selected", "attempted", "failed")]
+    return dict(events=len(history), receipts=receipts, pending=pending, waiting=waiting,
+                superseded=children, unlinked=unlinked,
+                unverified=[k for k, state in heads.items() if state == "executed"],
+                failures=[k for k, row in history.items() if row["state"] == "failed"],
                 changed=stale, next="reconcile" if stale else "ask" if waiting else
-                "inspect" if pending or not receipts else "readback",
+                "inspect" if pending or unlinked or not receipts else "readback",
                 academic_approval=False, native_selection_verified=False)
 
 
@@ -106,6 +158,7 @@ if __name__ == "__main__":
     group.add_argument("--need", choices=RULES)
     group.add_argument("--audit", type=Path)
     cli.add_argument("--root", type=Path)
+    cli.add_argument("--links", type=Path, help="reviewed JSONL continuations for historical events")
     cli.add_argument("--mode", choices=["guided", "implicit", "explicit"], default="implicit")
     cli.add_argument("--missing", action="store_true")
     cli.add_argument("--excluded", action="store_true")
@@ -114,9 +167,12 @@ if __name__ == "__main__":
         if args.audit:
             if args.root is None:
                 cli.error("--audit requires an authorized --root")
-            result = audit(args.root, [json.loads(line) for line in
-                                       args.audit.read_text(encoding="utf-8").splitlines()])
+            def rows(path):
+                return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()]
+            result = audit(args.root, rows(args.audit), rows(args.links) if args.links else ())
         else:
+            if args.links:
+                cli.error("--links requires --audit")
             result = route(args.need, args.mode, not args.missing, args.excluded)
     except (KeyError, ValueError, TypeError, OSError) as exc:
         cli.error(str(exc))

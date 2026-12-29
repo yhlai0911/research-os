@@ -22,10 +22,14 @@ an execution receipt, never a competing source of research decisions. Use
 status at every restart and before delegating. Re-read canonical context,
 claims, decisions and files. Reconcile conflicts before relying on history.
 
-Use briefing for a short recovery view. The same briefing accompanies
+Use checkpoint for the task state and evidence to read back. Use briefing
+for a short recovery view. The same briefing accompanies
 guided open, advance and resume. It is rebuilt from current receipts.
 Read the cited tasks and conversation events for exact answers and changes.
 Never treat the compact reminder as evidence or copy it into a second plan.
+Read applicable_checks on the returned skill. These are conditional prompts
+to run real tools. Record the report or reason for non-applicability in the
+returned work. Follow [operation records](operations.md) for readback.
 
 - On intake add --deliverable paper, plan or proposal for full work. Use
   [guided delivery](guided-delivery.md) for the complete sequence including
@@ -49,7 +53,11 @@ Never treat the compact reminder as evidence or copy it into a second plan.
   the original axis JSON, its *.check.json and one *-research-review.md.
   Attach *-citation-audit.md for citations. Start both reports with
   Status: complete, Status: partial or Status: blocked and include the exact
-  PDF SHA-256. Inspect status.manuscript.checks at read-findings. Preserve
+  PDF SHA-256. Citations require the distinct Disposition and Open-issues
+  headers from [citation-audit](../../citation-audit/SKILL.md). A completed
+  inventory alone cannot close the handoff. For a legacy check without a
+  disposition request a fresh versioned audit of this target.
+  Inspect status.manuscript.checks at read-findings. Preserve
   unresolved issues and route repairs before any release decision. Check
   open_issues across drafts. Only matching original resolutions linked to
   last_check_sha256 retire prior findings in this ledger. Multiple

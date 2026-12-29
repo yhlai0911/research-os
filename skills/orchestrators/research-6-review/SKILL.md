@@ -5,6 +5,10 @@ description: Attack the current research design or draft as a skeptical journal 
 
 # Step 6 - Review
 
+For daily OHLC series independently test the [market checks](../../primitives/data-feasibility/references/market-data.md).
+Reconstruct the most consequential affected observation. Challenge shared
+lineage, adjustment basis and date gaps, then retest any direction claim.
+
 At design, result and full-text checkpoints use the [mission challenge](../../primitives/research-workspace-contract/references/mission.md).
 Return the original-question finding separately from within-design quality.
 

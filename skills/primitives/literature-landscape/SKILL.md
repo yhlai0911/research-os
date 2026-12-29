@@ -7,15 +7,22 @@ description: "Map a literature into theories, mechanisms, methods, data, finding
 
 Before topic offers complete the landscape in [admission](../research-assistant/references/admission.md). Revisit the chosen question in a second pass.
 
-When journal text is unavailable, follow the [edition trail](references/editions.md)
-before relying on the abstract. Send edition-specific locators, access and
-differences to citation audit, design, writing and reviewers.
+At the first survey and focused return, pin the exact propositions that
+could change the question, design or argument. Follow the [edition trail](references/editions.md)
+immediately if a pivotal passage is missing. Inspect lawful alternatives
+before drafting. Send the actual edition, locator, comparison, contrary
+evidence, unresolved differences and affected claims to design, writing and audit.
+For substantive project work run `uv run --no-project python scripts/editions.py --register EDITIONS.csv --claims CLAIMS.json`
+from this skill on the [claim inventory](assets/edition-claims.json).
+Keep unresolved needs visible even if the corresponding sentence is dropped.
+An abstract supports at most a provisional account of what it says. A title
+supports discovery only. Neither counts as a reconstructed finding.
 
 Distinguish search exhaustion from evidence sufficiency. A zero-screen search
 requires new vocabulary, a different collection or explicit unresolved access.
 For a degree mission identify the nearest rival, a local or contrary witness and
 a methods source, with locators and a design consequence or an explicit limitation.
-Read originals for load-bearing use. Keep abstract-only claims provisional.
+Read originals for load-bearing use. Continue independent work when access is limited.
 
 For academic studies use [close reading](references/close-reading.md).
 Trace the nearest comparison and strongest challenge to their exact versions
@@ -36,6 +43,10 @@ For a project landscape:
 - Resolve `.research/config.yaml` and register every outcome per [writeback-protocol.md](../research-workspace-contract/references/writeback-protocol.md). This skill needs the resolved context, claims, and maps paths.
 - Use an existing registered landscape; otherwise create `literature-landscape-<topic-slug>.md` under the resolved maps directory.
 - Read only the sources and claim entries needed for the current map branch. Add detailed source verification to the claim registry; keep synthesis in the map.
+- Keep version notes with the registered map. In admission `works`, use the
+  URL, access and locator of the edition studied. Keep title-only records
+  and failed routes in the search log. Report remaining dependence on
+  abstracts, missing appendices or disputed versions alongside the synthesis.
 
 ## Map the landscape
 
