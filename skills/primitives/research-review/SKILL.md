@@ -71,8 +71,8 @@ record on the revision, linking the same frozen delta as citation review.
 Use [check_review.py](scripts/check_review.py) from this skill:
 
 ```bash
-uv run --no-project python scripts/check_review.py --author AUTHOR --target MAIN.tex --pdf MAIN.pdf RECORD.json
-uv run --no-project python scripts/check_review.py --author AUTHOR --base MAIN.tex --previous RECORD.json --target NEW.tex --pdf NEW.pdf --response REPLY.md --packet DELTA.json RECHECK.json
+uv run --no-project --with pymupdf python scripts/check_review.py --require-evidence --author AUTHOR --target MAIN.tex --pdf MAIN.pdf RECORD.json > INITIAL.check.json
+uv run --no-project --with pymupdf python scripts/check_review.py --require-evidence --author AUTHOR --base MAIN.tex --base-pdf MAIN.pdf --previous RECORD.json --previous-check INITIAL.check.json --target NEW.tex --pdf NEW.pdf --response REPLY.md --packet DELTA.json RECHECK.json > REVISED.check.json
 ```
 
 Set packet_sha256 to the exact packet digest for comparison, null on first read.
@@ -80,10 +80,19 @@ For a compiled manuscript set pdf_sha256 on every pass. On initial-to-revised
 comparison pin response_sha256, repeat --previous for all first-panel records
 and include each closed ID once across the panel in resolved, each with id,
 locator and evidence. Leave unresolved items open. A historic source-only
-check does not verify the PDF or closure. For further revisions set the last
-revision as base and supply its panel records plus
-`--previous-packet PRIOR_DELTA.json --previous-check PRIOR_CHECK.json`.
-Preserve each earlier check's JSON output, including nonpassing results.
+check does not verify the PDF or closure. Use --previous-check and --base-pdf
+even on the first evidence recheck. The initial review has no previous packet.
+On later revisions use the immediately preceding source, PDF, records and
+check as the base and add --previous-packet PRIOR_DELTA.json. Match the exact
+prior file digest to status.manuscript.last_check_sha256 before checking.
+Preserve the original JSON bytes even on exit 3 (revision or blocked).
+Use a new output file on every pass. Exit 2 means the inputs failed checks.
+Attach the frozen delta and author response as files at dispatch finish
+for the revised manuscript or its review. Their digests must match the panel.
+To migrate an unlinked first recheck, repeat verification against the
+preserved initial evidence in a fresh chain. Never edit a journal or a hash.
+An unlinked fresh reading can only carry outstanding IDs as open findings.
+To retire any of them, use a linked recheck.
 The check matches prior record digests and carries forward unresolved IDs.
 Verify the archived outputs against the frozen chain separately. The tool
 cannot authenticate prior files or independently judge the repairs.

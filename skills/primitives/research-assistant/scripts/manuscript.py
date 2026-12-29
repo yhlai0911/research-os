@@ -16,6 +16,7 @@ def progress(gate, tasks, stale):
         return {}
     defense = gate["completed"]["defense"]
     versions = [t for t in tasks.values() if t["need"] in WRITERS
+                and (not gate.get("deliverable") or t.get("guided_delivery"))
                 and defense in t["depends"] and t["status"] in ("finish", "replace")
                 and any(p.lower().endswith(".pdf") for p in t["result"]["files"])]
     if not versions:
@@ -30,16 +31,31 @@ def progress(gate, tasks, stale):
                and t["need"] == "review" and t["status"] in ("finish", "replace")]
     for event in sorted(reviews, key=lambda e: e["seq"]):
         review = event["finding"]
-        if (event["task"] not in stale and review.get("previous_check_sha256")
-                and review["previous_check_sha256"] == out.get("last_check_sha256")):
+        linked = bool(review.get("previous_check_sha256")
+                      and review["previous_check_sha256"] == out.get("last_check_sha256"))
+        chain_stale = event["task"] in stale or (linked and out["last_check_stale"])
+        if linked and not chain_stale:
             unresolved.difference_update(review["resolved"])
         unresolved.update(review["issues"])
         unresolved.update(review["unreconciled"])
-        out["last_check_sha256"] = review["check_sha256"]
+        manuscript = tasks[tasks[event["task"]]["checking"]]
+        pdf, pdf_sha = next((p, h) for p, h in manuscript["result"]["files"].items()
+                            if p.lower().endswith(".pdf"))
+        out.update(last_check_sha256=review["check_sha256"], last_check_stale=chain_stale,
+                   last_check_pdf=pdf, last_check_pdf_sha256=pdf_sha,
+                   last_check_target_sha256=review.get("target_sha256"),
+                   last_check_path=next((name for name, sha in event.get("files", {}).items()
+                                         if sha == review["check_sha256"] and name.endswith(".check.json")), None))
     out["open_issues"] = sorted(unresolved)
+    if reviews:
+        out["revision_files"] = {p: h for p, h in draft["result"]["files"].items()
+                                 if not p.lower().endswith(".pdf")}
     if draft["seq"] in stale or len(pdfs) != 1:
         return dict(out, action="reconcile-version")
     out["pdf"], out["pdf_sha256"] = pdfs[0]
+    depth = draft["result"].get("depth")
+    if depth and depth["open"]:
+        return dict(out, action="develop-chapter", repairs=depth["repairs"])
     for t in tasks.values():
         if t.get("checking") == draft["seq"] and t["status"] == "finish" and t["seq"] not in stale:
             out["checks"][t["need"]] = t["result"]["finding"]
@@ -61,6 +77,40 @@ def check_reader(tasks, draft, actor, defense):
         if t["need"] in WRITERS and t["actor"].strip().casefold() == actor.casefold():
             raise ValueError("use a non-author for manuscript checks")
         stack.extend(t["depends"])
+
+
+def verify_link(root, panel, state, hashes):
+    """Only the current frozen predecessor may retire the journal's prior issues."""
+    previous = panel.get("previous_check_sha256")
+    if panel.get("closure_checked") is not True:
+        if previous is not None or panel.get("resolved") or panel.get("packet_sha256"):
+            raise ValueError("comparison needs a verified previous review")
+        # A fresh read cannot displace the last panel and strand its open IDs.
+        if not set(state["open_issues"]).issubset(panel["issues"]):
+            raise ValueError("use a linked recheck or explicitly reopen all prior findings")
+        return
+    if (state.get("last_check_stale") or not previous or previous != state.get("last_check_sha256")
+            or panel.get("base_pdf_sha256") != state.get("last_check_pdf_sha256")
+            or (state.get("last_check_target_sha256")
+                and panel.get("base_sha256") != state["last_check_target_sha256"])):
+        raise ValueError("recheck against the latest current --previous-check and --base-pdf")
+    if not all(re.fullmatch("[0-9a-f]{64}", str(panel.get(k))) for k in
+               ("base_sha256", "base_pdf_sha256", "response_sha256", "packet_sha256")):
+        raise ValueError("missing recheck evidence")
+    files = {h: p for p, h in {**state.get("revision_files", {}), **hashes}.items()}
+    packet = files.get(panel["packet_sha256"])
+    reply = files.get(panel["response_sha256"])
+    if not packet or not reply or packet == reply or not resolve(root, reply).read_bytes().strip():
+        raise ValueError("attach the frozen recheck delta and response to the revision or review")
+    delta = json.loads(resolve(root, packet).read_text("utf-8"), object_pairs_hook=distinct_fields)
+    if (not isinstance(delta, dict) or delta.get("status") != "changed"
+            or any(not isinstance(delta.get(k), dict) or delta[k].get("sha256") != panel[k + "_sha256"]
+                   for k in ("base", "target"))):
+        raise ValueError("recheck delta does not match base and target")
+    closed = set(panel["resolved"])
+    pending = set(state["open_issues"])
+    if not closed <= pending or panel["unreconciled"] != sorted(pending - closed):
+        raise ValueError("recheck does not reconcile the outstanding issue IDs")
 
 
 def finding(root, task, hashes, state):
@@ -107,13 +157,20 @@ def finding(root, task, hashes, state):
             records[source] = row
             seen.update(row["axes"])
             if panel.get("closure_checked") is True:
+                if row.get("response_sha256") != panel.get("response_sha256"):
+                    raise ValueError("recheck response differs from the original record")
                 if not isinstance(row.get("resolved"), list):
                     raise ValueError("missing original resolutions")
                 for item in row["resolved"]:
                     if not isinstance(item, dict) or not all(isinstance(item.get(k), str) and item[k].strip()
                                                              for k in ("id", "locator", "evidence")):
                         raise ValueError("incomplete resolution")
-                    resolved.add(item["id"].strip())
+                    issue = item["id"].strip()
+                    if issue in resolved:
+                        raise ValueError("duplicate resolution")
+                    resolved.add(issue)
+            elif row.get("resolved"):
+                raise ValueError("initial review cannot contain resolutions")
         raw = records[source]["axes"].get(name)
         if (not isinstance(raw, dict) or raw.get("verdict") not in VERDICTS
                 or raw["verdict"] != axis.get("verdict")):
@@ -132,10 +189,13 @@ def finding(root, task, hashes, state):
         worst = "blocked"
     if (panel.get("verdict") != worst or panel.get("issues") != sorted(issues)
             or panel.get("resolved", []) != sorted(resolved) or resolved & issues
+            or (panel.get("closure_checked") is True and "resolved" not in panel)
             or not isinstance(panel.get("unreconciled"), list)
             or not all(isinstance(k, str) and k.strip() for k in panel["unreconciled"])):
         raise ValueError("review summary differs from the original findings")
+    verify_link(root, panel, state, hashes)
     return dict(result, verdict=panel["verdict"], issues=panel["issues"],
+                target_sha256=panel["target_sha256"],
                 check_sha256=hashes[checks[0]], resolved=sorted(resolved),
                 previous_check_sha256=panel.get("previous_check_sha256"),
                 unreconciled=panel["unreconciled"])
