@@ -9,7 +9,7 @@ def row(keys, **extra):
 
 
 def review(ids):
-    return dict(reviews=[row("contribution level_fit inference alternative weakness",
+    return dict(reviews=[row("contribution level_fit inference alternative weakness evidence retest replication",
                              id=k, disposition="offer", lens="description" if k=="A" else "prediction",
                              basis="membership" if k=="A" else "magnitude", anchor="a", locator="p.5")
                          for k in ids], contrast_test="case", lost_information="magnitude",
@@ -24,18 +24,22 @@ def evidence():
     return {
         "landscape": survey,
         "gaps": dict(gaps=[row("known unknown stakes killer", id="g", closest="a")]),
-        "access": dict(routes=[row("source probe coverage rights bias fallback", id="r")]),
-        "options": row("contrast", options=[row("title theory method rival risk cost explanation",
+        "access": dict(routes=[row("source probe coverage rights bias fallback selection unchecked",
+                                   verification="verified", id="r")]),
+        "options": row("contrast", options=[row("title theory method rival risk cost explanation observable discarded",
+                       basis="membership" if k=="A" else "magnitude", lens="description" if k=="A" else "prediction",
                        question="q"+k, target=k, gap="g", route="r", id=k) for k in "AB"]),
         "screen": review("AB"),
         "question": row("question limits decision"),
-        "focused": dict(survey, delta="update"),
+        "focused": dict(survey, delta="update", gap_status="survives",
+                        counter_family="b", counterevidence="contrary result"),
         "comparison": row("reason baseline sensitivity", selected="x",
-                          methods=[row("target assumptions diagnostics rival failure", name=k)
+                          methods=[row("assumptions diagnostics rival failure locator adaptation",
+                                       name=k, target="estimand "+k, family="a")
                                    for k in "xy"]),
         "brief": row("question contribution limits", design="x"),
         "challenge": row("counterevidence stopping repair"),
-        "defense": review("A"),
+        "defense": dict(review("A"), design="x", scope_limit="only this period"),
     }
 
 
@@ -110,8 +114,10 @@ def test_order(call, tmp_path):
         t = call("open", prompt, actor=who)
         f = tmp_path/(str(t["seq"])+".admission.json")
         f.write_text(json.dumps(dict(doc or evidence()[stage], choice="A", stage=stage, level="master")))
+        artifact = tmp_path/(str(t["seq"])+".md")
+        artifact.write_text("synthetic " + stage)
         try:
-            call("finish", actor=who, files=[f.name], task=t["seq"])
+            call("finish", actor=who, files=[f.name, artifact.name], task=t["seq"])
         except ValueError:
             call("fail", actor=who, task=t["seq"])
             raise
@@ -134,7 +140,7 @@ def test_order(call, tmp_path):
     run("options")
     same = review("AB")
     same["reviews"][1]["basis"] = "membership"
-    with pytest.raises(ValueError, match="common measurement"):
+    with pytest.raises(ValueError, match="measurement disagreement"):
         run("screen", same)
     unlinked = review("AB")
     unlinked["reviews"][1]["anchor"] = "absent"

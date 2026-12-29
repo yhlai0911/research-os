@@ -69,7 +69,7 @@ A workflow still stops its own invocation at its handoff. The assistant may then
 
 ## Start without a topic
 
-For "I want to write a thesis but have no topic", use the selection discipline of `research-1-grill` and `research-grilling`. Resolve authorised setup first when durable writeback is required. The grill skill, not an assistant-authored candidate list, asks the first unresolved background or interest question.
+For a first thesis without a topic, clarify purpose, level, interest and limits. Resolve authorised setup when needed. Use advance after confirmed intake and after each completed guided step. Read and execute the returned skill under the existing grant. At a wait, resolve the named blocker. Use research-1-grill and research-grilling to narrow the question only after selection.
 
 Do not preselect a field, dataset, method, hypothesis or example from an earlier project. Ask one consequential question at a time; wait for the actual answer before dependent topic work. If this is a teaching role, identify it and keep role answers separate from real student decisions. Having no title is a valid starting state.
 

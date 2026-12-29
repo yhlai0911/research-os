@@ -11,6 +11,7 @@ from pathlib import Path
 from mission import HERE, RULES, digest, resolve, route
 from topic_flow import CUE, begin, respond
 import admission
+import manuscript
 
 # Ordered, explainable bilingual cues. A named user-only skill still needs a direct call.
 CUES = {
@@ -125,7 +126,9 @@ def project(events, root):
                 if "topic" not in e:
                     e["question"] = e["answered_question"]
             decisions.append(e)
-        elif op in ("finish", "fail", "replace"):
+        elif op == "replace":
+            tasks[e["task"]].update(status=op, replacement=e)
+        elif op in ("finish", "fail"):
             tasks[e["task"]].update(status=op, result=e)
     for i, task in tasks.items():
         if task["status"] == "replace":
@@ -145,8 +148,13 @@ def project(events, root):
             stale.append(i)
     topics = {e["seq"]: dict(question=e["question"], options=e["options"], stage=e["topic"]["stage"])
               for e in events if e["seq"] in answers and e.get("action") == "ask"}
+    gate = admission.progress(events, tasks, stale)
+    if gate:
+        gate["skill"] = RULES[gate["need"]]["skill"] if gate["need"] else None
+        gate["reviewer_required"] = gate["next"] in ("screen", "defense")
     return dict(tasks=tasks, waiting=answers, topic_questions=topics, decisions=decisions,
-                admission=admission.progress(events, tasks, stale),
+                admission=gate,
+                manuscript=manuscript.progress(gate, tasks, stale),
                 stale=[i for i in stale if tasks[i]["status"] != "replace"],
                 pending=[i for i, t in tasks.items() if t["status"] == "pending"],
                 failed=[i for i, t in tasks.items() if t["status"] == "fail"],
@@ -173,7 +181,12 @@ def transact(db, root, op, text="", actor="", task=0, files=(), depends=()):
             return s
         if op == "history":
             return events
-        if not actor.strip() or not text:
+        if op == "advance":
+            if text:
+                raise ValueError("advance takes no prompt; use open for new input")
+            text = "continue confirmed admission"
+        actor = actor.strip()
+        if not actor or not text:
             raise ValueError("supply actor and text, reason or source")
         e = dict(seq=len(events)+1, root=str(root), actor=actor, text=text, op=op,
                  utc=datetime.now(timezone.utc).isoformat())
@@ -187,18 +200,34 @@ def transact(db, root, op, text="", actor="", task=0, files=(), depends=()):
                 level = text.split()[0]
                 if level not in admission.LEVELS or len(text.split()) < 2:
                     raise ValueError("supply level and confirmed direction")
-                return commit_event(db, dict(e, level=level))
+                return commit_event(db, dict(e, level=level, protocol=2))
             if not gate:
                 raise ValueError("no active intake")
             admission.check_choice(events, gate, task, text)
             return commit_event(db, e)
-        if op == "open":
-            r = choose(text)
-            if r["action"] == "ask" and not s["topic_questions"]:
-                return commit_event(db, dict(e, op="ask", **r))
+        if op in ("open", "advance"):
+            if op == "open":
+                r = choose(text)
+                if r["action"] == "ask" and not s["topic_questions"]:
+                    return commit_event(db, dict(e, op="ask", **r))
             if s["waiting"]:
                 return commit_event(db, dict(e, op="routing", action="wait",
                                              waiting=s["waiting"], topic_questions=s["topic_questions"]))
+            if op == "advance":
+                draft = s["manuscript"]
+                need = gate.get("need") or draft.get("next")
+                if not need:
+                    return commit_event(db, dict(e, op="routing", action="wait",
+                                                 required=draft.get("action", gate.get("next", "intake"))))
+                if s["pending"]:
+                    return commit_event(db, dict(e, op="routing", action="wait",
+                                                 pending=s["pending"], required=gate["next"]))
+                r = dict(route(need, "guided", True), mode="guided")
+                e.update(op="open", automatic=True, text=gate["next"])
+                if draft:
+                    e["text"] = "manuscript " + need
+                    files = [*files, draft["pdf"]]
+                op = "open"
             if r["action"] != "inspect":
                 return commit_event(db, dict(e, op="routing", intake_required=bool(
                     not gate and r["action"] == "clarify" and admission.need_intake(text)), **r))
@@ -219,7 +248,8 @@ def transact(db, root, op, text="", actor="", task=0, files=(), depends=()):
                         return commit_event(db, dict(e, op="routing", action="wait",
                                                      required=step, need=gate["need"]))
                     if step in ("screen", "defense") and any(
-                            tasks[k]["actor"] == actor and tasks[k]["need"] != "review" for k in chain):
+                            tasks[k]["actor"].strip().casefold() == actor.casefold()
+                            and tasks[k]["need"] != "review" for k in chain):
                         raise ValueError("use a separate reviewer")
                     e.update(stage=step, intake=gate["intake"])
         if op in ("open", "finish"):
@@ -230,7 +260,15 @@ def transact(db, root, op, text="", actor="", task=0, files=(), depends=()):
                     raise ValueError("empty or self-referential evidence")
                 hashes[str(path.relative_to(root))] = digest(path)
         if op == "open":
+            draft = s["manuscript"]
+            if (draft.get("pdf") in hashes and r["need"] in manuscript.CHECKS
+                    and hashes[draft["pdf"]] == draft["pdf_sha256"]):
+                manuscript.check_reader(tasks, draft["task"], actor, gate["completed"]["defense"])
+                e["checking"] = draft["task"]
+                depends = list(dict.fromkeys([*depends, draft["task"]]))
             for dep in depends:
+                if dep not in tasks:
+                    raise ValueError("unknown dependency: use journal seq from open, not a screen number")
                 if tasks[dep]["status"] != "finish" or dep in s["stale"]:
                     raise ValueError("unfinished or changed prerequisite")
             prior = [i for i in s["pending"] if tasks[i]["actor"] == actor]
@@ -261,7 +299,14 @@ def transact(db, root, op, text="", actor="", task=0, files=(), depends=()):
                     receipts = [f for f in hashes if f.endswith(".admission.json")]
                     if len(receipts) != 1:
                         raise ValueError("attach one versioned *.admission.json")
+                    if gate.get("protocol", 1) >= 2 and len(hashes) < 2:
+                        raise ValueError("attach the substantive work alongside its receipt")
                     e["receipt"] = admission.verify(resolve(root, receipts[0]), t["stage"], gate, tasks)
+                    repair = admission.repair_for(t["stage"], e["receipt"], gate)
+                    if repair:
+                        e["repair"] = repair
+                if t.get("checking"):
+                    e["finding"] = manuscript.finding(root, t, hashes, s["manuscript"])
                 e.update(files=hashes, interface="followthrough")
         elif op not in ("remember", "ask"):
             raise ValueError("unknown operation")
@@ -276,7 +321,7 @@ def db_file(db):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("op", choices="preview open status history intake select ask reply remember finish fail replace resume".split())
+    p.add_argument("op", choices="preview open advance status history intake select ask reply remember finish fail replace resume".split())
     p.add_argument("text", nargs="?", default="")
     p.add_argument("--root", type=Path)
     p.add_argument("--journal", type=Path)

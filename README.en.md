@@ -44,7 +44,7 @@ The agent may use 26 model-invoked research primitives as needed. You do not nee
 
 For a less manual route, `/research-auto` works adaptively on the current bottleneck using model-invoked primitives. It still respects researcher decisions, workspace scope, evidence limits, and external-action permissions. `/research-help` recommends an entry point and stops.
 
-Start with `$research-assistant` in Codex, or ask naturally: “I want to write a thesis, but I have no topic. Where should I start?” The assistant selects `research-1-grill`; that receiving skill asks the first necessary background or interest question. Guidance, recommendations, explicitly delegated technical choices and authorized execution are distinct. The assistant routes and checks; data, analysis, writing and review stay with their respective skills. Consequential research decisions stay with the researcher. Standalone translation or proofreading should not launch a research mission. In Claude Code the assistant is model-invoked and does not have a slash-menu entry.
+Start with `$research-assistant` or describe your interest. For an unsettled direction, clarify purpose, level and constraints, survey the literature, challenge the gap and probe access. A separate reader screens the options before you choose or reopen the search. Then `research-1-grill` narrows the question. The assistant routes and checks authorized work. Research decisions remain yours. Standalone language edits stay bounded. In Claude Code the assistant is model-invoked.
 
 ### Who accepts a workpackage?
 

@@ -76,9 +76,24 @@ def next_step(record, root=None):
                         ("topic", "你想採用或調整哪一個題目？")):
         if key == "topic" and "admission" in record:
             admission = record["admission"]
-            if not admission.get("choice") and admission.get("next") != "choice":
-                return step(admission.get("next", "landscape"), "inspect",
-                            "先完成文獻、缺口、資料與獨立評估，再提供可選方案。")
+            if not isinstance(admission, dict):
+                raise ValueError("expected an admission snapshot")
+            stage = admission.get("next", "landscape")
+            if stage == "choice":
+                return step("topic", "ask", "要選擇哪一案，還是回頭重找？",
+                            options=admission.get("options", []))
+            if stage != "ready":
+                return step(stage, "inspect", "接續目前的開題關卡，先核對研究紀錄與退修理由。",
+                            need=admission.get("need"), reason=admission.get("reason"))
+            if not admission.get("choice"):
+                return step("topic", "reconcile", "找不到有效的選擇，請核對原始回答。")
+            if admission.get("protocol") == 2:
+                basis["admission"] = admission
+                if (dest == "paper" and goal in ("master", "doctoral")
+                        and goal != admission.get("level")):
+                    return step("direction", "reconcile", "學位要求已改變，重核開題與評閱層級。")
+                if not isinstance(record.get("topic"), dict) or record["topic"].get("option") != admission["choice"]:
+                    return step("topic", "reconcile", "把選題記錄的 option 與最新選擇核對。")
         decision = record.get(key)
         if not decision:
             return step(key, "ask", prompt)
@@ -147,6 +162,9 @@ def next_step(record, root=None):
                         or not panel.get("reviewers") or not panel.get("target_sha256")
                         or set(panel.get("axes", {})) != {"contribution", "theory", "identification",
                                                          "measurement", "evidence", "execution"}
+                        or any(not isinstance(axis, dict) or axis.get("verdict") != "pass"
+                               or axis.get("reviewer") not in panel["reviewers"]
+                               for axis in panel["axes"].values())
                         or panel.get("unreconciled") != [] or panel.get("issues") != []
                         or panel.get("target_sha256") != check.get("target_sha256")
                         or (key == "review" and dest == "paper" and goal != "note" and

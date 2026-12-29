@@ -22,6 +22,29 @@ an execution receipt, never a competing source of research decisions. Use
 status at every restart and before delegating. Re-read canonical context,
 claims, decisions and files. Reconcile conflicts before relying on history.
 
+- advance (no prompt) opens the next authorized guided task after intake, using
+  the same commit and skill return as open. Run it after each guided finish.
+  Inspect status.admission.skill and reviewer_required to choose the actor first.
+  A wait may require a real reply, a pending task, intake or an explicit choice.
+  Select only the latest relevant reply. A return preserves the reason and
+  invalidates dependent steps. On ready use normal open for downstream work.
+  Refresh the workspace view from status and bind topic.option to the choice
+  with its current basis. Never infer academic acceptance from ready.
+- After a protocol 2 paper, write or render task finishes with one manuscript
+  PDF, advance routes review then citation audit for that version. Pass prior
+  authorship through --depends and assign non-authors. Use a single assigned
+  reader for this guided six-axis panel. For multi-reader panels use the
+  separate review workflow. Follow research-review/scripts/check_review.py
+  with --pdf and --require-evidence and applicable revision inputs. Attach
+  the original axis JSON, its *.check.json and one *-research-review.md.
+  Attach *-citation-audit.md for citations. Start both reports with
+  Status: complete, Status: partial or Status: blocked and include the exact
+  PDF SHA-256. Inspect status.manuscript.checks at read-findings. Preserve
+  unresolved issues and route repairs before any release decision. Check
+  open_issues across drafts. Only matching original resolutions linked to
+  last_check_sha256 retire prior findings in this ledger. Multiple
+  PDFs or changed artifacts require reconciling the version first. Actor IDs
+  and matching files cannot authenticate independence or demonstrate merit.
 - open "request" [--file input] [--depends finished-seq] returns the selected
   SKILL.md and seq after committing. Check input, exclusion and authority
   against signals.tsv before acting. Read applicable references. No shell or
