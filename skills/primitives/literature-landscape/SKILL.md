@@ -25,6 +25,14 @@ Build a **map** of the field's structure, not a chronological list of papers.
 
 ## Protect the workspace contract
 
+For an initial conversation without a project, use only permitted public
+or user-supplied material. Show the search terms, sources actually read,
+edition, access level, one disagreement and the next evidence gap. Label
+this a preliminary scan. Do not register a map, certify coverage or clear
+admission. Recheck sources and access when a project is established.
+
+For a project landscape:
+
 - Resolve `.research/config.yaml` and register every outcome per [writeback-protocol.md](../research-workspace-contract/references/writeback-protocol.md). This skill needs the resolved context, claims, and maps paths.
 - Use an existing registered landscape; otherwise create `literature-landscape-<topic-slug>.md` under the resolved maps directory.
 - Read only the sources and claim entries needed for the current map branch. Add detailed source verification to the claim registry; keep synthesis in the map.

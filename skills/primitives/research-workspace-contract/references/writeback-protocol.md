@@ -4,6 +4,15 @@ Load this reference whenever a skill reads or writes the durable research worksp
 
 For the canonical path inventory and authority rules, see [workspace-contract.md](workspace-contract.md).
 
+This protocol governs durable project work. A read-only conversation can
+clarify goals, examine material supplied in the conversation and consult
+permitted public sources without opening a workspace. Keep those findings
+provisional, give traceable sources and state what remains unverified.
+Never infer a saved decision, completed checkpoint or permission to write.
+Before relying on project files, registering evidence or resuming a recorded
+mission, resolve the contract below. A blocked workspace operation stays
+blocked. Do not create a substitute registry.
+
 ## Resolve before reading
 
 ### Language and stable identifiers
@@ -16,7 +25,7 @@ Follow the user's explicit output-language preference; otherwise match their cur
 4. Treat the setup baseline paths as defaults only, never as fallback targets. When a required key is missing, invalid, or has a file/directory type collision, stop as `blocked`. Never probe or write a default path, and never invent a parallel path.
 5. Read the resolved context and claim registry first, then only the artifacts linked to the active branch.
 
-A skill that lacks explicit local-setup authority must not initialize a missing workspace. Recommend the setup entry point and stop.
+A skill that lacks explicit local-setup authority must not initialize a missing workspace. Recommend the setup entry point and stop the workspace operation.
 
 ## Carry the researcher's intent across steps
 

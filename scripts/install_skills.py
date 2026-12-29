@@ -93,9 +93,19 @@ def adapt_skill_markdown(text: str, invocation: str, harness: str) -> str:
     return text[:frontmatter_end] + f"\n{field}" + text[frontmatter_end:]
 
 
+def _runtime_bytecode(file: Path) -> bool:
+    # Importing dispatch during a mission must not invalidate the core receipt.
+    # Keep tracking standalone bytecode and every other file in the skill.
+    return file.parent.name == "__pycache__" and file.suffix == ".pyc"
+
+
+def _skill_files(path: Path) -> list[Path]:
+    return sorted(p for p in path.rglob("*") if not _runtime_bytecode(p) and p.is_file())
+
+
 def tree_hash(path: Path) -> str:
     digest = hashlib.sha256()
-    for item in sorted(candidate for candidate in path.rglob("*") if candidate.is_file()):
+    for item in _skill_files(path):
         digest.update(item.relative_to(path).as_posix().encode())
         digest.update(b"\0")
         digest.update(item.read_bytes())
@@ -132,7 +142,7 @@ def expected_tree_hash(path: Path, invocation: str, harness: str, mode: str = 'c
     if mode == 'symlink':
         return tree_hash(path)
     digest = hashlib.sha256()
-    for item in sorted(candidate for candidate in path.rglob("*") if candidate.is_file()):
+    for item in _skill_files(path):
         relative = item.relative_to(path).as_posix()
         payload = installed_payload(item, path, invocation, harness)
         digest.update(relative.encode())
@@ -145,7 +155,9 @@ def expected_tree_hash(path: Path, invocation: str, harness: str, mode: str = 'c
 def materialize_skill(
     source: Path, destination: Path, invocation: str, harness: str
 ) -> None:
-    shutil.copytree(source, destination)
+    shutil.copytree(source, destination, ignore=lambda folder, names: [
+        name for name in names if _runtime_bytecode(Path(folder) / name)
+    ])
     for item in source.rglob('*.md'):
         (destination / item.relative_to(source)).write_bytes(
             installed_payload(item, source, invocation, harness)

@@ -8,6 +8,13 @@ If both are requested, establish order and reuse one question and evidence base.
 Do not force a standalone edit, literature task or explicit intermediate output
 through a new mission interview. A thesis is a paper. A grant is a proposal.
 
+Distinguish a self-description from a request. “我不會寫論文” alone tells
+you about experience. If no deliverable is stated, ask the first question.
+“請帶我完成一篇碩士論文” supplies both output and level. Reuse them.
+“碩士論文計畫書” asks for a prospective plan even though it mentions
+a thesis. Follow the stated task, including an explicit request to explore
+only. Do not ask a conversational visitor to set up a project.
+
 ## One useful exchange at a time
 
 For a paper, recover its intended use before suggesting a topic. If missing,

@@ -2,6 +2,8 @@
 import argparse
 import hashlib
 import json
+import sqlite3
+import sys
 from pathlib import Path
 
 DESTINATIONS = {"plan", "proposal", "paper"}
@@ -212,15 +214,43 @@ def next_step(record, root=None):
     return step("readback", "verify", "核對實際交付檔、證據與限制，勿推定已獲投稿或送件授權。")
 
 
+def from_journal(root, journal):
+    """Read the same projection used by advance, without creating or changing a journal."""
+    if not root or not root.is_dir() or journal.is_symlink() or not journal.is_file():
+        raise ValueError("provide the project --root and an existing private --journal")
+    root = root.resolve()
+    scripts = Path(__file__).absolute().parents[2] / "research-assistant" / "scripts"
+    sys.path.insert(0, str(scripts))
+    try:
+        from dispatch import project
+    finally:
+        sys.path.pop(0)
+    db = sqlite3.connect(journal.resolve().as_uri() + "?mode=ro", uri=True)
+    try:
+        events = [json.loads(r[0], object_pairs_hook=unique)
+                  for r in db.execute("SELECT body FROM journal ORDER BY id")]
+    finally:
+        db.close()
+    if any(e["root"] != str(root) for e in events):
+        raise ValueError("journal belongs to a different project")
+    return project(events, root)["frontier"]
+
+
 if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("record", type=Path, nargs="?")
+    cli.add_argument("--journal", type=Path, help="Show the live handoff instead of a snapshot")
     cli.add_argument("--root", type=Path, help="Verify project-local receipts and evidence review")
     args = cli.parse_args()
     try:
-        record = json.loads(args.record.read_text(encoding="utf8"), object_pairs_hook=unique) if args.record else {}
-        result = next_step(record, args.root)
-    except (ValueError, OSError, TypeError) as err:
+        if args.journal:
+            if args.record:
+                cli.error("select one source: a snapshot or --journal")
+            result = from_journal(args.root, args.journal)
+        else:
+            record = json.loads(args.record.read_text(encoding="utf8"), object_pairs_hook=unique) if args.record else {}
+            result = next_step(record, args.root)
+    except (ValueError, OSError, TypeError, KeyError, sqlite3.Error) as err:
         cli.error(str(err))
     print(json.dumps(result, ensure_ascii=False, indent=2))
-    raise SystemExit(3 if result["action"] in ("ask", "reconcile", "repair", "blocked") else 0)
+    raise SystemExit(3 if result["action"] in ("ask", "reconcile", "repair", "blocked", "wait") else 0)

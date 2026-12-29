@@ -1,5 +1,11 @@
 # Research OS
 
+Research OS is a library of academic research skills for AI assistants.
+Researchers bring a question or a direction and retain control of scope and
+final decisions. The assistant selects the relevant skills, checks evidence
+and guides a paper, thesis, research plan or grant application. Scripts
+support memory and verification. Scientific judgments require reading the work.
+
 **A research assistant that guides the workflow, from no topic to a manuscript.** `research-assistant` is included in the **43-skill core on `main`**, following [PR #6](https://github.com/yhlai0911/research-os/pull/6). It identifies the current need, selects and delegates to the applicable skill, then checks the returned artifacts and next gate. Receiving skills perform the research; novices need not memorize their names. See the [assistant guide](docs/RESEARCH_ASSISTANT.en.md). Existing installations still need an intentional update and source-commit verification.
 
 **English** · [繁體中文](README.md) · [English quickstart](docs/QUICKSTART.en.md) · [繁體中文使用教學](docs/USAGE_GUIDE.zh-TW.md)

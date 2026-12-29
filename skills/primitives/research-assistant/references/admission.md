@@ -6,7 +6,18 @@ Use for every new direction without a settled question, including a new degree s
 
 Confirm deliverable, actual user level, interest and constraints. If the learner has only a direction, stop narrowing. Do not suggest a favorite indicator or require technical preferences. Use an authorized journal with dispatch.py intake "master confirmed direction and source" (course, master, doctoral, journal, proposal or other). Pin the real project and reviewer roles. For a read-only conversation carry the same evidence in context and disclose the lack of durable checks.
 
-Run status after a restart, a review, a scope change and each handoff. Use admission.next and admission.need to delegate one open request in natural language. Inspect the installed instructions and actual artifacts before accepting finish. Attach one versioned *.admission.json containing the fields below alongside the actual artifacts. State is derived from journal events and current source identities. Failed or stale tasks cannot advance. A fresh intake preserves history and starts an empty decision chain. If a choice changes, start a new intake and retire affected receipts before further execution.
+For a full commission include --deliverable paper, plan or proposal on intake.
+Use [field selection](field-fit.md) and follow [guided delivery](guided-delivery.md).
+For master, doctoral, journal and proposal commissions apply [claim scope](claim-scope.md)
+from comparison through defense. Record the rival, discriminating evidence
+and decision rule before seeing results.
+
+Run status after a restart, a review, a scope change and each handoff. Use
+frontier for the current action. Inspect the installed instructions and
+actual artifacts before accepting finish. Attach one versioned *.admission.json
+alongside the actual artifacts. A fresh intake preserves history and starts
+an empty decision chain. If a choice changes, start a new intake and retire
+affected receipts before further execution.
 
 ## Evidence and ownership
 
@@ -17,7 +28,7 @@ Every receipt has stage and level. After selection also carry choice. Values are
 3. access — data-feasibility. routes[] with id, source, probe, coverage, rights, bias, fallback. Inspect real records or texts. Check population, clock, revisions, missingness and power before promising a question.
 4. options — design-research-three-ways in direction mode. options[] with id, title, question, target, gap, route, theory, method, rival, risk, cost, explanation. Link real gap and route IDs. Add contrast. Vary the phenomenon or inferential target. Frequency, threshold and estimator swaps belong inside one candidate. Preserve rejected paths. Never invent an alternative to fill a quota.
 5. screen — research-review in a separate context. Inspect original sources, differences and feasibility before presenting any menu. Return cosmetic variants even if their strings differ. Use the review contract below. Explain the recommendation, costs, alternatives and uncertainty in plain language. Show only supported choices as viable. Offer defer, reframe or reject all. With one survivor explain why. End with one question and wait.
-6. choice — use ask and reply. Use select A --task REPLY_SEQ for an explicit selection such as A or 我選 A followed by a reason. Preserve the actual reply. Only clarify if uncertain or the selection cannot be safely mapped. Never infer a vote from silence. On rejection record reasons and reopen intake. Do not ask a novice to pick an estimator.
+6. choice — use ask and reply. Use select A --task REPLY_SEQ for an explicit selection such as A or 我選 A followed by a reason. Preserve the actual reply. If an unconditional choice includes a question about meaning, first explain the concept, its limits and an example. At explain use select A --task REPLY_SEQ --answer "actual explanation delivered" to retain the original choice. If there is doubt, a condition, a withdrawal or a new reply, ask for clarification. Never infer a vote from silence. On rejection record reasons and reopen intake. Do not ask a novice to pick an estimator.
 7. question — research-1-grill. Record question, limits, decision in the learner's terms. Test their interpretation without coaching the answer.
 8. focused — literature-landscape. Same schema as landscape plus delta. Follow up contrary evidence, measurement and identification for this question. If already answered, reopen the gap.
 9. comparison — methodology-designer. methods[] with name, target, assumptions, diagnostics, rival, failure. Add selected (exact name), reason, baseline, sensitivity. Use at least two defensible alternatives. Decide by the question and evidence. For interpretive work compare readings, warrants and disconfirming texts.

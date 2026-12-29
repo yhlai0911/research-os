@@ -22,12 +22,22 @@ an execution receipt, never a competing source of research decisions. Use
 status at every restart and before delegating. Re-read canonical context,
 claims, decisions and files. Reconcile conflicts before relying on history.
 
-- advance (no prompt) opens the next authorized guided task after intake, using
+Use briefing for a short recovery view. The same briefing accompanies
+guided open, advance and resume. It is rebuilt from current receipts.
+Read the cited tasks and conversation events for exact answers and changes.
+Never treat the compact reminder as evidence or copy it into a second plan.
+
+- On intake add --deliverable paper, plan or proposal for full work. Use
+  [guided delivery](guided-delivery.md) for the complete sequence including
+  package evidence, prospective reviews and chapter repairs. A bounded
+  design-only intake without that option retains the original stop at ready.
+  For an unresolved field read [field selection](field-fit.md).
+- advance (no prompt) opens the next guided instruction after intake, using
   the same commit and skill return as open. Run it after each guided finish.
-  Inspect status.admission.skill and reviewer_required to choose the actor first.
+  Inspect status.frontier.skill and reviewer_required to choose the actor first.
   A wait may require a real reply, a pending task, intake or an explicit choice.
   Select only the latest relevant reply. A return preserves the reason and
-  invalidates dependent steps. On ready use normal open for downstream work.
+  invalidates dependent steps. Use status.frontier again after ready.
   Refresh the workspace view from status and bind topic.option to the choice
   with its current basis. Never infer academic acceptance from ready.
 - After a protocol 2 paper, write or render task finishes with one manuscript
@@ -43,7 +53,13 @@ claims, decisions and files. Reconcile conflicts before relying on history.
   unresolved issues and route repairs before any release decision. Check
   open_issues across drafts. Only matching original resolutions linked to
   last_check_sha256 retire prior findings in this ledger. Multiple
-  PDFs or changed artifacts require reconciling the version first. Actor IDs
+  PDFs or changed artifacts require reconciling the version first. For
+  the first recheck pass --previous OLD_AXES --previous-check OLD_CHECK
+  --base OLD_SOURCE --base-pdf OLD_PDF --response REPLY --packet DELTA
+  with --target NEW_SOURCE --pdf NEW_PDF --author AUTHOR --require-evidence
+  and the new axes. Add --previous-packet when the predecessor itself used
+  a delta. Attach DELTA and REPLY at assembly or review finish. Reuse the
+  exact predecessor listed in status.manuscript.last_check_path. Actor IDs
   and matching files cannot authenticate independence or demonstrate merit.
 - open "request" [--file input] [--depends finished-seq] returns the selected
   SKILL.md and seq after committing. Check input, exclusion and authority

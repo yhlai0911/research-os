@@ -4,6 +4,7 @@ import re
 import unicodedata
 
 import contrast
+import claim_scope
 
 STEPS = {
     "landscape": "survey", "gaps": "gap", "access": "data", "options": "anchoring",
@@ -35,11 +36,13 @@ def progress(events, tasks, stale):
         return dict(next="intake", need=None, intake=start["seq"], completed={}, approved=False)
     state = dict(level=start["level"], direction=start["text"], intake=start["seq"],
                  protocol=start.get("protocol", 1),
+                 deliverable=start.get("deliverable"),
                  completed={}, options=[], choice=None, next="landscape", approved=False)
     for e in events[start["seq"]:]:
         step = state["next"]
         if step == "choice" and e["op"] == "select":
-            state.update(choice=e["text"], next="question", selection=e["seq"])
+            state.update(choice=e["text"], next="question", selection=e["seq"],
+                         selection_reply=e.get("task"))
         if e["op"] != "finish":
             continue
         task = tasks[e["task"]]
@@ -61,6 +64,7 @@ def progress(events, tasks, stale):
             if list(STEPS).index(state["next"]) <= list(STEPS).index("screen"):
                 state.update(choice=None, options=[])
                 state.pop("selection", None)
+                state.pop("selection_reply", None)
             continue
         state.pop("revise", None)
         state.pop("reason", None)
@@ -69,7 +73,35 @@ def progress(events, tasks, stale):
             state["options"] = receipt["eligible"]
         state["next"] = (list(STEPS) + ["ready"])[list(STEPS).index(step)+1]
     state["need"] = STEPS.get(state["next"])
+    if state["next"] == "choice":
+        after = tasks[state["completed"]["screen"]]["result"]["seq"]
+        reply = next((e for e in reversed(events[after:]) if e["op"] == "reply"
+                      and "topic" not in e), None)
+        if reply and reply["task"] > after:
+            reviewed = tasks[state["completed"]["screen"]]["result"]["receipt"]["reviews"]
+            for option in state["options"]:
+                if learner_question(reply["text"], option, [r["id"] for r in reviewed]):
+                    state["pending_choice"] = dict(option=option, reply=reply["seq"],
+                                                   question=reply["text"])
     return state
+
+
+def learner_question(text, option, options):
+    """An unconditional sentence followed by a question about meaning."""
+    line = unicodedata.normalize("NFKC", text).strip().casefold()
+    match = re.fullmatch(r"(我(?:要)?選(?:擇)?|我決定選|i (?:choose|pick|select))\s*(?:方案\s*)?"
+                         + re.escape(option.casefold()) + r"[。.！!]\s*(.+\?)", line, re.S)
+    if not match:
+        return False
+    rest = match[2]
+    if re.search(r"改|換|取消|選|不.{0,4}確定|沒.{0,3}想好|不過|可是|但是|反悔|猶豫|再想|先不|不要|暫"
+                 r"|等等|等一下|還是|算了|保留|撤回|再決定|再說|不一定|前提|取決於|考慮|如果.{0,10}才"
+                 r"|\b(?:change|instead|cancel|wait|choose|switch|unsure|reconsider|maybe|unless|but|if|not)\b", rest):
+        return False
+    if any(re.search(r"(?<![a-z0-9])" + re.escape(k.casefold()) + r"(?![a-z0-9])", rest)
+           for k in options):
+        return False
+    return bool(re.search(r"是指|什麼|意思|怎麼|如何|為何|解釋|what does|mean\b|how (?:is|do)", rest))
 
 
 def explicit_choice(text, option, options):
@@ -88,14 +120,14 @@ def explicit_choice(text, option, options):
         return True
     if not re.match(r"因為|理由|我(?:比較)?(?:好奇|想知道|想了解|想看)|because\b", reason):
         return False
-    if re.search(r"先不|暫|等一下|等等|如果|但是|但我|不確定|更改|改選|取消|還是選|[?]"
+    if re.search(r"先不|暫|等一下|等等|如果|但是|但我|不.{0,4}確定|沒.{0,3}想好|更改|改選|取消|還是選|[?]"
                  r"|\b(?:if|but|cancel|instead|maybe|wait)\b", reason):
         return False
     return not any(re.search(r"(?<![a-z0-9])" + re.escape(k.casefold()) +
                              r"(?![a-z0-9])", reason) for k in options)
 
 
-def check_choice(events, state, reply, option):
+def check_choice(events, state, reply, option, answer=None):
     if state["next"] != "choice" or option not in state["options"]:
         raise ValueError("choose a reviewed option")
     screen = state["completed"]["screen"]
@@ -107,7 +139,15 @@ def check_choice(events, state, reply, option):
     if reply not in responses or reply != max(responses) or responses[reply]["task"] <= next(
             e["seq"] for e in events if e["op"] == "finish" and e["task"] == screen):
         raise ValueError("use the latest answer to a question asked after review")
-    if not explicit_choice(responses[reply]["text"], option, state["options"]):
+    pending = state.get("pending_choice", {})
+    if pending.get("reply") == reply and pending.get("option") == option:
+        if not answer:
+            return pending
+        require({"explanation": answer}, "explanation")
+        if answer.strip().casefold() in {option.casefold(), "ok", "done", "已說明", "已解釋"}:
+            raise ValueError("record the actual explanation")
+        return
+    if answer is not None or not explicit_choice(responses[reply]["text"], option, state["options"]):
         raise ValueError("confirm the exact option ID before selection")
 
 
@@ -149,6 +189,8 @@ def verify(path, stage, state, tasks):
     def prior(key):
         return tasks[state["completed"][key]]["result"]["receipt"]
     rigorous = state.get("protocol", 1) >= 2 and state["level"] in ADVANCED
+    if rigorous and state.get("deliverable") and stage in ("comparison", "brief", "challenge", "defense"):
+        claim_scope.verify(doc, stage, prior, state["choice"])
     if state["choice"] and doc.get("choice") != state["choice"]:
         raise ValueError("carry the actual choice")
     if stage in ("landscape", "focused"):

@@ -27,6 +27,45 @@ to the shared claims registry, package index and context through one designated
 writer. Re-read current rows before merging and after writing. If coordination
 is unavailable, run serially. Never use a different attempt ID to bypass a claim.
 
+## Preflight the execution set
+
+Use one Markdown file per package. Give it a stable heading such as
+`# WP01: Coverage`, a single version, status, immutable flag and reviewer as in
+the [template](../assets/workpackage.md). Use `- Blocked by: none` or a list
+such as `- Blocked by: WP01, WP02`. For any premise a successor assumes true,
+add one line per predecessor such as `- Requires support: WP01 H1 H2`.
+Each hypothesis in WP01 must have its own physical line using
+`- Hypothesis: H1 | report` or `- Hypothesis: H1 | require-support`.
+An escaped newline is text and can hide a declaration. Review the tests,
+thresholds and outcomes with the researcher before approval.
+
+After approval, freeze each ready record and derive its identity from its bytes.
+Run the bundled helper once per record, then once for the entire graph.
+
+```bash
+uv run --no-project python <research-workspace-contract>/scripts/atomic_claim.py preflight \
+  --source <absolute-package-path> --attempt 1
+```
+
+Copy each `index_row` verbatim as a plain line in the current Markdown index.
+It contains the ID, version, full SHA-256 and a claim ID such as
+`WP01-v2-5b61d9b6-a1`. A package cannot pin its own final digest inside
+itself. Reserve these rows for current ready records. Keep historical versions
+in a separate index. List proposed or blocked work separately.
+
+```bash
+uv run --no-project python <research-workspace-contract>/scripts/atomic_claim.py plan \
+  --index <current-index.md> --source <WP01.md> --source <WP02.md>
+```
+
+Supply one `--source` per ready file, including completed predecessors still
+in use. Both commands are read-only. A checked graph identifies dependencies
+and their support conditions. Verify the actual evidence below before execution.
+If the planner omitted a row, regenerate the index from the frozen record.
+If a frozen record is wrong, preserve it, issue a corrected version and recheck
+the graph. Resolve substantive changes with the decision owner. Never use a
+new attempt number to evade an active claim.
+
 ## Check each dependency
 
 Resolve paths first. Inspect the **current** attempt in the index, including

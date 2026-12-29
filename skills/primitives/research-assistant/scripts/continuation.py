@@ -1,0 +1,305 @@
+"""One next handoff for the AI and the workspace. No execution or release authority."""
+import json
+import runpy
+from functools import lru_cache
+from pathlib import Path
+
+from admission import distinct_fields, require
+from mission import HERE, RULES, digest, resolve
+
+DELIVERABLES = ("paper", "plan", "proposal")
+MANAGED = {"packages", "execute", "challenge", *DELIVERABLES}
+
+
+@lru_cache
+def helper(skill, script):
+    return runpy.run_path(str(HERE.parent / skill / "scripts" / script))
+
+
+def plan(root, files):
+    tools = helper("research-workspace-contract", "atomic_claim.py")
+    items = tools["preflight_plan"]([resolve(root, f) for f in files])
+    if not items:
+        raise ValueError("attach the ready index and versioned packages together")
+    for item in items:
+        for key in ("source", "index"):
+            item[key] = str(Path(item[key]).relative_to(root))
+    return items
+
+
+def execution(root, task, files):
+    item = task["package"]
+    source = resolve(root, item["source"])
+    claim = item["claim_id"]
+    seal = source.parent / ".receipts" / (claim + ".json")
+    if str(seal.relative_to(root)) not in files:
+        raise ValueError("attach the matching sealed receipt")
+    data = helper("research-workspace-contract", "atomic_claim.py")["verified_execution"](
+        source, claim, item["source_sha256"])
+    target = Path(data["execution_receipt"]).resolve()
+    name = str(target.relative_to(root))
+    if name not in files:
+        raise ValueError("attach the verified execution receipt")
+    record = json.loads(target.read_text("utf-8"), object_pairs_hook=distinct_fields)
+    if record["owner"].strip().casefold() != task["actor"].casefold():
+        raise ValueError("execution owner differs from journal actor")
+    return dict(data, execution_receipt=name)
+
+
+def check_observation(root, target, records):
+    """Require evidence from the sealed results, beyond a quote from the receipt."""
+    receipt = json.loads(target.read_text("utf-8"), object_pairs_hook=distinct_fields)
+    for path in records:
+        axes = json.loads(path.read_text("utf-8"), object_pairs_hook=distinct_fields)["axes"]
+        if "evidence" not in axes:
+            continue
+        axis = axes["evidence"]
+        observation = axis.get("observation")
+        require(observation, "output_sha256 excerpt implication")
+        outcomes = receipt["checks"] + receipt.get("hypotheses", [])
+        if not any(axis["quote"].strip() in r["evidence"] for r in outcomes):
+            raise ValueError("quote a check or hypothesis finding on the evidence axis")
+        for output in receipt["outputs"]:
+            if output["sha256"] != observation["output_sha256"]:
+                continue
+            artifact = resolve(root, output["path"])
+            if artifact.suffix.lower() not in (".csv", ".tsv", ".md", ".txt", ".json", ".log", ".tex"):
+                continue
+            n = observation.get("line")
+            if type(n) is int and n > 0 and digest(artifact) == output["sha256"]:
+                with artifact.open(encoding="utf-8") as stream:
+                    line = next((v for i, v in enumerate(stream, 1) if i == n), "")
+                if observation["excerpt"].strip() in line:
+                    return
+        raise ValueError("locate the evidence observation in a sealed text output")
+    raise ValueError("result review needs the evidence axis")
+
+
+def evidence_review(root, task, files, tasks):
+    checks = [f for f in files if f.endswith(("-check.json", ".check.json"))]
+    if len(checks) != 1:
+        raise ValueError("attach one checked result panel")
+    panel = json.loads(resolve(root, checks[0]).read_text("utf-8"), object_pairs_hook=distinct_fields)
+    try:
+        sources = {axis["record_sha256"] for axis in panel["axes"].values()}
+        records = [resolve(root, f) for f in files if files[f] in sources]
+        if not records or {files[str(p.relative_to(root))] for p in records} != sources:
+            raise ValueError("attach the original result review records")
+        authors = {tasks[i]["actor"].strip().casefold() for i in task["depends"]
+                   if tasks[i]["need"] in ("execute", "plan", "proposal", "write")}
+        target = resolve(root, task["target"])
+        verified = helper("research-review", "check_review.py")["check"](
+            target, sorted(authors)[0], records, require_evidence=True)
+        if any(tasks[i]["need"] == "execute" for i in task["depends"]):
+            check_observation(root, target, records)
+    except (KeyError, TypeError, AttributeError, IndexError) as err:
+        raise ValueError("malformed result review") from err
+    if verified != panel or authors.intersection(verified["reviewers"]):
+        raise ValueError("review differs from original evidence or overlaps an author")
+    return verified
+
+
+def chapter_map(root, files, level):
+    """Locate development in the actual source. Freeze even the included bodies."""
+    ledgers = [f for f in files if f.endswith(("-depth.json", ".depth.json"))]
+    if len(ledgers) != 1:
+        raise ValueError("attach one versioned *-depth.json chapter ledger")
+    ledger = resolve(root, ledgers[0])
+    meta = json.loads(ledger.read_text("utf-8"), object_pairs_hook=distinct_fields)
+    sources = [p for p, sha in files.items()
+               if p.lower().endswith((".tex", ".md", ".txt")) and sha == meta.get("target_sha256")]
+    if len(sources) != 1:
+        raise ValueError("attach the chapter ledger's exact manuscript source")
+    source = resolve(root, sources[0])
+    tools = helper("research-writing", "check_depth.py")
+    goal = {"master": "master", "doctoral": "doctoral", "journal": "article"}.get(level)
+    data = tools["check"](source, ledger, goal)
+    for path in tools["body_files"](source):
+        files[str(path.relative_to(root))] = digest(path)
+    return dict(data, source=sources[0], ledger=ledgers[0])
+
+
+def verify_delivery(root, task, files, tasks, level):
+    """Check the artifact owned by the current skill, including manual rework."""
+    need = task["need"]
+    if need == "packages":
+        return dict(packages=plan(root, files))
+    if need == "execute":
+        return dict(execution=execution(root, task, files))
+    if need == "challenge":
+        return dict(panel=evidence_review(root, task, files, tasks))
+    if need in ("plan", "proposal"):
+        sources = [p for p in files if p.lower().endswith((".tex", ".md", ".txt"))]
+        if len(sources) != 1:
+            raise ValueError("attach a single reviewable plan or proposal source")
+        return dict(source=sources[0])
+    if need != "paper":
+        raise ValueError("unrecognized delivery")
+    pdfs = [p for p in files if p.lower().endswith(".pdf")]
+    if len(pdfs) != 1 or not resolve(root, pdfs[0]).read_bytes().startswith(b"%PDF-"):
+        raise ValueError("attach one rendered manuscript PDF")
+    depth = chapter_map(root, files, level)
+    if set(files) & set(task["inputs"]):
+        raise ValueError("use distinct, versioned chapter outputs")
+    return dict(depth=depth)
+
+
+def briefing(state):
+    """Rebuild the receiving AI's working context from current evidence, never a second ledger."""
+    gate = state["admission"]
+    if not gate or gate["next"] == "intake":
+        return {}
+    current = {k: state["tasks"][i]["result"]["receipt"] for k, i in gate["completed"].items()}
+    memory = {k: gate.get(k) for k in ("intake", "level", "deliverable", "direction", "choice")}
+    memory.update(sources=gate["completed"], modules=state["field"].get("modules", []),
+                  field_status=state["field"].get("status", "unbound"),
+                  open_issues=state["manuscript"].get("open_issues", []))
+    if gate.get("selection"):
+        memory["selection"] = gate["selection"]
+        memory["learner_reply"] = next((r["text"] for r in state["decisions"]
+                                        if r["seq"] == gate.get("selection_reply")), None)
+        option = next(r for r in current["options"]["options"] if r["id"] == gate["choice"])
+        memory["selected_question"] = option["question"]
+        memory["gap"] = next(g for g in current["gaps"]["gaps"] if g["id"] == option["gap"])
+        memory["evidence_route"] = next(r for r in current["access"]["routes"] if r["id"] == option["route"])
+    for stage, keys in (("question", ("question", "limits")), ("focused", ("gap_status", "counterevidence")),
+                        ("comparison", ("selected", "claim")), ("defense", ("scope_limit", "provisional_scope"))):
+        if stage in current:
+            memory[stage] = {k: current[stage][k] for k in keys if k in current[stage]}
+    if "revise" in gate:
+        memory["revisit"] = dict(stage=gate["revise"], reason=gate.get("reason", "changed evidence"))
+    # Include references to intervening answers and corrections, never import decisions from another topic.
+    memory["conversation"] = [r["seq"] for r in state["decisions"] if r["seq"] > gate["intake"]]
+    return memory
+
+
+def inspect(need, required=None, *, depends=(), files=(), **details):
+    return dict(action="inspect", required=required or need, need=need,
+                skill=RULES[need]["skill"], depends=list(depends), files=list(files), **details)
+
+
+def stop(required, **details):
+    return dict(action="wait", required=required, **details)
+
+
+def frontier(state):
+    step = _next(state)
+    return dict(step, executed=False, authorization_granted=False,
+                academic_approval=False, submission_authorized=False)
+
+
+def _next(state):
+    gate = state["admission"]
+    if state["waiting"]:
+        return stop("reply", waiting=state["waiting"], topic_questions=state["topic_questions"])
+    obsolete = [i for i in state["pending"] if i in state["stale"]
+                or state["tasks"][i].get("field_context") and state["field"].get("status") != "active"]
+    if obsolete:
+        return stop("reconcile-pending", pending=obsolete,
+                    owners={str(i): state["tasks"][i]["actor"] for i in obsolete})
+    if not gate or gate["next"] == "intake":
+        return stop("intake", pending=state["pending"])
+    if state["pending"]:
+        return stop("resume", pending=state["pending"])
+    field = state["field"]
+    if field and field["status"] not in ("active", "core"):
+        return stop("field", field=field)
+    if gate.get("pending_choice"):
+        return stop("explain", **gate["pending_choice"])
+    if gate["need"]:
+        return inspect(gate["need"], gate["next"], reviewer_required=gate["reviewer_required"],
+                       depends=gate["completed"].values())
+    if gate["next"] != "ready":
+        return stop(gate["next"])
+    goal = gate.get("deliverable")
+    tasks, stale = state["tasks"], state["stale"]
+    defense = gate["completed"]["defense"]
+    jobs = [t for t in tasks.values() if defense in t["depends"] and t.get("guided_delivery")]
+    if goal in ("plan", "proposal"):
+        drafts = [t for t in jobs if t["need"] == goal]
+        if not drafts:
+            return inspect(goal, depends=[defense])
+        last = drafts[-1]
+        if last["status"] != "finish" or last["seq"] in stale:
+            return stop("reconcile-version", task=last["seq"])
+        seq = last["seq"]
+        target = last["result"]["source"]
+        panels = [t for t in jobs if t["need"] == "challenge" and seq in t["depends"]]
+        if not panels:
+            return inspect("challenge", "proposal-review", depends=[seq], files=[target],
+                           target=target, reviewer_required=True)
+        panel = panels[-1]
+        if panel["status"] != "finish" or panel["seq"] in stale:
+            return stop("reconcile-version", task=panel["seq"])
+        verdict = panel["result"]["panel"]
+        return stop("read-proposal", task=panel["seq"], open_issues=verdict["issues"],
+                    revision_required=verdict["verdict"] != "pass")
+    draft = state["manuscript"]
+    if goal == "paper":
+        step = empirical(tasks, jobs, defense, stale)
+        if step["required"] != "paper" or not draft:
+            return step
+        if not set(step["depends"]).issubset(tasks[draft["task"]]["depends"]):
+            return step
+        depth = tasks[draft["task"]]["result"]["depth"]
+        if depth["open"] and draft["action"] != "reconcile-version":
+            return stop("develop-chapter", revision_required=True, task=draft["task"],
+                        repairs=depth["repairs"], source=depth["source"])
+    if not draft:
+        return stop("ready")
+    if draft["next"]:
+        return inspect(draft["next"], depends=[draft["task"]], files=[draft["pdf"]],
+                       reviewer_required=True)
+    problems = [k for k, v in draft["checks"].items()
+                if v["status"] != "complete" or v.get("verdict", "pass") != "pass"]
+    return stop(draft["action"], open_issues=draft["open_issues"], check_findings=problems,
+                revision_required=bool(problems or draft["open_issues"] or draft["action"] != "read-findings"))
+
+
+def empirical(tasks, jobs, defense, stale):
+    plans = [t for t in jobs if t["need"] == "packages"]
+    if not plans:
+        return inspect("packages", depends=[defense])
+    current = plans[-1]
+    seq = current["seq"]
+    if seq in stale or current["status"] != "finish":
+        return stop("repair-packages", task=seq)
+    items = current["result"]["packages"]
+    children = [t for t in jobs if seq in t["depends"]]
+    runs = {}
+    for p in items:
+        key = p["package_id"]
+        for dep, needed in p["requires_support"].items():
+            outcomes = runs[dep]["result"]["execution"]["hypothesis_outcomes"]
+            missing = [h for h in needed if outcomes.get(h) != "supported"]
+            if missing:
+                return stop("unsupported-dependency", package=key, dependency=dep, hypotheses=missing)
+        attempts = [t for t in children if t.get("package") == p]
+        if not attempts:
+            parents = [runs[k] for k in p["blocked_by"]]
+            return inspect("execute", package=p, depends=[seq, *(t["seq"] for t in parents)],
+                           files=[p["source"], *(t["result"]["execution"]["execution_receipt"]
+                                                   for t in parents)])
+        last = attempts[-1]
+        if last["seq"] in stale or last["status"] != "finish" or not last["result"]["execution"]["eligible"]:
+            return stop("repair-execution", task=last["seq"], package=key)
+        runs[key] = last
+    # Independent terminal branches each need their own review. Include upstream evidence.
+    upstream = {k for p in items for k in p["blocked_by"]}
+    deps = [seq, *(t["seq"] for t in runs.values())]
+    receipts = [t["result"]["execution"]["execution_receipt"] for t in runs.values()]
+    reviews = []
+    for key, run in runs.items():
+        if key in upstream:
+            continue
+        target = run["result"]["execution"]["execution_receipt"]
+        panels = [t for t in children if t.get("target") == target]
+        if not panels:
+            return inspect("challenge", "result-review", depends=deps, files=receipts,
+                           target=target, reviewer_required=True)
+        panel = panels[-1]
+        if (panel["seq"] in stale or panel["status"] != "finish"
+                or panel["result"]["panel"]["verdict"] != "pass"):
+            return stop("repair-results", task=panel["seq"], target=target)
+        reviews.append(panel["seq"])
+    return inspect("paper", depends=deps + reviews, files=receipts)

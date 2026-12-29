@@ -28,6 +28,8 @@ Pin the package ID, file SHA-256, brief version, input versions, completion crit
 
 ## Claim before work
 
+Repeat [the plan check](../../primitives/research-workspace-contract/references/workpackage-gates.md#preflight-the-execution-set) against the current graph and frozen files. Use its exact `claim_id`, `source` and `source_sha256` below. Verify each `blocked_by` predecessor with the receiving package's `requires_support` IDs. A successful plan check alone grants no execution authority. On mismatch return the affected package to step 4. Leave outputs untouched until ownership is confirmed.
+
 Use the bundled claim helper, or an equivalent atomic compare-and-set primitive:
 
 ```bash

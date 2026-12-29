@@ -67,7 +67,7 @@ def load_module(name, root, stages):
     return module, hashlib.sha256(raw).hexdigest()
 
 
-def selections(args):
+def selections(args, *, keep_none=False):
     if not args.context:
         return args.module
     lines = args.context.read_text(encoding="utf-8").splitlines()
@@ -83,7 +83,7 @@ def selections(args):
             in_mission = line.strip() == "## Mission"
         if in_mission and re.match(r"^\s*[-*]\s*(Research modules|研究模組)\s*[:：]", line, re.I):
             entries.append(re.split(r"[:：]", line, maxsplit=1)[1].strip())
-    if not entries or entries == ["none"]:
+    if not entries or (entries == ["none"] and not keep_none):
         return []
     if len(entries) != 1 or not entries[0]:
         raise ValueError("ambiguous Research modules in context")
