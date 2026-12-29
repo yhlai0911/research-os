@@ -19,6 +19,45 @@ alongside the actual artifacts. A fresh intake preserves history and starts
 an empty decision chain. If a choice changes, start a new intake and retire
 affected receipts before further execution.
 
+## Preserve fixed scope
+
+At lifecycle 3 intake keep the user's exact words in the confirmed direction.
+Mark only explicit requirements, such as a topic, population, method, outlet
+or level, with one `--require` per excerpt. Keep a preference, example or
+analyst assumption open. Omit the flag when nothing is fixed.
+
+```bash
+uv run --no-project python "$ASSISTANT/scripts/dispatch.py" --root "$ROOT" --journal "$DB" \
+  --actor guide intake "journal teacher turnover using panel data" --deliverable paper \
+  --require "teacher turnover" --require "panel data"
+```
+
+When excerpts exist, include a requirements array on **every** options row
+and independently on every screen reviews row, including rejected designs.
+For each excerpt give one requirement, status and reason. This example
+documents a missing data check in a proposed study.
+
+```json
+{"requirements":[
+  {"requirement":"teacher turnover","status":"addressed","reason":"Outcome records exits from teaching, excluding transfers between schools."},
+  {"requirement":"panel data","status":"uncertain","reason":"The register has yearly totals. Stable teacher IDs remain unverified."}
+]}
+```
+
+Use addressed for a supported fit, uncertain for an unresolved dependency,
+and incompatible for a concrete conflict. Explain how the actual design,
+measurement, method and sources meet or miss the requirement. The independent
+reader checks the original request and artifacts afresh. Inspect substance
+even when a title repeats every word in the request.
+
+Only offer IDs assessed as addressed on all excerpts by both roles and
+supported by the ordinary review. Compute single_survivor after filtering.
+Discuss exclusions separately and keep those IDs out of the choice prompt.
+If no option survives, return to the relevant research stage with reasons.
+Keep the fixed scope and seek another defensible design or evidence source.
+Report any remaining infeasibility. Reopen scope as a separate intake only
+on the researcher's explicit request, carrying all still-active requirements.
+
 ## Evidence and ownership
 
 Every receipt has stage and level. After selection also carry choice. Values are substantive strings except the named lists of objects. The receipt is a compact index to inspectable work, never a replacement for reading.

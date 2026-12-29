@@ -29,6 +29,24 @@ def need_intake(text):
             and re.search(r"論文|計[畫劃]書|期刊|學刊|實證研究|thesis|dissertation|proposal|journal paper", text, re.I))
 
 
+def check_requirements(text, lifecycle, requirements):
+    """Retain the excerpts explicitly marked as fixed by the intake actor."""
+    if requirements is None or requirements == []:
+        return []
+    if lifecycle < 3 or not isinstance(requirements, list):
+        raise ValueError("use --require only on a lifecycle 3 intake")
+    parts = text.split(maxsplit=1)
+    fixed = []
+    for excerpt in requirements:
+        excerpt = excerpt.strip() if isinstance(excerpt, str) else ""
+        if not excerpt or len(parts) != 2 or excerpt not in parts[1]:
+            raise ValueError("each requirement must be a literal excerpt of the confirmed direction")
+        if excerpt in fixed:
+            raise ValueError("duplicate requirement")
+        fixed.append(excerpt)
+    return fixed
+
+
 def progress(events, tasks, stale):
     start = next((e for e in reversed(events) if e.get("op") == "intake"), None)
     if not start:
@@ -40,6 +58,8 @@ def progress(events, tasks, stale):
                  lifecycle=start.get("lifecycle", 0),
                  deliverable=start.get("deliverable"),
                  completed={}, options=[], choice=None, next="landscape", approved=False)
+    if start.get("requirements"):
+        state["requirements"] = check_requirements(start["text"], state["lifecycle"], start["requirements"])
     for e in events[start["seq"]:]:
         step = state["next"]
         if step == "choice" and e["op"] == "select":
@@ -63,7 +83,7 @@ def progress(events, tasks, stale):
             continue
         receipt = e["receipt"]
         repair = e.get("repair")
-        if step in ("screen", "defense") and receipt.get("verdict") == "revise":
+        if not repair and step in ("screen", "defense") and receipt.get("verdict") == "revise":
             repair = receipt
         if repair:
             state["revise"] = repair["return_to"]
@@ -212,8 +232,15 @@ def bind_choice(events, state, question, learner):
     ids = set(re.findall(r"[A-Za-z0-9_-]+", prompt))
     if not invitation or not ids.issuperset(state["options"]):
         raise ValueError("invite a choice listing all eligible option IDs")
-    return dict(choice_prompt=dict(intake=state["intake"], screen=question["task"], learner=learner,
-                                   options=state["options"], question=reference(question)))
+    binding = dict(intake=state["intake"], screen=question["task"], learner=learner,
+                   options=state["options"], question=reference(question))
+    if state.get("requirements"):
+        screen = next(e["receipt"] for e in events if e["op"] == "finish" and e["task"] == question["task"])
+        excluded = {row["id"] for row in screen["reviews"]} - set(state["options"])
+        if ids & excluded:
+            raise ValueError("keep ineligible IDs out of the choice invitation")
+        binding["requirements"] = state["requirements"]
+    return dict(choice_prompt=binding)
 
 
 def verify_reply(events, state, reply):
@@ -302,6 +329,21 @@ def distinct_fields(pairs):
     return doc
 
 
+def scope_issues(rows, requirements, stage):
+    """Both readers assess each excerpt independently, including for rejected options."""
+    issues = []
+    for row in rows:
+        checks = records(row, "requirements", "requirement status reason")
+        if len(checks) != len(requirements) or {c["requirement"] for c in checks} != set(requirements):
+            raise ValueError("assess every confirmed requirement exactly once for " + row["id"])
+        for check in checks:
+            if check["status"] not in ("addressed", "incompatible", "uncertain"):
+                raise ValueError("classify each requirement as addressed, incompatible or uncertain")
+            if check["status"] != "addressed":
+                issues.append(dict(check, stage=stage, id=row["id"]))
+    return issues
+
+
 def verify(path, stage, state, tasks):
     doc = json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=distinct_fields)
     require(doc, "stage level")
@@ -363,6 +405,8 @@ def verify(path, stage, state, tasks):
             if any(r[key] not in {a["id"] for a in prior(source)[field]} for r in rows):
                 raise ValueError("unknown " + key)
         require(doc, "contrast")
+        if state.get("requirements"):
+            scope_issues(rows, state["requirements"], stage)
         if rigorous:
             contrast.classify(rows)
             for option in rows:
@@ -375,15 +419,26 @@ def verify(path, stage, state, tasks):
         if {r["id"] for r in rows} != expected or any(
                 r["disposition"] not in ("offer", "return") for r in rows):
             raise ValueError("judge every target")
+        if stage == "screen" and state.get("requirements"):
+            fixed = state["requirements"]
+            issues = (scope_issues(prior("options")["options"], fixed, "options")
+                      + scope_issues(rows, fixed, stage))
+            doc["scope_issues"] = issues
+            blocked = {issue["id"] for issue in issues}
+            # Preserve submitted reviews. Apply contrast and feasibility checks to the real offers.
+            rows = [dict(r, disposition="return") if r["id"] in blocked else r for r in rows]
         eligible = [r["id"] for r in rows if r["disposition"] == "offer"]
         if doc["verdict"] == "revise":
             key = doc.get("return_to")
             if key not in state["completed"] or key == "screen":
                 raise ValueError("name the earlier stage to redo")
+        elif stage == "screen" and state.get("requirements") and not eligible and doc["verdict"] == "recommend":
+            # No endorsement is possible. Keep the failed screen for the return to research.
+            return dict(doc, eligible=[])
         elif doc["verdict"] != "recommend" or doc.get("recommendation") not in eligible:
             raise ValueError("no supported recommendation")
         if stage == "screen" and state["level"] in ADVANCED:
-            contrast.validate(prior("options"), prior("landscape"), doc)
+            contrast.validate(prior("options"), prior("landscape"), dict(doc, reviews=rows))
         if rigorous and doc["verdict"] == "recommend":
             routes = {r["id"]: r for r in prior("access")["routes"]}
             proposals = {o["id"]: o for o in prior("options")["options"]}
@@ -433,6 +488,12 @@ def verify(path, stage, state, tasks):
 
 def repair_for(stage, doc, state):
     """Keep the receipt intact, return to evidence before offering a false choice."""
+    if stage == "screen" and state.get("requirements") and not doc["eligible"]:
+        details = [f"{i['id']} ({i['stage']}) {i['requirement']} — {i['status']}: {i['reason']}"
+                   for i in doc["scope_issues"]]
+        return dict(return_to=doc["return_to"] if doc["verdict"] == "revise" else "options",
+                    reason="\n".join(["No eligible offer. Retain the confirmed requirements.",
+                                      doc["reason"], *details]))
     if state.get("protocol", 1) < 2 or state["level"] not in ADVANCED:
         return None
     if stage == "options" and contrast.shared_proxy(doc["options"]):

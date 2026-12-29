@@ -13,6 +13,8 @@ they can decide. Explain what each option changes before asking them to choose.
 For a new full commission use [project through review](references/lifecycle.md)
 first. Start an authorized blank workspace from the original request. At
 each handoff use advance under the assigned owner, including during revision.
+For a new guided paper carry fixed scope excerpts via --require at intake.
+Check them before offering options and at every later handoff.
 For a new direction follow [literature-first admission](references/admission.md).
 After intake, apply [field selection](references/field-fit.md). For a full
 commission follow [guided delivery](references/guided-delivery.md).

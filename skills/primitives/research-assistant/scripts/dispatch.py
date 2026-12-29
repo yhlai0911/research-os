@@ -202,7 +202,7 @@ def commit_event(db, event):
 
 
 def transact(db, root, op, text="", actor="", task=0, files=(), depends=(),
-             modules=None, deliverable=None, answer=None, new=False, learner=None):
+             modules=None, deliverable=None, answer=None, new=False, learner=None, requirements=None):
     db.execute("BEGIN IMMEDIATE")
     try:
         db.execute("CREATE TABLE IF NOT EXISTS journal (id INTEGER PRIMARY KEY, body TEXT NOT NULL)")
@@ -210,6 +210,8 @@ def transact(db, root, op, text="", actor="", task=0, files=(), depends=(),
         s = project(events, root)
         if learner is not None and op != "ask":
             raise ValueError("--learner is for an explicit choice question")
+        if requirements and op != "intake":
+            raise ValueError("record --require excerpts at intake")
         tasks = s["tasks"]
         step = s["frontier"]
         if (modules and op not in ("intake", "field") or answer is not None and op != "select"
@@ -283,9 +285,10 @@ def transact(db, root, op, text="", actor="", task=0, files=(), depends=(),
                     raise ValueError("resolve project initialization first")
                 deliverable = deliverable or (setup or {}).get("destination")
                 field = field_fit.bind(root, text, modules, destination=deliverable)
-                return commit_event(db, dict(e, level=level, protocol=2, field=field,
-                                             lifecycle=3 if deliverable == "paper" and (setup or level == "journal") else 0,
-                                             deliverable=deliverable))
+                version = 3 if deliverable == "paper" and (setup or level == "journal") else 0
+                fixed = admission.check_requirements(text, version, requirements)
+                return commit_event(db, dict(e, level=level, protocol=2, field=field, lifecycle=version,
+                                             requirements=fixed, deliverable=deliverable))
             if not gate:
                 raise ValueError("no active intake")
             if op == "field":
@@ -512,6 +515,7 @@ def main():
     p.add_argument("--module", action="append")
     p.add_argument("--answer")
     p.add_argument("--learner")
+    p.add_argument("--require", action="append", help="exact fixed scope excerpt at intake, repeatable")
     p.add_argument("text", nargs="?", default="")
     p.add_argument("--root", type=Path)
     p.add_argument("--journal", type=Path)
@@ -536,7 +540,7 @@ def main():
     with sqlite3.connect(a.journal, timeout=20) as db:
         op = "status" if a.op == "resume" else a.op
         result = transact(db, a.root.resolve(), op, a.text, a.actor, a.task, a.file, a.depends,
-                          a.module, a.deliverable, a.answer, a.new, a.learner)
+                          a.module, a.deliverable, a.answer, a.new, a.learner, a.require)
     if a.op == "resume":
         t = result["tasks"][a.task]
         if (t["status"] != "pending" or a.actor != t["actor"] or result["waiting"] or a.task in result["stale"]

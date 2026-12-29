@@ -25,6 +25,14 @@ an AI reading as the decision of a real journal.
    Use repeatable --file and root-relative paths. Keep the work itself.
 3. At intake record the real level, outlet and question in one command such as
    `intake "journal named outlet and learner's direction" --deliverable paper`.
+   For a new paper preserve each explicitly required scope or method verbatim
+   in the direction and repeat `--require "exact words"` once per fixed element.
+   Distinguish a requirement from a suggestion, especially with a novice.
+   If a required method cannot answer the question, research alternative
+   operational definitions before recommending a change to the commission.
+   On a revised intake carry forward all still-active requirements. At each
+   handoff, compare the result against briefing.requirements. Never report
+   work on a substitute question as completion of the original.
    Check [field selection](field-fit.md). Follow [admission](admission.md)
    through the independent design review. For the choice use
    `ask "Choose A (tradeoff) or B (tradeoff), or decline." --task SCREEN_OPEN_SEQ --learner S`.

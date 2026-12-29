@@ -22,6 +22,19 @@ def test_ambiguous_orders():
     assert d.choose("修訂完整論文再找人審一次")["action"] == "clarify"
 
 
+def test_fixed_scope_survives_new_handoffs(call):
+    fixed = ["local data", "event timing"]
+    with pytest.raises(ValueError, match="intake"):
+        call("ask", "choose?", requirements=fixed)
+    with pytest.raises(ValueError):
+        call("intake", "journal local data", requirements=fixed, deliverable="paper")
+    entry = call("intake", "journal study event timing using local data",
+                 requirements=fixed, deliverable="paper")
+    assert entry["requirements"] == fixed
+    assert call("advance", "")["briefing"]["requirements"] == fixed
+    assert call("checkpoint")["briefing"]["requirements"] == fixed
+
+
 @pytest.mark.parametrize("request_text", [
     NEW + "。可以直接開一個新的空白專案，找合法公開的資料。先不要真的投稿。你覺得我該從哪裡開始？",
     "I have never written a journal paper. Start a new project. Don't submit the paper yet."

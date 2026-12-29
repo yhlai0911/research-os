@@ -221,6 +221,7 @@ def briefing(state):
     memory["handoff"] = state["checkpoint"]
     if gate.get("lifecycle"):
         memory["lifecycle"] = gate["lifecycle"]
+        memory["requirements"] = gate.get("requirements", [])
         memory["evidence_history"] = lifecycle.transfers(state["tasks"], gate, state["stale"])
         memory["decision_record"] = [{k: d.get(k) for k in ("seq", "actor", "question", "text")}
                                      for d in state["decisions"] if d["seq"] > gate["intake"]]
