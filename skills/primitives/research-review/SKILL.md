@@ -5,6 +5,8 @@ description: "Review research as a skeptical journal panel across contribution, 
 
 # Research Review
 
+For topic, defense and manuscript review apply [level and value checks](../research-assistant/references/admission.md). Independently challenge close substitutes before design correctness. Reject cosmetic alternatives and unsupported originality.
+
 At first submission request code, source and edition registers, correction and
 sample bridges, model settings, rights, rebuild command and output fingerprints.
 Where any are unavailable record the specific scope left unverified. Challenge

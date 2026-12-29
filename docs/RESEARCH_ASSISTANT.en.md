@@ -8,7 +8,7 @@
 
 | Your situation | What to say | First useful effect |
 |---|---|---|
-| No topic | “I want to write a thesis, but I have no topic. Where should I start?” | The assistant selects `research-1-grill`; grill asks the first background or interest question before dependent topic choices. |
+| No topic | “I want to write a thesis, but I have no topic. Where should I start?” | Clarify purpose, level, interest and limits. Survey literature, challenge gaps, probe data and screen options independently. After the user chooses, `research-1-grill` narrows the question. |
 | Existing data | “Inspect this project's data provenance and feasibility before suggesting a question. Preserve the originals.” | A receiving data/design skill checks what the data can support. |
 | Existing draft | “Read the current draft and accepted design. Recommend the next repair; do not restart topic selection.” | Review/revision targets the actual gap and pinned draft. |
 | Continuation | “Continue this project from its current artifacts and handoff.” | Readback recovers decisions and unfinished gates instead of trusting an old completion claim. |

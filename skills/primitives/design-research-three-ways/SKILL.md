@@ -5,6 +5,8 @@ description: "Generate and compare three genuinely different research designs un
 
 # Design Research Three Ways
 
+For a broad direction use [direction mode](../research-assistant/references/admission.md) instead of the fixed-question procedure below. Hold constraints fixed and generate three independent questions from surveyed gaps. Compare targets, preserve rejected ideas and send the set for independent review before presenting it.
+
 Create a **contrast**, not three cosmetic variants. Hold the question and constraints fixed while changing the design's organizing logic.
 
 ## Protect the workspace contract

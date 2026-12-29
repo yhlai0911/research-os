@@ -32,7 +32,7 @@ answer or scope of delegation through all handoffs and recheck on change.
    experience only as they constrain this choice. Never dump this list on them.
 3. Summarize the proposed direction and the binding constraints. If the user
    has not already chosen it, ask them to confirm or correct the direction.
-   Then do a small factual scan of the nearest work and attainable evidence.
+   Complete [literature-first admission](../../research-assistant/references/admission.md) through independent screening.
    Verify public facts yourself. Do not demand a private file to explore a
    topic, or treat an absent upload as proof of availability.
 4. If more than one path remains, offer two or three materially different
@@ -47,7 +47,7 @@ answer or scope of delegation through all handoffs and recheck on change.
    vote. “Go on” does not select among multiple live candidates. Only explicit
    delegation of topic choice within scope permits choosing for the user.
    A request to help, a deadline or elapsed time is not approval.
-6. Only then run the full search, evidence assessment and design. At any step
+6. Deepen the search around the selected question, compare methods and defend the design. At any step
    where a choice depends on personal knowledge or rights, pause the dependent
    work, save progress when authorized and ask one question. Do not assume an
    answer, pick a convenient proxy, manufacture results or ask about optional

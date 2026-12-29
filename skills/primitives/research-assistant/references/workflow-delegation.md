@@ -7,7 +7,8 @@ The assistant chooses and transfers work; the receiving skill implements its res
 | Observed need | Receiving skill | Effect and return gate |
 |---|---|---|
 | Durable workspace absent, additive local setup authorised | `research-setup` | Create/verify only the contract; leave topic and data unresolved |
-| No topic, broad idea or unresolved research choice | `research-1-grill` | Ask the first prerequisite question; bounded accepted idea only after actual answers |
+| Broad idea or unresolved direction | [admission](admission.md) | Clarify interest and constraints, complete evidence and independent screening before asking for a topic |
+| Reviewed option selected | `research-1-grill` | Resolve remaining substantive choices |
 | Accepted idea and evidence need one research contract | `research-2-brief` | Traceable canonical brief with honest readiness |
 | Ready question lacks failure rules | `research-3-falsify` | Explicit falsifiers and kill/repair/continue rules |
 | Accepted design needs bounded executable slices | `research-4-tasks` | Read-back task graph and immutable eligible package |
@@ -38,4 +39,4 @@ Direct `$research-1-grill` and other named calls remain available. The existing 
 
 Input: “I want to write a thesis, but I have no topic. Where should I start?”
 
-The assistant identifies a no-topic request and delegates topic clarification to `research-1-grill`, establishing an empty contract first only when the actual grant permits it. The grill skill asks about the learner's background or interest before dependent topic, data or method choices. Do not prewrite a topic list or reuse an old study as a hidden answer. When the learner has not answered, preserve the question and stop the dependent branch. Nothing has become an accepted research idea yet.
+For a no-topic request clarify the learner's background or interest first. Follow admission before transferring the reviewed choice to `research-1-grill`. Do not prewrite a topic list or reuse an old study as a hidden answer. Preserve unanswered questions and stop the dependent branch.

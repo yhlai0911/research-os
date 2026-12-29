@@ -5,6 +5,8 @@ description: "Align research questions, estimands, constructs, data, models, ass
 
 # Methodology Designer
 
+Apply the [comparison contract](../research-assistant/references/admission.md) after the focused survey. Explain which rival each method can separate and why a simpler one might suffice.
+
 For full studies use the [design challenge](../research-workspace-contract/references/mission.md).
 Include a simpler comparator, rival, discriminating observation, parameter and
 effective sample budget, timing, dependence, multiplicity, sensitivity and explicit

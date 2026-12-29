@@ -5,6 +5,11 @@ description: "Verify data obtainability, timing, coverage, licensing, alignment,
 
 # Data Feasibility
 
+Before offering a topic, classify each route as verified, partial or blocked.
+Identify exclusions and what remains unchecked. For partial coverage design
+a stress test around influential records or missing texts and report which
+inference would change. Keep blocked routes visible for repair.
+
 Before estimation, whenever sampling and value repairs may coincide, require
 a frozen bridge. Preserve raw, raw restricted to matched keys, and repaired
 on exactly those keys. Record calendar, field mapping, vintage, correction

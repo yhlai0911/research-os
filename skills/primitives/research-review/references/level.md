@@ -5,6 +5,13 @@ discipline's [reporting guidance](rubrics.md), representative full texts and the
 actual call if available. Record versions, differences and unresolved access.
 These are advisory defaults, never a universal pass mark or page quota.
 
+Trace a central claim from the introduction through its closest substitute,
+method, results and conclusion. For each chapter cite the passage, strongest
+objection, consequence and test of repair. Compare the actual observable to
+the promised construct. For example, a lead-lag claim must confront common
+shocks and asynchronous measurement. A predictive test alone cannot identify
+a structural cause. Recheck the repaired version against the original issue.
+
 | Destination | Question a skeptical examiner must be able to answer |
 |---|---|
 | Note | Can I locate and reproduce the bounded observation and its limits? |

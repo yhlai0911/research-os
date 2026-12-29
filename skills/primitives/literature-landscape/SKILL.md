@@ -5,6 +5,8 @@ description: "Map a literature into theories, mechanisms, methods, data, finding
 
 # Literature Landscape
 
+Before topic offers complete the landscape in [admission](../research-assistant/references/admission.md). Revisit the chosen question in a second pass.
+
 When journal text is unavailable, follow the [edition trail](references/editions.md)
 before relying on the abstract. Send edition-specific locators, access and
 differences to citation audit, design, writing and reviewers.
