@@ -86,7 +86,9 @@ def assemble(root, go, installed, previous=None):
     draft = go("advance", actor="Writer")
     assert draft["article_step"] == "draft" and draft["skill"] == "research-writing"
     if previous:
-        assert draft["revision_draft"] == previous["seq"] and draft["unresolved"] == ["E"]
+        assert draft["revision_draft"] == previous["seq"] and draft["unresolved"] == ["C1", "E"]
+        assert draft["automatic"] and draft["revision_draft"] in draft["depends"]
+        assert "papers/v1/1-citation-audit.md" in draft["inputs"]
     finish(go, draft, *next(artifacts))
     reader = go("advance", actor="R0")
     assert reader["article_step"] == "chapters" and reader["skill"] == "research-review"
@@ -130,7 +132,8 @@ def assemble(root, go, installed, previous=None):
     finish(go, panel, report, save(folder/"panel.check.json", check), raw)
     audit = go("advance", actor="auditor")
     refs = folder/"1-citation-audit.md"
-    refs.write_text("Status: complete\nDisposition: pass\nOpen-issues: none\n"+h)
+    refs.write_text(("Status: complete\nDisposition: pass\nOpen-issues: none\n" if previous else
+                     "Status: partial\nDisposition: repair\nOpen-issues: C1, E\n")+h)
     finish(go, audit, refs)
     return writer
 

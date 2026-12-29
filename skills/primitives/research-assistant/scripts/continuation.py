@@ -328,9 +328,8 @@ def _next(state):
     if gate.get("lifecycle") and draft["action"] == "read-findings":
         if problems or draft["open_issues"]:
             # Do not automatically rewrite a rejection, missing evidence or a third failed round.
-            stopped = any(v.get("verdict") in ("reject", "blocked") or v["status"] != "complete"
-                          for v in draft["checks"].values())
-            if not stopped and sum(t.get("revision_of") is not None for t in jobs) < 2:
+            if (lifecycle.can_revise(draft["checks"])
+                    and sum(t.get("revision_of") is not None for t in jobs) < 2):
                 step = inspect("paper", "revise-paper", revision_required=True, check_findings=problems,
                                **lifecycle.revise(tasks, draft, stale))
                 if gate["level"] == "journal":

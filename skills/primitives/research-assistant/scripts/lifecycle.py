@@ -91,6 +91,25 @@ def review_ready(tasks, draft, stale):
     return {t["need"] for t in readings(tasks, draft, stale)} == {"review", "citations"}
 
 
+def can_revise(checks):
+    """A bounded repair may remove an unverified attribution. It never makes it verified."""
+    if set(checks) != {"review", "citations"}:
+        return False
+    panel, citations = checks["review"], checks["citations"]
+    if panel.get("status") != "complete" or panel.get("verdict") not in (
+            "pass", "minor-revision", "major-revision"):
+        return False
+    verdict = citations.get("verdict")
+    if citations.get("status") == "complete" and verdict == "pass":
+        return True
+    if citations.get("status") not in ("complete", "partial") or verdict != "repair":
+        return False
+    rows = citations.get("citation_issues", [])
+    return len(rows) == 1 and all(
+        k.strip().casefold() not in ("", "none", "unknown", "tbd", "-", "?")
+        for k in rows[0].split(","))
+
+
 def retired(task, stale):
     return task["status"] != "finish" or task["seq"] in stale
 

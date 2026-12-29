@@ -22,6 +22,26 @@ def test_ambiguous_orders():
     assert d.choose("修訂完整論文再找人審一次")["action"] == "clarify"
 
 
+@pytest.mark.parametrize("status,decision,issues,eligible", [
+    ("partial", "repair", ["paper-1, ref-2"], True),
+    ("complete", "repair", ["ref-2"], True),
+    ("complete", "pass", ["none"], True),
+    ("partial", "repair", ["none"], False),
+    ("partial", "repair", [], False),
+    ("partial", "repair", ["A", "B"], False),
+    ("partial", "blocked", ["ref-2"], False),
+    ("blocked", "repair", ["ref-2"], False),
+    ("complete", "unresolved", ["ref-2"], False),
+])
+def test_citation_repair_needs_named_findings_and_a_panel(status, decision, issues, eligible):
+    panel = dict(status="complete", verdict="minor-revision")
+    audit = dict(status=status, verdict=decision, citation_issues=issues)
+    assert d.lifecycle.can_revise(dict(review=panel, citations=audit)) is eligible
+    assert not d.lifecycle.can_revise(dict(citations=audit))
+    for key,value in (("status", "partial"), ("verdict", "reject"), ("verdict", "blocked")):
+        assert not d.lifecycle.can_revise(dict(review={**panel, key:value}, citations=audit))
+
+
 def test_fixed_scope_survives_new_handoffs(call):
     fixed = ["local data", "event timing"]
     with pytest.raises(ValueError, match="intake"):

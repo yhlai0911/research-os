@@ -73,7 +73,12 @@ an AI reading as the decision of a real journal.
 
 Commission separate full and citation readings of each current paper. Keep
 their findings tied to the actual PDF. Use advance for actionable repairs,
-up to two automatic cycles. Pause on blocked evidence or rejection. Explain
+up to two automatic cycles. A partial citation audit with a repair disposition
+and explicit issue IDs can commission a repair. Verify the missing material
+or remove or narrow the unsupported claim. Retain the original audit and
+recheck the actual revised version. An unresolved or blocked disposition,
+an incomplete manuscript assessment or a rejection still needs attention.
+Explain
 stopping conditions. After a final decision a separately authorized revision
 request via open is recorded as revision-request. Advance to the next draft.
 Do not pursue a passing grade by changing reviewers.
