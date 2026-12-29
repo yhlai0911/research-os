@@ -36,6 +36,11 @@ Do not force an interaction question through an empirical acquisition-to-estimat
 7. Predeclare `go`, `repair`, and `stop` thresholds for feasibility, data loss, timing, identification, signal, uncertainty, cost, and ethics.
 8. Estimate time, access, compute, human effort, and paid-resource needs. Obtain explicit authority before any purchase, submission, participant contact, or irreversible action.
 
+When a tracer uses daily market bars, apply the [market checks](../data-feasibility/references/market-data.md)
+to every eligible date and series in the authorized input before resampling.
+Save the endpoint map, affected observation IDs, original and exclusion
+estimates, and any reversal with the pilot. A narrow pilot cannot clear a larger panel.
+
 ## Design the interaction prototype
 
 1. Name one actor, task, context, and decision the prototype must inform.

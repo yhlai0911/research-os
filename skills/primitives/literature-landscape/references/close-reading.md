@@ -28,6 +28,11 @@ work and preserve the user's original question.
 
 ## Revisit the least supported sentence
 
+Use the [edition trail](editions.md) as soon as the question depends on
+an inaccessible result. Recheck it at the focused survey and before writing.
+Keep the original need visible when revising a paragraph down to a title or
+topic. A more cautious sentence does not fill the missing comparison.
+
 Before drafting, separate consulted full texts from abstracts, metadata and
 unavailable works. Compare sample labels as well as studies. Identify the
 sentence most sensitive to a missing table, definition or rival result.

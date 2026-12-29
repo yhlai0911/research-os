@@ -5,10 +5,6 @@ description: "Verify that citations exist, are primary where appropriate, and en
 
 # Citation Audit
 
-For working papers, trace each claim to the edition actually read using
-[publication families](../literature-landscape/references/editions.md).
-Keep abstract-only support provisional and flag edition drift.
-
 Test **entailment** at claim level. A real citation passes only when the cited source supports the exact scope, population, direction, timing, and strength of the sentence.
 
 ## Pin the audit target
@@ -23,6 +19,17 @@ Preserve the resolved claims registry's `schema_version`, declared `statuses`, e
 
 ## Audit every claim
 
+Reconcile the pinned inventory with the survey's [publication families](../literature-landscape/references/editions.md).
+For substantive literature claims run
+`uv run --no-project python ../literature-landscape/scripts/editions.py --register EDITIONS.csv --claims CLAIMS.json`
+from this skill with [reading notes](../literature-landscape/assets/edition-claims.json)
+in `audit` mode. Record the edition cited in the draft and any printed
+locator independently of the edition opened. Compare the prior inventory
+with `--previous PRIOR.json` for the same scope. Reopen original evidence
+for the disputed inference even when the new text only mentions the title.
+Report what was withdrawn or lost and which downstream argument still depends
+on it. Keep a genuine bibliographic lookup separate from substantive review.
+
 For each inventory item:
 
 1. Resolve the cited work and verify title, authors, venue, year, version, DOI, stable URL or archival locator, and applicable retraction or correction status. For archival evidence verify collection, shelfmark, edition, provenance and relevant page or folio.
@@ -34,11 +41,29 @@ For each inventory item:
 7. Verify quotations word-for-word and within their qualifying context.
 8. Check reference-list integrity in both directions: every in-text citation resolves, and every listed reference is used.
 
+When access fails, inspect lawful alternative versions before closing the row.
+If only a working paper is readable, attribute its evidence and locator to that
+version. Leave claims about the final text unverifiable until inspected. For
+an unresolved result, identify the missing comparison, attempted routes,
+effect on the draft and next check. Continue the unaffected rows. Recheck both
+the claim and the compiled citation after repair. The script cannot certify
+the reading, identity, entailment or completeness of the inventory.
+
 For a paper/thesis, audit the actual `.bib` entries and the compiled author-date citations, not a separately retyped reference list. Verify each entry's author order/spelling, year and version, title, venue and DOI against the publisher/DOI record or other authoritative bibliographic source; distinguish a verified absent DOI from an unverified one. A resolving DOI with mismatched metadata fails identity verification. Pin citation keys to source locators and the audited file version. Bibliographic existence is separate from claim entailment: inaccessible full text cannot support an uninspected substantive claim. Report abstract-only scope honestly. Never invent metadata, add irrelevant sources to meet a quota, or mark an audit's negative findings as repaired merely because all rows are inventoried. Use BibTeX/BibLaTeX and final compiler diagnostics to reconcile citation keys, references and locators; undefined citations/references prevent completed paper delivery.
 
 Invoke `$evidence-research` when a missing or weak claim needs a replacement source. Do not perform a broad literature landscape inside this audit.
 
 ## Write back
+
+For a dispatched manuscript check, after the first Status line add exactly
+one line \`Disposition: pass\`, \`Disposition: repair\` or \`Disposition: blocked\`
+and a line \`Open-issues: none\` or \`Open-issues: ID, ID\`. Include the current
+PDF SHA-256. Put each current evidence status in a separate plain table cell.
+An inventoried negative finding is still adverse. Mark repair for any
+unsupported live claim and blocked for uninspectable critical evidence.
+Pass only when all claims in scope are supported, limited to the text
+actually checked. Cite older audits by path and ID for historical findings.
+Verify resolutions in the revised text. Do not silently omit affected rows.
 
 Reuse the current registered audit for the same target and mode, or create `<target-id>-citation-audit.md` under the resolved reviews directory. Begin it with `Status: complete|partial|blocked`, `Updated`, mode, pinned target identity, base and packet identities when present, and scope. Include one row per in-scope material claim with its location, citation, source locator, audit status, explanation, and required repair. Update matching entries in the resolved claims registry without erasing prior provenance. Add new claim entries only when the target contains material claims not yet registered.
 

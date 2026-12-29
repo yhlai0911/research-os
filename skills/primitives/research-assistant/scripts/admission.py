@@ -86,45 +86,87 @@ def progress(events, tasks, stale):
     return state
 
 
-def learner_question(text, option, options):
-    """An unconditional sentence followed by a question about meaning."""
-    line = unicodedata.normalize("NFKC", text).strip().casefold()
-    match = re.fullmatch(r"(我(?:要)?選(?:擇)?|我決定選|i (?:choose|pick|select))\s*(?:方案\s*)?"
-                         + re.escape(option.casefold()) + r"[。.！!]\s*(.+\?)", line, re.S)
+# Fold only the decision vocabulary. Keep the journal's original spelling intact.
+CHOICE_VARIANTS = str.maketrans("选择决题个换为变别还过确没暂说虑于话释义读么请吗问犹弃错项计较会这销废误继续进执当",
+                                "選擇決題個換為變別還過確沒暫說慮於話釋義讀麼請嗎問猶棄錯項計較會這銷廢誤繼續進執當")
+
+# A stop or correction anywhere in the reply overrides even a clear first sentence.
+WITHDRAWAL = re.compile(
+    r"取消|撤[回銷消]|收回|作廢|不算|放棄|反悔|算了|忽略|當我沒說|不用了"
+    r"|[選按打說填弄]錯|錯了|誤[選按]|先別|別(?:再)?(?:做|繼續|進行|執行)|暫|等等|等一下"
+    r"|先停|停(?:下|一停|住|手)|停止(?:執行|進行|[。,.!]|$)|(?:^|[。,.!]|請|給我|立即|立刻)\s*停(?:止|[。,.!]|$)"
+    r"|\b(?:withdraw|revoke|cancel|rescind|retract|undo|disregard|ignore|scratch that|forget (?:it|that)"
+    r"|take (?:it|that) back|never ?mind|mistake|accidentally|by accident|wrong (?:choice|option|one)"
+    r"|typo|wait|stop|halt|pause|hold (?:on|off|it|up)|on hold)\b")
+
+# Look for changes to the decision, not changes in the phenomenon being studied.
+RECONSIDER = re.compile(
+    r"改(?:成|做|為|變主意|口)|(?:改|換)(?:成)?(?:一?個)?(?:主?題|方向|方案|研究|別|另|其他)"
+    r"|(?:我|再|改|重|另|不|才|想|要|或)選|選(?:擇)?(?:另|別|其他)|想換|或(?:是|者|另|其他|別)"
+    r"|猶豫|再想|先不|不(?:要|想|是|行|做|[,!。])"
+    r"|不.{0,4}確定|沒.{0,3}(?:想好|想清楚|決定)|不一定|不過|可是|但是|但我|還是|再(?:做)?決定|再說"
+    r"|保留|前提|取決於|考慮|除非|只要|要是|的話|才(?:會|要|做|行|可以)"
+    r"|\b(?:(?:chang(?:e[ds]?|ing)|switch(?:ing)?) (?:my |the )?(?:mind|topics?|choice|decision|to)"
+    r"|(?:another|different|other) (?:topic|option|direction)|choose|pick|select|instead"
+    r"|unsure|reconsider|maybe|unless|but|never|no|depends? on|decide later|only if|provided that"
+    r"|as long as|on second thought|(?:not|don['’]t)(?! care about))\b")
+QUESTION = re.compile(
+    r"\?|嗎|呢|請(?:問|解釋|說明)|什麼意思|是什麼|什麼是|怎麼|如何"
+    r"|^\s*(?:what|how|which|why|can|could|would|should|is|are|do|does|please (?:explain|define))\b")
+MEANING = re.compile(
+    r"是指|什麼意思|什麼是|是什麼|看出什麼|解釋|說明|(?:怎麼|如何)(?:計?算|衡量|定義|理解|解讀|比較|看出)"
+    r"|\b(?:what (?:is|are)|what (?:does|do) .+ mean|explain|define"
+    r"|how (?:is|are|do|does) .*(?:measur|calculat|defin|interpret|compar|work)\w*)\b")
+
+
+def mentions_option(rest, options):
+    """Check all reviewed codes, including alternatives returned for revision."""
+    # Ignore a lowercase English article within prose, but keep "option a" and "a is ...".
+    rest = re.sub(r"(?<=[a-z] )(?<!\boption )(?<!\bor )(?<!\band )a(?= (?!is\b|was\b)[a-z])", "", rest)
+    return any(re.search(r"(?<![a-z0-9])" + re.escape(k) + r"(?![a-z0-9])", rest, re.I)
+               for k in options)
+
+
+def choice_action(text, option, options):
+    """Classify the same complete reply for both selection and explanation."""
+    answer = unicodedata.normalize("NFKC", text).strip().translate(CHOICE_VARIANTS)
+    if option not in options or option.casefold() in ("continue", "yes", "ok", "no"):
+        return None
+    match = re.fullmatch(
+        r"((?:我(?:要|決定)?選(?:擇)?|i (?:choose|pick|select)\b)\s*(?:(?:方案|option\b)\s*)?)?"
+        + re.escape(option) + r"(?:\s*方案)?(?:([。.,!])\s*(.*))?", answer, re.S | re.I)
     if not match:
-        return False
-    rest = match[2]
-    if re.search(r"改|換|取消|選|不.{0,4}確定|沒.{0,3}想好|不過|可是|但是|反悔|猶豫|再想|先不|不要|暫"
-                 r"|等等|等一下|還是|算了|保留|撤回|再決定|再說|不一定|前提|取決於|考慮|如果.{0,10}才"
-                 r"|\b(?:change|instead|cancel|wait|choose|switch|unsure|reconsider|maybe|unless|but|if|not)\b", rest):
-        return False
-    if any(re.search(r"(?<![a-z0-9])" + re.escape(k.casefold()) + r"(?![a-z0-9])", rest)
-           for k in options):
-        return False
-    return bool(re.search(r"是指|什麼|意思|怎麼|如何|為何|解釋|what does|mean\b|how (?:is|do)", rest))
+        return None
+    declaration, separator, rest = match.groups()
+    if not rest:
+        return "select"
+    if mentions_option(rest, options):
+        return None
+    rest = rest.casefold()
+    # A complete decision sentence can precede an example or a reason in any order.
+    independent = declaration and separator != ","
+    if not independent and not re.match(r"因為|理由|我(?:比較)?(?:好奇|想知道|想了解|想看)|because\b", rest):
+        return None
+    if not re.search(r"\w", rest) or WITHDRAWAL.search(rest) or RECONSIDER.search(rest):
+        return None
+    action = "select"
+    for sentence in re.split(r"(?<=[。.!?])|\n", rest):
+        if QUESTION.search(sentence):
+            if (not independent or not MEANING.search(sentence)
+                    or re.search(r"選項|方案|我的選擇|\b(?:choice|option|decision|topic)\b", sentence)):
+                return None
+            action = "explain"
+        elif re.search(r"如果|假如|若|(?<!wonder )\bif\b", sentence):
+            return None
+    return action
+
+
+def learner_question(text, option, options):
+    return choice_action(text, option, options) == "explain"
 
 
 def explicit_choice(text, option, options):
-    """Recognize an affirmative selection. Ambiguity stays a conversation."""
-    answer = unicodedata.normalize("NFKC", text).strip().casefold()
-    if option.casefold() in ("continue", "yes", "ok"):
-        return False
-    code = re.escape(option.casefold())
-    match = re.fullmatch(
-        rf"(?:(?:我(?:要)?選(?:擇)?|我決定選|i (?:choose|pick|select))\s*(?:方案\s*)?)?"
-        rf"{code}(?:\s*方案)?(?:[。.,!]\s*(.*))?", answer, flags=re.S)
-    if not match:
-        return False
-    reason = match[1]
-    if not reason:
-        return True
-    if not re.match(r"因為|理由|我(?:比較)?(?:好奇|想知道|想了解|想看)|because\b", reason):
-        return False
-    if re.search(r"先不|暫|等一下|等等|如果|但是|但我|不.{0,4}確定|沒.{0,3}想好|更改|改選|取消|還是選|[?]"
-                 r"|\b(?:if|but|cancel|instead|maybe|wait)\b", reason):
-        return False
-    return not any(re.search(r"(?<![a-z0-9])" + re.escape(k.casefold()) +
-                             r"(?![a-z0-9])", reason) for k in options)
+    return choice_action(text, option, options) == "select"
 
 
 def check_choice(events, state, reply, option, answer=None):
@@ -147,7 +189,8 @@ def check_choice(events, state, reply, option, answer=None):
         if answer.strip().casefold() in {option.casefold(), "ok", "done", "已說明", "已解釋"}:
             raise ValueError("record the actual explanation")
         return
-    if answer is not None or not explicit_choice(responses[reply]["text"], option, state["options"]):
+    reviewed = [r["id"] for r in record["receipt"]["reviews"]]
+    if answer is not None or not explicit_choice(responses[reply]["text"], option, reviewed):
         raise ValueError("confirm the exact option ID before selection")
 
 

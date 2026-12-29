@@ -5,6 +5,11 @@ description: Claim and execute one eligible research workpackage with bounded au
 
 # Step 5 - Run a Task
 
+For daily OHLC series run [market checks](../../primitives/data-feasibility/references/market-data.md)
+on the complete permitted data before aggregation. Bind anomalies to actual
+observations and compare the refit under the same estimator. Preserve the
+report and residual limitations with the sealed work.
+
 Before fitting any design affected by both selection and value repairs, require
 [matched-sample evidence](../../primitives/data-feasibility/SKILL.md) for input
 and effective estimation keys. Document why any missing contrast is infeasible.

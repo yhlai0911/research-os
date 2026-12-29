@@ -1,0 +1,41 @@
+{
+  "mode": "survey",
+  "project": "<stable project ID>",
+  "scope": "<fixed question and comparison boundaries>",
+  "version": "<immutable map or draft revision ID or SHA-256>",
+  "needs": {
+    "C1": {
+      "family": "<work family ID>",
+      "question": "<exact proposition at stake>",
+      "target": "<exact design decision or verbatim sentence with location>",
+      "basis": "table"
+    }
+  },
+  "readings": {
+    "C1": {
+      "edition": "<series, number and revision ID in editions.csv>",
+      "url": "<stable URL of that edition>",
+      "checked_at": "YYYY-MM-DD",
+      "part": "table",
+      "locator": "<printed page, table and panel>",
+      "table": "<table identifier as written in locator>",
+      "row": "<row label>",
+      "column": "<column and specification>",
+      "finding": "<result including units and uncertainty>",
+      "contrast": "<sample, comparison and timing>",
+      "challenge": "<qualifying note, rival reading or adjacent result>",
+      "decision": "retain",
+      "consequence": "<what changes in this sentence or design>"
+    }
+  },
+  "alternatives": [
+    {
+      "family": "<work family ID>",
+      "source": "<actual author site, repository or index>",
+      "date": "YYYY-MM-DD",
+      "query": "<public terms or link followed>",
+      "locator": "<stable location or local search log entry>",
+      "result": "<edition ID found, rejection, access condition or unresolved lead>"
+    }
+  ]
+}

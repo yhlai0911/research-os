@@ -11,6 +11,10 @@ At first submission request code, source and edition registers, correction and
 sample bridges, model settings, rights, rebuild command and output fingerprints.
 Where any are unavailable record the specific scope left unverified. Challenge
 selection versus substitution separately and verify working-paper attribution.
+For pivotal citations check [edition-specific claims](../literature-landscape/references/editions.md)
+against the actual passages. A title can identify a question but cannot
+establish a result. For OHLC evidence verify [market diagnostics](../data-feasibility/references/market-data.md)
+against the complete observed dates and estimation sample.
 
 For degree or independent review use [academic calibration](references/level.md)
 and the [original-question challenge](../research-workspace-contract/references/mission.md).

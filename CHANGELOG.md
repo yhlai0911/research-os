@@ -2,6 +2,18 @@
 
 All notable changes to Research OS are recorded here.
 
+## Unreleased
+
+- Recover guided missions from a single live journal, with a writer's
+  version-specific readback after review. Retain failed attempts and link
+  proven retries in standalone traces without rewriting history.
+- Interpret explicit novice choices with examples, preserve their original
+  wording and distinguish clarification from authorization.
+- Check daily market panels, compare comparable quotes across sources,
+  map flagged endpoints to exposed observations and retest conclusions.
+- Bind literature claims to inspected editions and locations from the
+  initial survey through revision and citation review.
+
 ## 2.0.0
 
 Breaking: every user-invoked orchestrator was renamed. See [`docs/MIGRATION-v2.md`](docs/MIGRATION-v2.md) for the full mapping and upgrade steps. Workspace format is unchanged and existing `.research/` projects need no migration.
