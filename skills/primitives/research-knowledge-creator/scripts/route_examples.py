@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 import runpy
 
-HOME = Path(__file__).resolve().parents[1] / "skills/primitives/research-knowledge-creator/scripts"
+HOME = Path(__file__).resolve().parent
 read = runpy.run_path(str(HOME / "materials.py"))["read_material"]
 recall = runpy.run_path(str(HOME / "recall.py"))["recall"]
 history = runpy.run_path(str(HOME / "library.py"))["history"]

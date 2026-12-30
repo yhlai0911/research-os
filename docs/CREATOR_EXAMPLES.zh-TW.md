@@ -8,10 +8,10 @@
 
 ## 維護者可重播的流程
 
-1. 在原始碼目錄以 `uv run python scripts/route_examples.py ROOT PAPER ...` 逐篇試配。只用開頭文字提出候選，不依最近一次對話寫入。遇到同作品不同版本、不同學派或不同用途要回讀再決定。
+1. 在原始碼目錄以 `uv run python skills/primitives/research-knowledge-creator/scripts/route_examples.py ROOT PAPER ...` 逐篇試配。只用開頭文字提出候選，不依最近一次對話寫入。遇到同作品不同版本、不同學派或不同用途要回讀再決定。
 2. 在 Creator 的 scripts 目錄執行 `library.py intake ROOT SETTINGS PAPER ...`。SETTINGS 用 assets/build.json 的規格，將經確認的同組論文一起送入。以 `library.py check ROOT ID` 查看修訂數與最新摘要。每次保留摘要到獨立可信位置，鏈結本身無法偵測末版被刪或整庫改寫。
 3. 用 studio 重新核對精確段落與版本，寫下支持、相反結果、未解限制。重複出現不能證明有效。方法包需檢查輸入、反例和可重做的判準。估計程式需另行驗證。每次換版都要重新查權利及複核。
-4. 按應用規格 validate、archive 後，由獨立讀者檢查同一 ZIP。審查 JSON 使用字串欄位 sha256、author、reviewer、terms（授權文字）、purpose、limits、source、positive、near_miss、missing、retest、rights（share）、decision（pass）。`library.py card BUNDLE ZIP REVIEW > card.json` 只接收 studio 的純文字包。卡片紀錄的是聲明，驗證者身分、授權真實性、論文品質需另行確認。
+4. 按應用規格 validate、archive 後，由獨立讀者檢查同一 ZIP。審查 JSON 使用字串欄位 sha256、author、reviewer、terms（與套件逐字相符的授權行）、purpose、limits、source、positive、near_miss、missing、retest、rights（share）、decision（pass）。`library.py card BUNDLE ZIP REVIEW > card.json` 只接收 studio 的純文字包。卡片紀錄的是聲明，驗證者身分、授權真實性、論文品質需另行確認。
 5. `uv run python scripts/preview_card.py card.json preview.html` 產生離線單頁。交給對方的檔案限經檢查的 ZIP、卡片與預覽頁。勿傳私人資料庫、來源 PDF、工作台紀錄或未獲授權的內容。依應用安裝文件完成驗證、試裝、正式安裝、重驗與新專案觸發測試。
 
 ## 準備材料

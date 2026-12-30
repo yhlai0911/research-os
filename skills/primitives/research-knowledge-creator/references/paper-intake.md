@@ -4,7 +4,8 @@ Never ask users to memorize package names. Keep each private studio workspace
 under PROJECT/.research-creator/ID with its settings.json and versioned source
 maps. Run scripts/recall.py PROJECT TEXT with the request and verified subject
 terms from new materials. Use an explicitly selected private library root
-across projects. Run recall per work, never on the concatenated batch.
+across projects. Run scripts/route_examples.py ROOT PAPER ... per batch.
+Verify each suggested match before intake.
 Continuation, one old draft and recency alone are insufficient. Also check
 the active conversation, existing studio directories and installed catalog.
 If one consistent match exists, summarize its purpose and prepare a separate

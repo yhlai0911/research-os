@@ -104,6 +104,8 @@ def test_generic_core_composes_domain_and_method(tmp_path):
     assert bind(TOPIC, ["none"])["status"] == "conflict"
     assert bind(TOPIC, ["finance-social-science"])["modules"] == field["modules"]
     assert bind("ACD")["modules"] == ["econometrics"]
+    for term in ("ECM-VAR", "VECM", "VAR-ECM", "向量誤差修正"):
+        assert bind(term)["specialists"]["econometrics"] == ["time-series"]
     assert bind("MACD")["status"] == "core"
     assert bind("一般統計")["specialists"] == {"econometrics": ["statistics"]}
     assert api["missing_for"](bind("教育心理"), "時間序列分析") == ["econometrics"]

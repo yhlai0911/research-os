@@ -90,6 +90,9 @@ def card(bundle, archive, review):
                 z.read(k) != p.read_bytes() for k, p in files.items()):
             raise ValueError("require exact reviewed text bundle")
     spec = json.loads(files["catalog.yaml"].read_text())
+    skill = files.get("skills/orchestrators/research-" + spec["profile"] + "/SKILL.md")
+    if not skill or report["terms"] not in skill.read_text(encoding="utf8").splitlines():
+        raise ValueError("review must reproduce the package license line")
     return dict(profile=spec["profile"], version=spec["version"], review=report,
                 publication_authorized=False)
 

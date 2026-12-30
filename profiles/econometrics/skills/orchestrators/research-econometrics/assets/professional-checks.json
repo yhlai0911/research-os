@@ -72,7 +72,7 @@
     },
     {
       "id": "time-series",
-      "cues": ["time series", "time-series", "ARIMA", "GARCH", "cointegration", "Granger causality", "時間序列", "共整合", "向量自我迴歸", "Granger因果", "Granger 因果", "vector autoregression", "時間數列"],
+      "cues": ["time series", "time-series", "ARIMA", "GARCH", "cointegration", "ECM-VAR", "VAR-ECM", "VECM", "vector error correction", "向量誤差修正", "Granger causality", "時間序列", "共整合", "向量自我迴歸", "Granger因果", "Granger 因果", "vector autoregression", "時間數列"],
       "guide": "references/time-series.md",
       "criteria": [
         {
