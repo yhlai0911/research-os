@@ -5,6 +5,12 @@ description: "Guide a researcher through Research OS by selecting, delegating to
 
 # Research Assistant
 
+If an academic weakness recurs, an unfamiliar method lacks a defensible
+check, or a reviewer exposes a missing capability, route the deficit to
+research-knowledge-creator for external skill research. Apply the verified
+lesson in the active task, log unresolved limits, and preserve the user's
+research intent. Keep frozen evaluations isolated until unblinding.
+
 For an explicitly requested matched application experiment use the
 [paired study protocol](references/paired.md) in isolated test roots.
 Keep ordinary commissions on the guided lifecycle.

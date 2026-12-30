@@ -5,6 +5,14 @@ description: "Align research questions, estimands, constructs, data, models, ass
 
 # Methodology Designer
 
+Start from the intended inference. Name the independent unit and dependence
+structure before choosing a test. Specify the smallest meaningful change in
+natural units where justified, its practical implication and what uncertainty
+would leave undecided. Do not invent a threshold. A diagnostic p-value alone
+does not choose a model. Compare the prespecified analysis with a justified
+alternative on common support, then vary support separately. Mark exploratory
+changes and identify which conclusion each change can overturn.
+
 Before estimating, translate active disciplinary guidance into concrete
 failure tests. Define estimand, observations, transformations, timing,
 derivation, identifying assumptions, counterexample, independent calculation

@@ -1,5 +1,22 @@
 # 可選學術寫作能力包
 
+## 從外部技能改善既有能力
+
+計量包新增 [差異估計工具](../profiles/econometrics/skills/orchestrators/research-econometrics/scripts/contrast.py) 與[使用例](../profiles/econometrics/skills/orchestrators/research-econometrics/references/writing.md)。依 [Gelman 與 Stern（2006）](https://doi.org/10.1198/000313006X152649) 的比較原則，先估兩者之差，再考慮聯合不確定性。若兩組估計共享樣本且沒有共變異數，僅提供點差。
+
+遇到重複退修、陌生方法或領域包缺少判斷依據，先區分缺資料、技能未啟動及能力不足。能力不足時由 Research Knowledge Creator 主動搜尋公開技能，查對原始方法與授權，保留原始失敗案例、反例和跨題測試。詳見 [操作指引](../skills/primitives/research-knowledge-creator/references/external-practice.md)。研究進行中不更換盲測條件。查不到全文仍需限縮主張。
+
+下列 K-Dense Scientific Agent Skills 的技能檔均標示 MIT，見[授權](https://github.com/K-Dense-AI/scientific-agent-skills/blob/main/LICENSE.md)。只參考公開流程，採 Research OS 自行撰寫的指引和檢查程式。括號為查閱時的 Git blob 短碼。
+
+| 參考技能與位置 | 導入的判斷 | 執行位置 |
+|---|---|---|
+| [Scientific Writing](https://github.com/K-Dense-AI/scientific-agent-skills/blob/main/skills/scientific-writing/SKILL.md) Workflow 4–7（446993fcd4） | 先組織證據，再反查每段推論和方法結果對應 | research-writing |
+| [Literature Review](https://github.com/K-Dense-AI/scientific-agent-skills/blob/main/skills/literature-review/SKILL.md) Core Workflow（5178dce641） | 按可比較的研究問題綜合，避免重複計入同一樣本 | literature-landscape |
+| [Statistical Analysis](https://github.com/K-Dense-AI/scientific-agent-skills/blob/main/skills/statistical-analysis/SKILL.md) Analysis Workflow（4ea7453a12） | 先判定觀察單位與依賴性，再考慮假設、效果量及不確定性 | methodology-designer |
+| [Scientific Critical Thinking](https://github.com/K-Dense-AI/scientific-agent-skills/blob/main/skills/scientific-critical-thinking/SKILL.md) Appraisal Workflow（2a2fc151b5） | 區分未報告與未執行，檢查反例是否改變結論 | research-review |
+
+寫作參考 [Mensh 與 Kording，2017，規則 1、3、8、9](https://doi.org/10.1371/journal.pcbi.1005619)。證據綜合參考 [Cochrane Handbook 第 12 章 §12.2.2.1](https://www.cochrane.org/authors/handbooks-and-manuals/handbook/current/chapter-12#section-12-2-2-1)，採用其對顯著性票數的警示。各領域的分析規格仍由適用的方法文獻及領域包決定。
+
 核心保留共通的研究規劃、證據、撰寫及退修流程。安裝核心後，按研究問題和方法搭配下列原生應用。在儲存庫根目錄用同一個目標目錄執行。
 
 ```bash

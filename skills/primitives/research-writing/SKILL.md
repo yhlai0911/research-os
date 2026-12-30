@@ -5,6 +5,13 @@ description: "Write and revise evidence-led academic prose as a cumulative argum
 
 # Research Writing
 
+For substantive drafting and revision, use the
+[argument revision exercise](references/argument-revision.md). Build the
+evidence outline before composing. Reverse-outline the actual prose after
+drafting. If a paragraph can disappear without changing the inference,
+merge or replace it. If an inference requires an unstated premise,
+recover the evidence, derive it or narrow the conclusion.
+
 Before each subsection reopen synthesis.json, burdens.json, challenges.json
 when present, plus the entire prior manuscript. State the prior inference
 at risk. Develop the strongest opposing case, the actual evidence, the

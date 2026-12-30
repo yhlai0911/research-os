@@ -5,6 +5,14 @@ description: "Map a literature into theories, mechanisms, methods, data, finding
 
 # Literature Landscape
 
+Before writing a synthesis, align each study's unit, comparison, outcome
+definition, horizon, design and uncertainty. Separate incomparable questions
+and repeated estimates from one sample. Explain disagreement by changing
+one assumption at a time. Never infer consensus by tallying significant
+results. State what observation would distinguish explanations and why the
+current study can supply it. For interpretive work compare source selection,
+historical position and competing readings instead of forcing effect sizes.
+
 Organize by competing explanations, not author lists. Follow citations,
 alternate terms and working versions. Compare variables, timing, sample,
 identification and conclusions side by side. Explain apparent conflicts

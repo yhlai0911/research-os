@@ -5,6 +5,14 @@ description: "Review research as a skeptical journal panel across contribution, 
 
 # Research Review
 
+When a return exposes missing expertise, identify the failed inference,
+the smallest counterexample and the skill that owns the decision. Route
+these to research-knowledge-creator for external comparison. A frozen
+experiment queues this after unblinding. Recheck the original and a transfer
+case before recommending adoption. Distinguish unreported procedures from
+evidence of absence. Test whether the argument survives its most plausible
+alternative, including the abstract, captions and closing recommendation.
+
 Where available inspect synthesis.json, burdens.json, challenges.json and
 the version's audit. Reconstruct the nearest comparison, try defeating the
 contribution, look for missing questions that the author's plan concealed,

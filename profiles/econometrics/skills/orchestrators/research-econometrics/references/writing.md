@@ -12,6 +12,24 @@ Object → data-generating assumptions → derivation → estimation and inferen
 
 ## Return test
 
+For two estimates do not infer a difference from unlike significance
+labels. Confirm the estimands, scale, orientation and comparison first.
+Use `python scripts/contrast.py` from this pack with JSON on stdin.
+Example (synthetic paired estimates):
+
+```json
+{"first":2,"second":2,"se_first":0.5,"se_second":2,"compatible":true,
+ "covariance":0.25,"covariance_basis":"synthetic joint model"}
+```
+
+The difference is zero despite different precision. Omit covariance when
+unknown. Never assume independence for overlapping windows. For dependent
+data estimate a joint covariance with a defensible dependence model or
+refit both estimates in the same resamples, preserving the sampling unit.
+Report the contrast's uncertainty under the chosen reference distribution.
+The calculator does not choose that distribution or establish causality.
+See Gelman and Stern (2006), https://doi.org/10.1198/000313006X152649.
+
 Independently reconstruct the design matrix and time indices at boundary
 orders, including zero lagged differences when applicable. For cointegration
 residualize changes and lagged levels under the same deterministic terms

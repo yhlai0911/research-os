@@ -5,6 +5,12 @@ description: "Create, revise, test or prepare a reusable Research OS domain, met
 
 # Research Knowledge Creator
 
+On an unfamiliar technique, repeated weak section, or review finding
+attributable to a missing decision rule, proactively search public skills
+and authoritative methods guidance using [external practice](references/external-practice.md).
+Do this before asking the novice for a technical solution. Return the
+verified procedure, counterexample and reopening test to the owning skill.
+
 For a professional pack require a worked [practicum](references/practicum.md).
 Keep incomplete material as a private candidate, never describe a successful
 trigger check alone as proof of professional competence.
