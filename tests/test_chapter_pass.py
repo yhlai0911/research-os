@@ -52,3 +52,23 @@ def test_case():
     with pytest.raises(ValueError,match="approved"):
         fn(data,[{"url":"other"}])
     assert len(fn(data,[{"url":"source"}])) == 11
+
+
+def test_prior_decision_reopens():
+    audit=runpy.run_path(str(base/"research-writing/scripts/lineage.py"))["audit"]
+    old=dict(question="original",method="whole sample")
+    new=dict(question="original",method="restricted sample")
+    item=dict(id="m1",section="method",before="whole sample",question="which rows?",
+              depends=["question"],test="recount",decision="revise",
+              after="restricted sample",reason="verified eligibility")
+    def check():
+        return audit(old,new,[item],"author","reader")
+    first=check()
+    assert first["unresolved"]==["m1"]
+    item["review"]=dict(reader="reader",basis=first["items"][0]["basis"],
+                        verdict="confirmed",result="rows agree")
+    assert not check()["unresolved"]
+    new["question"]="different population"
+    assert check()["items"][0]["status"]=="reopened"
+    with pytest.raises(ValueError):
+        audit(old,new,[item],"author","AUTHOR")

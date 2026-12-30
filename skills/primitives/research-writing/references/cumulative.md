@@ -30,3 +30,25 @@ and add --base draft-book to every command with the independent review.md in cwd
    Run verify --target draft.tex. Repeat for revision-book and main.tex. Attach
    passages, logs, prior versions and unresolved issues for independent review.
    Checks verify textual bindings only. No word count or receipt can confer merit.
+
+## Trace decisions across versions
+
+Before editing, inventory original user questions, unresolved criticisms and
+protected decisions (population, unit, eligibility, estimand, primary outcome,
+evidence access and limits). Keep separate IDs for changes with different
+reopening tests. Record the version that introduced each change. Distinguish
+user decisions from reviewer suggestions. Do not silently promote a proposed
+analysis to an observed finding. Independently challenge the changed version
+and inspect all untouched sections affected by its assumptions. Recheck the
+abstract, captions and conclusion after convergence.
+
+Use `python lineage.py draft-book revision-book register.json` on comparable
+section folders. Input contains author, reader and items. Each item requires
+id, section, before (verbatim), question, test and depends (other section
+names). The author supplies decision (revise, retain or withdraw), after (new
+passage including any stated withdrawal) and reason. Keep the first audit
+unchanged. A separate reader can add review with reader, result, verdict
+(confirmed or return) and basis from that audit. Never regenerate a prior
+review's basis on the author's behalf. A changed dependency reopens it.
+Report unresolved IDs to the user even when the PDF builds. Manual judgement
+is needed to verify the register is complete and decide whether to proceed.
