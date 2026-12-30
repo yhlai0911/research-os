@@ -13,6 +13,7 @@ from topic_flow import CUE, begin, respond
 import admission
 import commission
 import professional
+import scholarship
 import continuation
 import field_fit
 import handoff_state
@@ -507,6 +508,8 @@ def transact(db, root, op, text="", actor="", task=0, files=(), depends=(),
             path = instruction(r["skill"])
             # Reading the installed text is distinct from invocation by a native host.
             text_sha = digest(path)
+            if policy := scholarship.contract(dict(e, need=r["need"])):
+                e["scholarship"] = policy
             e.update(skill=r["skill"], mode=r["mode"], need=r["need"], inputs=hashes,
                      instruction=text_sha, depends=list(depends), handoff=r["return"],
                      trigger="new-project" if e.get("bootstrap") else
@@ -567,6 +570,14 @@ def transact(db, root, op, text="", actor="", task=0, files=(), depends=(),
                     depth = tasks[t["checking"]]["result"]["depth"]
                     if e["finding"]["target_sha256"] != depth["target_sha256"]:
                         raise ValueError("review the manuscript source used for the chapter map")
+                if assessment := scholarship.verify(root, t, hashes):
+                    if any(row["decision"] == "return" for row in assessment.values()):
+                        if t.get("professional_for") and e["professional"].get("recommendation") not in (
+                                "major-revision", "reject", "insufficient-evidence"):
+                            raise ValueError("professional return requires a substantive revision or worse")
+                        if t.get("stage") == "defense" and not e.get("repair"):
+                            raise ValueError("use the defense repair disposition for a return")
+                    e["scholarship"] = assessment
                 e.update(files=hashes, interface="followthrough")
         elif op not in ("remember", "ask"):
             raise ValueError("unknown operation")

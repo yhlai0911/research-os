@@ -5,6 +5,15 @@ description: "Map a literature into theories, mechanisms, methods, data, finding
 
 # Literature Landscape
 
+Build a claim-level comparison before recommending a topic. Trace the defining
+work and corrections, the closest empirical implementation, opposing evidence
+and a credible rival. For each, identify the exact passage, unit, assumption,
+result, limitation and what decision it changes here. Distinguish author
+evidence from your inference. Document unavailable originals and remaining
+search routes. A missing paper is not a gap. State the strongest existing
+answer, then a discriminating observation that could overturn the proposed
+increment. Reject a gap supported solely by geography, date or a new tool.
+
 Before topic offers complete the landscape in [admission](../research-assistant/references/admission.md). Revisit the chosen question in a second pass.
 
 When the request names a method or model, start with its definition and

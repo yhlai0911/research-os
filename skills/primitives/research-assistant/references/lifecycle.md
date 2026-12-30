@@ -1,5 +1,8 @@
 # Run a new commission
 
+At every open or resume follow [scholarly evidence and returns](scholarship.md)
+before finishing. Read scholarship.guidance and the actual application content.
+
 The assistant handles dispatch. The researcher speaks naturally. Use this
 sequence for a new full commission. It specializes [guided delivery](guided-delivery.md)
 and [dispatch](dispatch.md). Continue older journals under their original rules.

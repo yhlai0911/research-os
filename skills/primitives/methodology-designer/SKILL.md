@@ -5,6 +5,17 @@ description: "Align research questions, estimands, constructs, data, models, ass
 
 # Methodology Designer
 
+Before fixing a procedure, write the strongest rival explanation and the
+observation that separates it from the proposed interpretation. Trace each
+construct to its measurement, sampling unit, transformation, procedure,
+uncertainty and stopping condition. For formal methods specify every
+relationship and restriction, the estimable form, parameter interpretation
+and an implementation crosswalk. For interpretive work expose selection,
+coding, negative cases and the inferential leap. Use the installed method
+application to choose diagnostics. Compare a defensible alternative using
+the same evidence base. A failed necessary condition reopens the design.
+Do not preserve the method name by quietly substituting a weaker question.
+
 For lifecycle 3 papers plan [empirical checks and responses](../../orchestrators/research-5-run/references/empirical.md)
 before execution. On `empirical-repair`, read the measured issues and frozen
 receipt first. Return one versioned `*-repair.json` with fresh linked evidence,

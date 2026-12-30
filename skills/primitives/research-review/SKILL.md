@@ -5,6 +5,16 @@ description: "Review research as a skeptical journal panel across contribution, 
 
 # Research Review
 
+Read the manuscript unaided first. Restate the question and reconstruct
+the main method and result from its pages. List what only the code reveals.
+Try to defeat the main interpretation using the closest competing study,
+a defensible alternative and at least one adverse observation. Map defects
+to owner, location, affected claims, minimum repair and a falsifiable recheck.
+Distinguish a failed prerequisite from a cosmetic omission. Do not clear a
+critical defect because files match or a limitation was disclosed. A delta
+review closes only the reviewed change. Keep prior objections in the handoff.
+Follow [return rules](../research-assistant/references/scholarship.md).
+
 For an assigned final journal editor, follow the [fresh editorial reading](references/editor.md)
 before opening a manuscript or prior opinions. Freeze the original-question
 tests using the [blind criteria](assets/editor-blind.json), then use

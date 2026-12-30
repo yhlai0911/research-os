@@ -1,5 +1,15 @@
 # From informal material to a local application
 
+Build one transferable competence at a time. Compare a primary source,
+an application and a counterexample when available. Explain the procedure,
+the result that would defeat it and an independent reconstruction. Use the
+settings criteria array for professional checks. An ID starting VERIFY- opts
+into evidence-bound checkpoints in the receiving assistant. Read
+[scholarly evidence](../../research-assistant/references/scholarship.md).
+Specify applicable stages, an observable requirement and a falsifying retest.
+Test a clean install with and without the application on identical input.
+Keep private source maps and unresolved permission outside the bundle.
+
 STUDIO and CREATOR mean the absolute paths to this installed skill's
 [scripts/studio.py](../scripts/studio.py) and [scripts/creator.py](../scripts/creator.py).
 Use a private working directory. The host operates the tools. Never ask the

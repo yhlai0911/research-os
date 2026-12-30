@@ -26,6 +26,9 @@ def readings(context, *, hashes):
     for name, app in context.get("applications", {}).items():
         base = Path(app["folder"]).resolve()
         paths = ["SKILL.md", *(x["guide"] for x in app["specialists"])]
+        for rel in ("references/knowledge.md", "assets/report-template.md"):
+            if (base / rel).is_file():
+                paths.append(rel)
         docs[name] = {p: resolve(base, p).read_bytes().decode("utf-8") for p in paths}
     return fingerprint(docs) if hashes else docs
 

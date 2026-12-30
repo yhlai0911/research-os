@@ -5,6 +5,19 @@ description: "Write and revise evidence-led academic prose as a cumulative argum
 
 # Research Writing
 
+Draft from the argument, not the task diary. In the introduction make two
+plausible accounts predict different observations. Synthesize studies by
+disagreement and explain why their evidence fails to settle this question.
+Derive the operational framework from that disagreement. Give the reader
+enough detail to reconstruct the principal analysis without opening code.
+Explain why every restriction is warranted. Present the entire primary
+result before a decomposition or robustness exercise. Each central exhibit
+needs units, sample, uncertainty, scope and a sentence interpreting magnitude
+against a substantive benchmark. In discussion return to named studies and
+argue which explanations survive, with the strongest counterexample. State
+what would change the conclusion. Read the rendered pages for broken logic
+as well as layout. Do not equate section presence or length with depth.
+
 Apply the [level and chapter tests](../research-review/references/level.md)
 to each substantive handoff. Mapped passages without an independently reconstructed
 argument cannot justify degree readiness.
