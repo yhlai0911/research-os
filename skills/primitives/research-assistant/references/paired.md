@@ -1,5 +1,13 @@
 # Matched application trials
 
+For each new phase run `python "$TRIAL" read` to deliver its full instructions
+and guides. Inspect long outputs in successive unabridged portions. Before
+finish, write .trial/PHASE.use as a JSON object keyed by each assigned skill.
+Each value has rule (exact skill quote, 12+ characters), action (how applied)
+and proof (exact quote of 10+ characters from the primary phase output,
+limits.md for handoff). A receipt only demonstrates traceability. For draft
+and revision follow research-writing/references/cumulative.md in full.
+
 Before drafting and before each revision, read the full assigned writing
 instructions and scholarly prose reference. Do not substitute headings,
 truncated summaries or saved packet paths for a reading. Record what is

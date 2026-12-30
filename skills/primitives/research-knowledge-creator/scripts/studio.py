@@ -105,6 +105,29 @@ def resolve(state, sheet):
     return dict(status="ready-to-build", answers=answers, knowledge=materials)
 
 
+def practicum(case, sources):
+    """Compile attributable decisions, not imported code or raw excerpts."""
+    fields = ("scope", "inputs", "procedure", "example", "counterexample",
+              "diagnosis", "repair", "transfer", "report", "retest")
+    if not isinstance(case, dict) or any(not isinstance(case.get(k), str)
+            or not case[k].strip() for k in fields):
+        raise ValueError("complete the professional case: " + ", ".join(fields))
+    if len({case[k].strip().casefold() for k in fields}) != len(fields):
+        raise ValueError("differentiate example, failure, repair and transfer")
+    evidence = case.get("evidence")
+    if not isinstance(evidence, list) or not evidence:
+        raise ValueError("supply located sources and limits")
+    notes = []
+    for entry in evidence:
+        if entry.get("url") not in {s["url"] for s in sources}:
+            raise ValueError("case must cite an approved source")
+        for k in ("location", "support", "limit"):
+            if not isinstance(entry.get(k), str) or not entry[k].strip():
+                raise ValueError("missing source " + k)
+        notes.append(entry["location"] + " — " + entry["support"] + " Boundary: " + entry["limit"])
+    return notes + [k.title() + ": " + case[k] for k in fields]
+
+
 def plan(settings, answers, knowledge):
     """Start with the author's explicit checks. Allow reviewed elaborations by stage."""
     a = answers
@@ -128,6 +151,13 @@ def plan(settings, answers, knowledge):
     criteria = [dict(id="LOCAL-001",stages=list(dict.fromkeys([target,"review"])),
                      requirement=a["convention"],retest=a["retest"])]
     sources = [dict(name=settings["authority"],url=a["source"],use=first["literature"])]
+    if "practicum" in settings:
+        case = settings["practicum"]
+        lessons = practicum(case, sources + settings.get("sources", []))
+        knowledge = {**knowledge, "method": knowledge["method"] + lessons,
+                     "template": knowledge["template"] + [case["report"], case["retest"]]}
+        criteria.append(dict(id="VERIFY-TRANSFER",stages=["review"],
+                             requirement=case["transfer"],retest=case["retest"]))
     return dict(id=settings["id"], title=settings["title"], version=settings["version"],
                 cues=settings["cues"], knowledge=knowledge, stages=stages,
                 criteria=criteria + settings.get("criteria", []), sources=sources + settings.get("sources", []))

@@ -5,6 +5,10 @@ description: "Create, revise, test or prepare a reusable Research OS domain, met
 
 # Research Knowledge Creator
 
+For a professional pack require a worked [practicum](references/practicum.md).
+Keep incomplete material as a private candidate, never describe a successful
+trigger check alone as proof of professional competence.
+
 For example papers, follow [paper intake](references/paper-intake.md) before assembly.
 
 Turn a practitioner's expertise into a reusable Research OS application. Work in a

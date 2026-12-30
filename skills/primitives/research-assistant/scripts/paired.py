@@ -3,6 +3,7 @@ import hashlib
 import json
 from pathlib import Path
 import sys
+import runpy
 
 ROUTE = [
     ("intake", "research-setup", "question.md"),
@@ -69,6 +70,8 @@ def main():
         p = Path(output)
         if receipt.exists():
             saved = json.loads(receipt.read_text())
+            if saved.get("packet") and digest(log / (phase+".open")) != saved["packet"]:
+                raise ValueError("assignment edited after completion")
             if saved["apps"] != installed or any(digest(Path(k)) != h for k,h in saved["files"].items()):
                 raise ValueError("inputs changed since " + phase + ". Preserve this run and restart.")
             continue
@@ -82,11 +85,37 @@ def main():
             opened.write_text(payload)
         if opened.read_text() != payload:
             raise ValueError("assignment changed")
+        if sys.argv[1:] == ["read"]:
+            for name,text in {**docs,**apps}.items():
+                print(name, text, sep="\n")
+            continue_path = log / (phase + ".read")
+            if not continue_path.exists():
+                continue_path.write_text(digest(opened))
+            return
         if sys.argv[1:] != ["finish"]:
             print(payload)
             return
         files = [p]
         result = {}
+        readback = log / (phase + ".read")
+        if not readback.exists() or readback.read_text() != digest(opened):
+            raise ValueError("use read before doing the assignment")
+        record_path = log / (phase + ".use")
+        use = json.loads(record_path.read_text())
+        if set(use) != set(docs):
+            raise ValueError("account for each assigned skill")
+        for name,row in use.items():
+            evidence(row,"rule action proof")
+            if len(row["rule"]) < 12 or row["rule"] not in docs[name]:
+                raise ValueError("missing exact skill instruction: "+name)
+            if len(row["proof"]) < 10 or row["proof"] not in (Path("limits.md") if phase=="handoff" else p).read_text():
+                raise ValueError("missing exact output passage: "+name)
+        files.extend([record_path,readback])
+        if phase in ("draft","revision"):
+            run = runpy.run_path(str(base / "research-writing/scripts/chapters.py"))["run"]
+            folder = Path(phase+"-book")
+            run(folder, "verify", Path("draft-book") if phase=="revision" else None, p)
+            files.extend(sorted(folder.glob("*")))
         if phase == "survey":
             result["comparison"] = check_sources(json.loads(p.read_text()))
         if phase == "revision":
@@ -100,6 +129,7 @@ def main():
         if any(not f.stat().st_size for f in files):
             raise ValueError("empty evidence")
         record = dict(phase=phase, skills=list(docs), apps=installed,
+                      packet=digest(opened),
                       files={str(f): digest(f) for f in files}, **result)
         with receipt.open("x") as f:
             json.dump(record, f)

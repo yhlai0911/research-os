@@ -5,6 +5,11 @@ description: "Write and revise evidence-led academic prose as a cumulative argum
 
 # Research Writing
 
+For a complete empirical article in TeX, run the
+[cumulative chapter procedure](references/cumulative.md) before delivery.
+For other genres preserve this full-context and revision discipline using
+the commissioned section order, without imposing an empirical structure.
+
 In a full article or thesis develop each substantive section separately,
 then reread the assembled text for missing links. Compare the functions,
 exhibit interpretation and argumentative depth of accessible peer articles.
