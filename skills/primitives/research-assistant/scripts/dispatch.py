@@ -175,6 +175,12 @@ def project(events, root):
             if task.get("package") and task["status"] == "finish" and not changed:
                 result = task["result"]
                 changed |= continuation.execution(root, task, result["files"]) != result["execution"]
+            if task.get("assesses") and task.get("result", {}).get("assessment", {}).get("retained_support"):
+                # Never infer new exceptions from extra fields ignored by an older journal.
+                for prior in (tasks[task["assesses"]], task):
+                    saved = prior["result"]
+                    checked = continuation.verify_delivery(root, prior, saved["files"], tasks, None)
+                    changed |= any(saved[k] != v for k, v in checked.items())
         except (OSError, ValueError, KeyError, TypeError):
             changed = True
         if changed or set(task["depends"]) & set(stale):
@@ -434,7 +440,7 @@ def transact(db, root, op, text="", actor="", task=0, files=(), depends=(),
                                 if "editorial_advice" in change:
                                     e["editorial_advice"] = change["editorial_advice"]
                         e.update(guided_delivery=True)
-                        for key in ("target", "package"):
+                        for key in ("target", "package", "limitations", "limited_replan"):
                             if step.get("need") == need and key in step:
                                 e[key] = step[key]
                 stage = gate["next"]

@@ -258,3 +258,137 @@ def test_repair_is_routed_before_support_and_reopens_on_stale_files(tmp_path):
     assert next_step(3)["required"] == "repair-execution"
     verdict["verdict"] = "revise"
     assert next_step()["required"] == "repair-results"
+
+
+@pytest.fixture
+def scoped(tmp_path):
+    from test_package_precheck import row, write as package
+    from test_workpackage_gates import Package
+    from test_continuity import d
+
+    task = Package(tmp_path)
+    package(task.source, extra="- Hypothesis: H1 | report\n- Hypothesis: H2 | report\n")
+    first = package(tmp_path / "second.md", "WP02", "WP01", "- Requires support: WP01 H1\n")
+    other = package(tmp_path / "third.md", "WP03", "WP01", "- Requires support: WP01 H1 H2\n")
+    sources = [task.source, first, other]
+    paths = [write(tmp_path / "plan.md", "".join(map(row, sources))), *sources]
+    claim = row(task.source).split()[-1]
+    task.sha = digest(task.source)
+    location = site(task.output.name, 1, "4 records")
+    diag = write(tmp_path / "run-diagnostics.json", dict(kind="non-estimation", claim_id=claim,
+                 rationale="source coverage", basis=location, concerns=[
+                     dict(finding=issue, evidence=location) for issue in ("one archive", "short period")]))
+    task.data.update(claim_id=claim, source_sha256=task.sha, hypotheses=[
+        dict(id="H1", outcome="supported", evidence="4 records", interpretation="local coverage"),
+        dict(id="H2", outcome="inconclusive", evidence="one source", interpretation="unknown elsewhere")])
+    task.data["outputs"].append(dict(path=str(diag), sha256=digest(diag)))
+    task.run("claim", attempt=claim)
+    task.run("seal", attempt=claim)
+    events = []
+
+    def finish(step, files, actor="agent-a"):
+        state = d.project(events, tmp_path)
+        key = len(events) + 1
+        opened = dict(step, root=str(tmp_path), seq=key, op="open", actor=actor, lifecycle=4,
+                      inputs={}, instruction=digest(d.instruction(step["skill"])))
+        result = d.continuation.verify_delivery(tmp_path, opened, files, state["tasks"], "journal")
+        events.extend([opened, dict(result, op="finish", root=str(tmp_path), task=key, seq=key + 1,
+                                    files=files, text="preserve limitations")])
+        return result
+
+    def next_step():
+        state = d.project(events, tmp_path)
+        tasks = state["tasks"]
+        return d.continuation.empirical(tasks, list(tasks.values()), None, state["stale"])
+
+    finish(d.continuation.inspect("packages"), attached(*paths))
+    seal = tmp_path / ".receipts" / f"{claim}.json"
+    finish(next_step(), {**attached(task.receipt), str(seal.relative_to(tmp_path)): digest(seal)})
+    step = next_step()
+    proof = write(tmp_path / "bounds.txt", "Local data only")
+    response = write(tmp_path / "run-repair.json", dict(owner="agent-a", receipt_sha256=digest(task.receipt),
+        preserve_primary=True, decisions=[dict(id=i["id"], action="limit", claim="only this archive",
+        reason="no extrapolation", evidence=site(proof.name, 1, "Local")) for i in step["issues"]]))
+    repaired = finish(step, attached(proof, response))["repair"]
+    report = write(tmp_path / "review.txt", "Independent count reproduced")
+    basis = write(tmp_path / "support.txt", "Independent crosswalk for WP02 verifies local coverage")
+    retained = dict(claim_id=row(first).split()[-1], source_sha256=digest(first), hypothesis="H1",
+                    scope="Apply to the four local records", evidence=site(basis.name, 1, "crosswalk"),
+                    limits={i["id"]: "WP02 makes no external inference" for i in step["issues"]})
+    review_file = write(tmp_path / "run-repair-review.json", dict(reviewer="V", repair_sha256=digest(response),
+        retained_support=[retained], decisions=[dict(id=i["id"], decision="accept-limit", finding="local only",
+        evidence=site(report.name, 1, "count reproduced")) for i in step["issues"]]))
+    return task, paths, repaired, review_file, report, basis, events, finish, next_step
+
+
+def test_scoped_review_cli_and_replay(scoped, tmp_path):
+    from test_continuity import d
+
+    task, paths, repaired, review_file, report, basis, events, finish, next_step = scoped
+    panel = d.continuation.helper("research-review", "check_review.py")
+    axes = {k: dict(verdict="pass", locator="receipt", evidence=f"checked {k}", page=1,
+                    quote="4 out of 4 present", challenge="compare files", consequence="local only")
+            for k in panel["AXES"]}
+    axes["evidence"]["observation"] = dict(output_sha256=digest(task.output), line=1,
+                                           excerpt="4 records", implication="no extrapolation")
+    record = write(tmp_path / "axes.json", dict(reviewer="V", target_sha256=digest(task.receipt), axes=axes))
+    checked = write(tmp_path / "axes-check.json", panel["check"](task.receipt, "agent-a", [record],
+                                                               require_evidence=True))
+    result = finish(next_step(), attached(review_file, report, basis, checked, record), "V")
+    assessment = result["assessment"]
+    assert assessment["restricted"] and assessment["verdict"] == "pass"
+    cmd = [sys.executable, str(SCRIPT), "--root", str(tmp_path), "--receipt", task.receipt.name,
+           "--repair", repaired["source"], "--actor", "agent-a", "--review", review_file.name, "--reviewer", "V"]
+    assert subprocess.run(cmd, capture_output=True).returncode == 2
+    cmd += ["--index", paths[0].name]
+    for source in paths[1:]:
+        cmd.extend(["--source", source.name])
+    assert assessment == json.loads(subprocess.check_output(cmd))
+    step = next_step()
+    assert step["need"] == "execute" and step["package"]["package_id"] == "WP02" and 7 in step["depends"]
+    limits = step["limitations"]["WP01"]
+    assert limits["claims"] == repaired["decisions"] and limits["findings"] == assessment["decisions"]
+    assert limits["retained_support"] == assessment["retained_support"]
+    saved = assessment.pop("retained_support")
+    assert next_step().get("need") != "execute"  # Legacy record grants nothing.
+    assessment["retained_support"] = saved
+    saved[0]["scope"] = "broader use"
+    assert next_step()["required"] == "repair-results"
+    saved[0]["scope"] = read(review_file)["retained_support"][0]["scope"]
+    tasks = d.project(events, tmp_path)["tasks"]
+    tasks[9] = dict(step, seq=9, status="finish", result=dict(execution=dict(eligible=True)))
+    blocked = d.continuation.empirical(tasks, list(tasks.values()), None, [])
+    assert blocked["package"] == "WP03" and blocked["hypotheses"] == ["H1", "H2"]
+    write(basis, "changed after review")
+    assert next_step()["required"] == "repair-results"
+
+
+def test_scoped_review_rejects_invalid_uses(scoped, tmp_path):
+    from test_package_precheck import row
+
+    task, paths, repaired, review_file, report, basis, *_ = scoped
+    data = read(review_file)
+    use = data["retained_support"][0]
+    third = paths[-1]
+    for invalid in ([use, use], [dict(use, scope="")], [dict(use, limits={})], [dict(use, hypothesis="H2")],
+                    [dict(use, source_sha256="0" * 64)], [dict(use, claim_id=use["claim_id"][:-1] + "2")],
+                    [dict(use, evidence=site(basis.name, 1, "missing quote"))],
+                    [dict(use, evidence=site(task.output.name, 1, "4 records"))],
+                    [dict(use, claim_id=row(third).split()[-1], source_sha256=digest(third), hypothesis="H2")]):
+        write(review_file, dict(data, retained_support=invalid))
+        with pytest.raises(ValueError):
+            review(tmp_path, repaired, attached(review_file, report, basis, task.output), ["V"], plan_paths=paths)
+    for action in ("withdraw", "revise", "convergence"):
+        if action == "withdraw":
+            repaired["decisions"][0]["action"] = "withdraw"
+        elif action == "revise":
+            repaired["decisions"][0]["action"] = "limit"
+            data["decisions"][0]["decision"] = "revise"
+        else:
+            new = task.data["claim_id"] + ":convergence"
+            use["limits"][new] = use["limits"].pop(data["decisions"][0]["id"])
+            repaired["decisions"][0].update(id=new, action="recheck")
+            data["decisions"][0].update(id=new, decision="accept-limit")
+        write(review_file, data)
+        with pytest.raises(ValueError, match="retained support"):
+            review(tmp_path, repaired, attached(review_file, report, basis), ["V"], plan_paths=paths)

@@ -73,6 +73,14 @@ an AI reading as the decision of a real journal.
   in guided delivery. Seal diagnostics (research-5-run/references/empirical.md)
   in each execution. If flagged, advance back to method and have another
   context check the repair and result panel. A limitation may restrict use.
+  When independent review limits a supported premise without approving
+  downstream use, replan-limited-dependency can open one planning task.
+  Read limited_replan and the actual findings. Reissue the full graph at
+  new versions. Keep the tests, reviewers and dependencies. Carry the
+  exact issue IDs and remaining claims in both affected packages. Rerun
+  from source. If the question, hypothesis or authorized resources must
+  change, return to admission instead. Never turn a failed hypothesis or
+  a withdrawal into support. Repeated limits need a decision.
   Never change an estimand silently or ignore a failed package check.
 - After the result panel, a journal follows the [chapter cycle](../../research-writing/references/journal-cycle.md).
   Draft a complete before.tex (or .md/.txt) and copy comparison.json unchanged

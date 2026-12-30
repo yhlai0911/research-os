@@ -150,6 +150,53 @@ def empirical_step(run, tasks, jobs, stale, inspect, stop):
                    assesses=prior["seq"], reviewer_required=True), None
 
 
+def limited_replan(plan, run, tasks, review, successor, inspect):
+    """Offer one bounded planning pass. A restricted result still cannot start execution."""
+    if plan.get("lifecycle") != 4 or plan.get("limited_replan"):
+        return None
+    panel = tasks[review]
+    response = tasks[panel["assesses"]]
+    decisions = response["result"]["repair"]["decisions"]
+    accepted = {d["id"]: d["finding"] for d in panel["result"]["assessment"]["decisions"]
+                if d["decision"] == "accept-limit"}
+    if not accepted or any(d["action"] == "withdraw" or d["id"].endswith(":convergence")
+                           for d in decisions):
+        return None
+    limits = [dict(id=d["id"], claim=d["claim"], finding=accepted[d["id"]])
+              for d in decisions if d["id"] in accepted]
+    packages = plan["result"]["packages"]
+    context = dict(plan=plan["seq"], review=review, upstream=run["package"]["package_id"],
+                   downstream=successor, limits=limits,
+                   instructions="Only replan within the approved question, resources and frozen tests. "
+                                "Reissue the whole graph at fresh versions and paths. Include each limit ID "
+                                "and remaining claim verbatim in the upstream and downstream packages. "
+                                "Keep every support edge, rerun all checks and seek consent for changes.")
+    return inspect("packages", "replan-limited-dependency", limited_replan=context,
+                   depends=[plan["seq"], run["seq"], response["seq"], review],
+                   files=list(dict.fromkeys([*(p["source"] for p in packages),
+                                             *(p["index"] for p in packages),
+                                             response["result"]["repair"]["source"],
+                                             *panel["result"]["assessment"]["files"]])))
+
+
+def verify_replan(root, replacement, old, context):
+    """Do not resolve an adverse finding by silently dropping a test or reusing a receipt."""
+    proposed = {p["package_id"]: p for p in replacement}
+    if set(proposed) != {p["package_id"] for p in old}:
+        raise ValueError("retain every package in the reviewed plan")
+    for original in old:
+        key = original["package_id"]
+        new = proposed[key]
+        if any(new[k] != original[k] for k in ("hypotheses", "requires_support", "blocked_by", "reviewer")):
+            raise ValueError("retain frozen hypotheses, support edges and reviewer")
+        if any(new[k] == original[k] for k in ("version", "source", "claim_id", "index")):
+            raise ValueError("use fresh versions, paths and claims for a restricted replan")
+        if key in (context["upstream"], context["downstream"]):
+            body = resolve(root, new["source"]).read_text("utf-8-sig")
+            if any(row["id"] not in body or row["claim"] not in body for row in context["limits"]):
+                raise ValueError("carry each independent limit ID and remaining claim into both packages")
+
+
 def last_editor(tasks, draft):
     return next((t for t in reversed(tasks.values()) if t.get("editor_for") == draft), None)
 

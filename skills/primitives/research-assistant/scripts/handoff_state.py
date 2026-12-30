@@ -14,6 +14,9 @@ def checks(step, field):
     need = step.get("need")
     actions = []
     for use, spec, tool, instruction in (
+        (step.get("limited_replan"), "research-assistant/references/lifecycle.md",
+         "research-workspace-contract/scripts/atomic_claim.py",
+         "Inspect the restricted use only. Preserve every test and review limit. Reissue and recheck the plan."),
         (step.get("bootstrap"), "research-assistant/references/lifecycle.md",
          "research-workspace-contract/scripts/init_research_workspace.py",
          "Inspect dry run, apply additive changes under the grant, attach the actual --check JSON."),

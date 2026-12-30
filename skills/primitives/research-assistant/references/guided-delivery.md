@@ -66,6 +66,11 @@ or information is actually missing.
   When only the report is required, retain an inconclusive result. When a
   successor requires support, stop on unsupported-dependency. Never change
   a hypothesis after seeing its outcome to unlock a successor.
+  Read `limitations` before relying on any restricted upstream result.
+  Only an [explicit independent review](../../../orchestrators/research-5-run/references/empirical.md#preserve-a-specific-frozen-use)
+  can retain an already supported premise for the specified frozen use.
+  Carry the original claims, review findings and scope into the work and
+  the final report. Check execution authority separately.
 - For a result or prospective review, use research-review/scripts/check_review.py
   with --target from the handoff, --author and --require-evidence. Read the
   actual exhibits, code and competing explanations. For a result, target is

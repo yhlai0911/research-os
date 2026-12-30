@@ -8,6 +8,7 @@ import csv
 import hashlib
 import json
 import math
+import runpy
 from collections import Counter
 from pathlib import Path
 
@@ -309,7 +310,54 @@ def repair(root, diagnostics, files, actor=None):
                 files={p: sha(root / p) for p in sorted(used)}, requires_review=True)
 
 
-def review(root, repair_result, files, reviewers):
+def retained_support(root, paths, repair_result, decisions, rows, evidence, used):
+    """A limitation can preserve an existing premise only for its exact frozen use."""
+    limits = {d["id"] for d in decisions if d["decision"] == "accept-limit"}
+    require(limits and not any(d["decision"] == "revise" for d in decisions)
+            and not any(d["action"] == "withdraw" for d in repair_result["decisions"])
+            and not any(k.endswith(":convergence") for k in limits),
+            "retained support needs accepted limits without withdrawal or unresolved convergence")
+    require(paths, "attach the frozen index and ready packages for retained support")
+    base = Path(__file__).resolve().parents[2]
+    if base.name == "orchestrators":
+        base = base.parent / "primitives"
+    tools = runpy.run_path(str(base / "research-workspace-contract/scripts/atomic_claim.py"))
+    paths = [root / local(root, str(p)) for p in paths]
+    packages = tools["preflight_plan"](paths)
+    require(packages and packages[0]["index"] == str(paths[0]), "wrong frozen index")
+    claim = decisions[0]["id"].partition(":")[0]
+    upstream = next((p for p in packages if p["claim_id"] == claim), None)
+    require(upstream, "missing original attempt in frozen plan")
+    run = tools["verified_execution"](Path(upstream["source"]), upstream["claim_id"], upstream["source_sha256"])
+    receipt = root / local(root, run["execution_receipt"])
+    require(run["eligible"] and sha(receipt) == repair_result["receipt_sha256"], "wrong sealed execution")
+    original = {r["sha256"] for r in record(receipt)["outputs"]} | {repair_result["receipt_sha256"]}
+    original.update(sha(p) for p in paths)
+    require(not original.intersection(repair_result["files"].values())
+            and not any(evidence.get(p) in original for p in used),
+            "use fresh repair and review evidence")
+    evidence = {p: h for p, h in evidence.items() if h not in original}
+    available = {(p["claim_id"], p["source_sha256"], h) for p in packages
+                 for h in p["requires_support"].get(upstream["package_id"], [])
+                 if run["hypothesis_outcomes"].get(h) == "supported"}
+    result = []
+    for row in rows:
+        obj(row, "retained support")
+        key = tuple(text(row.get(k), k) for k in ("claim_id", "source_sha256", "hypothesis"))
+        require(key in available, "unknown, unsupported or repeated frozen use")
+        available.remove(key)
+        reasons = obj(row.get("limits"), "limits")
+        require(reasons.keys() == limits, "explain every accepted limit for this use")
+        name = locator(root, evidence, row.get("evidence"))
+        used.add(name)
+        result.append(dict(claim_id=key[0], source_sha256=key[1], hypothesis=key[2],
+                           scope=text(row.get("scope"), "scope"),
+                           limits={k: text(v, "effect of limitation") for k, v in reasons.items()},
+                           evidence=dict(row["evidence"], file=name)))
+    return result
+
+
+def review(root, repair_result, files, reviewers, *, plan_paths=()):
     """Verify an independent reader's issue-level disposition, including negative findings."""
     root = Path(root).resolve()
     name, panel, evidence = inputs(root, files, "-repair-review.json")
@@ -331,7 +379,11 @@ def review(root, repair_result, files, reviewers):
                               finding=text(row.get("finding"), "independent finding")))
         if decision == "revise":
             pending.append(key)
-    return dict(verdict="revise" if pending else "pass", reviewer=person, open=pending,
+    extra = {}
+    if rows := items(panel.get("retained_support", []), "retained support"):
+        extra["retained_support"] = retained_support(root, plan_paths, repair_result, decisions,
+                                                     rows, evidence, used)
+    return dict(verdict="revise" if pending else "pass", reviewer=person, open=pending, **extra,
                 decisions=decisions, restricted=any(d["decision"] == "accept-limit" for d in decisions),
                 files={p: sha(root / p) for p in sorted(used)}, merit_verified=False)
 
@@ -344,18 +396,25 @@ def main():
     p.add_argument("--actor")
     p.add_argument("--review", type=Path)
     p.add_argument("--reviewer")
+    p.add_argument("--index", type=Path)
+    p.add_argument("--source", type=Path, action="append", default=[])
     args = p.parse_args()
     root = args.root.resolve()
     if bool(args.repair) != bool(args.actor) or bool(args.review) != bool(args.reviewer):
         p.error("pair --repair with --actor, and --review with --reviewer")
     if args.review and not args.repair:
         p.error("review needs the repair files")
+    if bool(args.index) != bool(args.source) or args.index and not args.review:
+        p.error("supply --index and all --source paths together for a review")
 
     def attachments(source):
         path = root / local(root, str(source))
         manifest = record(path)
         linked = [obj(obj(row, "decision").get("evidence"), "evidence").get("file")
                   for row in items(manifest.get("decisions"), "decisions")]
+        if source == args.review:
+            linked.extend(obj(obj(row, "retained support").get("evidence"), "evidence").get("file")
+                          for row in items(manifest.get("retained_support", []), "retained support"))
         names = [local(root, n) for n in [str(path), *linked]]
         return {n: sha(root / n) for n in names}
 
@@ -364,7 +423,8 @@ def main():
         if args.repair:
             out = repair(root, out, attachments(args.repair), args.actor)
         if args.review:
-            out = review(root, out, attachments(args.review), [args.reviewer])
+            paths = [args.index, *args.source] if args.index else []
+            out = review(root, out, attachments(args.review), [args.reviewer], plan_paths=paths)
     except (ValueError, OSError, csv.Error) as exc:
         p.error(str(exc))
     print(json.dumps(out, ensure_ascii=False, indent=2, allow_nan=False))

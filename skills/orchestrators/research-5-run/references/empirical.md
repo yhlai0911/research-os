@@ -118,3 +118,34 @@ during terminal review. Preserve current and previous diagnostics for
 writing and editorial assessment. A limited result cannot silently satisfy
 a successor that relied on an unrestricted claim. Never infer submission
 permission.
+
+### Preserve a specific frozen use
+
+An `accept-limit` blocks every positive dependency by default. Leave
+`retained_support` empty unless the independent reviewer has checked that an
+already supported hypothesis still meets the receiving package's exact
+premise. A change of question, threshold or estimand needs a new decision.
+Do not use this exception after any withdrawal, an unresolved convergence
+failure or a request to revise.
+
+For each eligible use, add one object to the review's `retained_support`.
+Copy the **receiving** attempt and full digest from the frozen index. Explain
+the effect of every `accept-limit` by its exact issue ID. Attach fresh
+independent evidence for the surviving scope.
+
+```json
+{
+  "claim_id": "<receiving claim ID>",
+  "source_sha256": "<receiving package SHA-256>",
+  "hypothesis": "H1",
+  "scope": "Only the four records in the original archive",
+  "limits": {"<upstream issue ID>": "The receiver checks local coverage only."},
+  "evidence": {"file": "crosswalk.txt", "line": 3, "excerpt": "Four local IDs match"}
+}
+```
+
+For a local review check append `--index <index.md>` and one
+`--source <package.md>` per ready package. This reads the graph and the
+original seal. It grants no permission. Both independent reviews must pass.
+The dispatcher carries the original claims and findings in `limitations`.
+Other hypotheses, receivers and versions need their own checks.

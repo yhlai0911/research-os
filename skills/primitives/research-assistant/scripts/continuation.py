@@ -145,7 +145,10 @@ def verify_delivery(root, task, files, tasks, level):
     if task.get("article_step"):
         return article.verify(root, task, files, tasks, helper)
     if need == "packages":
-        return dict(packages=plan(root, files))
+        packages = plan(root, files)
+        if context := task.get("limited_replan"):
+            lifecycle.verify_replan(root, packages, tasks[context["plan"]]["result"]["packages"], context)
+        return dict(packages=packages)
     if need == "execute":
         return dict(execution=execution(root, task, files))
     if task.get("repair_for"):
@@ -159,7 +162,14 @@ def verify_delivery(root, task, files, tasks, level):
             if task["actor"].casefold() == repair["actor"].casefold():
                 raise ValueError("repair needs an independent reviewer")
             check = helper("research-5-run", "check_empirical.py")
-            assessment = check["review"](root, repair["result"]["repair"], files, [task["actor"]])
+            run = tasks[repair["repair_for"]]
+            plans = [tasks[i]["result"]["packages"] for i in run["depends"]
+                     if tasks[i]["need"] == "packages" and run["package"] in tasks[i]["result"]["packages"]]
+            paths = []
+            if len(plans) == 1 and plans[0][0].get("index"):
+                paths = [plans[0][0]["index"], *(p["source"] for p in plans[0])]
+            assessment = check["review"](root, repair["result"]["repair"], files, [task["actor"]],
+                                         plan_paths=paths)
             return dict(assessment=assessment, panel=panel)
         return dict(panel=panel)
     if need in ("plan", "proposal"):
@@ -391,17 +401,33 @@ def empirical(tasks, jobs, defense, stale):
     remedied = {}
     for p in items:
         key = p["package_id"]
-        for dep, needed in p["requires_support"].items():
+        limitations = {}
+        for dep in p["blocked_by"]:
+            needed = p["requires_support"].get(dep, [])
             outcomes = runs[dep]["result"]["execution"]["hypothesis_outcomes"]
-            restricted = dep in remedied and tasks[remedied[dep]]["result"]["assessment"]["restricted"]
-            missing = [h for h in needed if restricted or outcomes.get(h) != "supported"]
+            review = tasks[remedied[dep]] if dep in remedied else None
+            assessment = review["result"]["assessment"] if review else None
+            allowed = set(needed)
+            if assessment is not None and assessment["restricted"]:
+                retained = [r for r in assessment.get("retained_support", [])
+                            if r["claim_id"] == p["claim_id"] and r["source_sha256"] == p["source_sha256"]]
+                allowed = {r["hypothesis"] for r in retained}
+                repair = tasks[review["assesses"]]["result"]["repair"]
+                limitations[dep] = dict(review=review["seq"], repair=repair["source"], claims=repair["decisions"],
+                                        findings=assessment.get("decisions", []), retained_support=retained)
+            missing = [h for h in needed if outcomes.get(h) != "supported" or h not in allowed]
             if missing:
+                if (dep in limitations and not assessment.get("retained_support")
+                        and all(outcomes.get(h) == "supported" for h in needed)):
+                    step = lifecycle.limited_replan(current, runs[dep], tasks, remedied[dep], key, inspect)
+                    if step:
+                        return step
                 return stop("unsupported-dependency", package=key, dependency=dep, hypotheses=missing)
         attempts = [t for t in children if t.get("package") == p]
         if not attempts:
             parents = [runs[k] for k in p["blocked_by"]]
-            return inspect("execute", package=p, depends=[seq, *(t["seq"] for t in parents),
-                                                         *remedied.values()],
+            return inspect("execute", package=p, **({"limitations": limitations} if limitations else {}),
+                           depends=[seq, *(t["seq"] for t in parents), *remedied.values()],
                            files=[p["source"], *(t["result"]["execution"]["execution_receipt"]
                                                    for t in parents)])
         last = attempts[-1]

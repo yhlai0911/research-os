@@ -1,6 +1,7 @@
 {
   "reviewer": "<independent actor>",
   "repair_sha256": "<hash of response JSON>",
+  "retained_support": [],
   "decisions": [
     {
       "id": "<exact issue ID>",
