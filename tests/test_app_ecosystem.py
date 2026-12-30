@@ -47,6 +47,38 @@ def test_extension_install_and_bind(tmp_path, kind):
     assert api["requirements"](field, "review")["transport-planning"]["kind"] == kind
 
 
+def test_unnamed_draft(tmp_path):
+    recall = runpy.run_path(str(SKILLS / "research-knowledge-creator/scripts/recall.py"))["recall"]
+    assert recall(tmp_path, "更多論文")["action"] == "new"
+    for i in range(2):
+        p = tmp_path / ".research-creator" / str(i)
+        p.mkdir(parents=True)
+        (p / "settings.json").write_text(json.dumps(dict(title=str(i), version="1.0.0",
+                                                       cues=["期距"], include=["研究"])))
+        assert recall(tmp_path, "期距")["action"] == ("draft" if not i else "ask")
+        assert recall(tmp_path, "這些也加進去", True)["action"] == "ask"
+
+
+def test_private_versions(tmp_path):
+    lib = runpy.run_path(str(SKILLS / "research-knowledge-creator/scripts/library.py"))
+    config = dict(id="ecm", cues=["ECM"], title="Error correction",
+                  include=["Rank checks"], version="0.1.0")
+    paper = tmp_path / "one.md"
+    paper.write_text("Cointegration test for ECM.")
+    add = lib["intake"]
+    assert add(tmp_path, config, [paper])["count"] == 1
+    assert add(tmp_path, config, [paper])["count"] == 1
+    assert lib["recall"](tmp_path, "ECMO")["action"] == "ask"
+    paper.write_text("Updated test for ECM.")
+    config["version"] = "0.2.0"
+    assert add(tmp_path, config, [paper])["batch"]["changed_path"]
+    assert lib["recall"](tmp_path, "ECM")["options"][0]["version"] == "0.2.0"
+    first = tmp_path / ".research-creator/ecm/revision-000001.json"
+    first.write_text(first.read_text() + " ")
+    with pytest.raises(ValueError, match="ancestry"):
+        lib["history"](tmp_path, "ecm")
+
+
 def test_example_grouping(tmp_path):
     compare = runpy.run_path(str(SKILLS / "research-knowledge-creator/scripts/compare_examples.py"))["compare"]
     p = tmp_path / "sample.md"
