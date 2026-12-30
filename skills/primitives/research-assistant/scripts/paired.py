@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 import sys
 import runpy
+import os
 
 ROUTE = [
     ("intake", "research-setup", "question.md"),
@@ -59,6 +60,18 @@ def main():
     base = Path(__file__).resolve().parents[2]
     log = Path(".trial")
     log.mkdir(exist_ok=True)
+    if os.environ.get("RESEARCH_MATCHED"):
+        folio = runpy.run_path(str(base / "research-writing/scripts/folio.py"))
+        locked = folio["lock"]()
+        stamp = log / "input-lock"
+        if not stamp.exists():
+            if any(log.glob("*.open")):
+                raise ValueError("start a clean matched study")
+            stamp.write_text(json.dumps(locked, sort_keys=True))
+        if json.loads(stamp.read_text()) != locked:
+            raise ValueError("changed matched inputs")
+    elif (log / "input-lock").exists():
+        raise ValueError("restore matched input controls")
     apps = {}
     for path in sorted(base.glob("research-*/references/application.json")):
         app = json.loads(path.read_text())
@@ -111,6 +124,16 @@ def main():
             if len(row["proof"]) < 10 or row["proof"] not in (Path("limits.md") if phase=="handoff" else p).read_text():
                 raise ValueError("missing exact output passage: "+name)
         files.extend([record_path,readback])
+        if os.environ.get("RESEARCH_MATCHED"):
+            if phase == "intake":
+                files.append(Path("candidates.md"))
+            if phase == "survey":
+                files.append(Path("benchmark.md"))
+            if phase == "design":
+                folio["plan"]()
+                files.append(Path("plan.json"))
+            if phase in ("draft", "revision"):
+                folio["run"](Path(phase+"-book"), "verify")
         if phase in ("draft","revision"):
             run = runpy.run_path(str(base / "research-writing/scripts/chapters.py"))["run"]
             folder = Path(phase+"-book")

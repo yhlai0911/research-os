@@ -1,0 +1,25 @@
+# Independent returns
+
+Read the anonymized manuscript without author memos or package labels.
+Reconstruct a key inference. Compare sections to observable peer functions
+and state the strongest counterexample. Assess every chapter separately for
+synthesis, evidence, argument, unresolved alternative and implication.
+A complete outline or lucid summary does not merit a high writing score.
+Use the weakest material omission to explain any ceiling. Separate clarity,
+depth, credibility and outlet readiness. A critical defect stays on the
+return list regardless of scores. Recommendations remain advisory.
+
+In review.md use unique headings such as ## R1 Identification. For each
+issue give severity, passage, consequence, owner, smallest repair and
+reopening test. Include the data boundary. Never give an author new inputs
+in a frozen trial. If no defect survives, assign an independent verification
+item with the tested passage and outcome. Avoid manufactured defects.
+
+In response.md require one heading per issue such as ## R1 repaired,
+## R2 defended or ## R3 open, a line beginning "> " with an exact revised
+passage of at least twelve characters and a line beginning "Test: " with
+the actual check. State remaining uncertainty. Independently re-read the
+revision before consulting the reply. Recompute the check, reject cosmetic
+repairs, reopen downstream statements and record accepted, open or escalated
+per ID with reasons. Only a separate reader can close academic objections.
+Preserve negative results and any unresolved earlier disagreement.

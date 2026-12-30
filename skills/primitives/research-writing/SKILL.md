@@ -5,6 +5,11 @@ description: "Write and revise evidence-led academic prose as a cumulative argum
 
 # Research Writing
 
+For journal or thesis depth, load [subsection development](references/folio.md)
+at planning, each new subsection and each return. Never finish an entire
+chapter in a single writing task. Reopen evidence when the next question
+requires it. Apply the same discipline when no script is available.
+
 For a complete empirical article in TeX, run the
 [cumulative chapter procedure](references/cumulative.md) before delivery.
 For other genres preserve this full-context and revision discipline using

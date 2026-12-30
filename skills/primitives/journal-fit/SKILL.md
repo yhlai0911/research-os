@@ -5,6 +5,20 @@ description: "Match a research contribution, evidence standard, method, and narr
 
 # Journal Fit
 
+Before outlining, construct a comparison table of actual papers and refresh
+it at review. Select comparable questions and methods, explain exclusions,
+record DOI or publisher locator, publication status, page range and access.
+Use abstracts only for observable claims. For full texts cite page-specific
+examples of the puzzle, nearest comparison, derivation, exhibit and challenge.
+Separate same-venue evidence from outside methodological exemplars. Give
+the writer a concrete task and the referee a falsification check per chapter.
+Never infer section lengths from total pages. Report sample limitations.
+When available run python scripts/peers.py peers.json on a local array of
+title, url, access, target (boolean), pages (inclusive pair for target),
+text (local filename for full text separated by form feeds) and anchors
+(pairs of one-based page and literal passage for full text). Check venue
+identity and publication status separately. Record limitations in benchmark.md.
+
 Choose an **audience**, not a prestige label. Match what the project changes, how it knows, and who must care.
 
 ## Load the research contract

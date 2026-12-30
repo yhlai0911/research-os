@@ -2,6 +2,18 @@
 
 ## Before the student has chosen
 
+During planning also record an explicit fixed brief as a protected constraint.
+Compare live explanations inside it without replacing the commissioned topic.
+Before analysis preserve the student's question, alternatives, disconfirming
+evidence and reversible decisions in candidates.md. After each failed check
+return to that record before choosing a new design. In matched trials freeze
+the read-only input directory outside both workspaces from intake to appeal.
+Set RESEARCH_INPUTS to that directory and RESEARCH_MATCHED to a separate
+trusted JSON of relative file names and SHA-256 values. Run paired.py in an
+offline isolated workspace with both mounted read-only. Use the subsection
+procedure in research-writing. Verify both manifests against each other
+outside the author sessions. A local stamp cannot establish isolation.
+
 Trigger during initial exploration, on reviewer disagreement, a broken
 assumption, a failed pilot, a newly discovered close paper, or "maybe another
 topic". In an authorized project reconstruct the earliest dated conversation

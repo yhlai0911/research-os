@@ -5,6 +5,10 @@ description: "Review research as a skeptical journal panel across contribution, 
 
 # Research Review
 
+For full manuscripts and returns load [section review](references/returns.md).
+Do not promote a receipt to an academic verdict. In matched trials keep
+the original data allowlist through re-review. Missing data remains open.
+
 For quality comparisons and matched trials apply
 [discrimination and negative controls](references/discrimination.md).
 Keep unresolved substantive objections visible even at high scores.
