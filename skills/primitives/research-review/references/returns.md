@@ -33,3 +33,14 @@ The quote must occur in main.tex. This checks provenance and coverage only.
 Verify the input mounts and independence of each reader outside this tool.
 Do not deliver a matched claim without an input-lock prior to the intake
 receipt. A missing environment setting can otherwise run an ordinary trial.
+
+Before claiming a successful full-context comparison run python
+scripts/prefix_audit.py project outputs.jsonl separately for each author.
+Use external command results with increasing seq, time (epoch seconds on
+the filesystem clock) and text (unabridged output). Run on live artifacts
+before copying changes timestamps. Keep the read and write in separate
+commands. Exit 1 means evidence is missing. Return for full rereading and
+record recovery separately. Never backdate the evidence or count a late
+read as timely. The check requires an intact full response, flags split
+reads for manual inspection and cannot establish attention or comprehension.
+Verify trusted timestamps and isolation separately.
