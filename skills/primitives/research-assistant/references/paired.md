@@ -1,5 +1,20 @@
 # Matched application trials
 
+Before drafting and before each revision, read the full assigned writing
+instructions and scholarly prose reference. Do not substitute headings,
+truncated summaries or saved packet paths for a reading. Record what is
+missing in each section, then display the revised passages supporting or
+limiting each claim. Verify the output seen by each actor separately.
+
+After sealing both papers run
+`python scripts/exposure.py control/.trial control.jsonl treatment/.trial treatment.jsonl EXTRA_ID ...`
+on the author-visible command results (one JSON object per line with seq
+and text). Exclude hidden packet storage, other actors and later audit output.
+Report missing coverage and differences before interpreting the scores.
+Where coverage is incomplete, report manuscript preferences only and withhold
+claims about package effects. Matching lines across a run does not establish
+timely reading, understanding or causal impact.
+
 Only for controlled tests. Run two separate, empty roots with independent authors, histories and read-only skill installations. Freeze novice prompt, data hashes, target and scope, language and deadlines before allocation. No old manuscripts, programs, answer keys or shared retrieval history. Change only the selected applications. Authors see assigned materials so cannot be blinded to their contents. Mask arm, authorship, filenames, metadata, test hypotheses and process records from independent readers. Log contamination and procedural failures.
 
 Use scripts/paired.py without arguments inside each root to deliver the next skill instructions and local application content. Read the corresponding .trial/PHASE.open JSON. Use finish after completing that phase and repeat. This isolated trial route replaces interactive journal commands only for the experiment. It cannot certify production dispatch, academic approval or permission to submit. Preserve failures. Do not substitute blank forms or simulated results for actual work.

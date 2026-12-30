@@ -46,6 +46,21 @@ def test_stale_draft(tmp_path):
         run()
 
 
+def test_exposure_does_not_credit_undisplayed_packet(monkeypatch):
+    monkeypatch.syspath_prepend(str(Path(d.scholarship.__file__).parent))
+    import exposure
+    rule = "Compare the original evidence.\nReturn the inference."
+    partial = exposure.coverage(rule, [(2, rule.splitlines()[0])])
+    full = exposure.coverage(rule, [(3, json.dumps(rule))])
+    a = {"skills/write":partial}
+    b = {"skills/write":full, "applications/app":full}
+    assert not exposure.compare(a,b,["app"])["comparable_output"]
+    a["skills/write"] = full
+    assert exposure.compare(a,b,["app"])["comparable_output"]
+    with pytest.raises(ValueError):
+        exposure.compare(a,b,["other"])
+
+
 def test_no_winner_on_failed_calibration_or_return():
     import runpy
     module = runpy.run_path(str(Path(d.scholarship.__file__).parents[2] /
