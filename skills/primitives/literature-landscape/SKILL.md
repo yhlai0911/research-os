@@ -5,6 +5,15 @@ description: "Map a literature into theories, mechanisms, methods, data, finding
 
 # Literature Landscape
 
+For journal and thesis work, log exact queries, dates, rejected near matches
+and retrieval failures. Search by mechanism, outcome, local vocabulary and
+opposing finding. Follow references backward and citations forward. For the
+closest work reconstruct unit, design, comparison and inference from a located
+passage and exhibit. Seek public working versions, comparing author, title,
+sample and revisions. Separate abstract-only support. Write which decision
+changed, what would reverse it and what remains unknown. Return unsupported
+novelty claims to the survey owner even when the bibliography is long.
+
 Build a claim-level comparison before recommending a topic. Trace the defining
 work and corrections, the closest empirical implementation, opposing evidence
 and a credible rival. For each, identify the exact passage, unit, assumption,

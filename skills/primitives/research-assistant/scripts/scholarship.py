@@ -32,7 +32,7 @@ def contract(task):
     return dict(phase=phase, guidance=RULES[phase], checks=checks)
 
 
-def verify(root, task, hashes):
+def verify(root, task, hashes, depth=None):
     policy = task.get("scholarship", {})
     checks = policy.get("checks", {})
     if not checks:
@@ -51,6 +51,8 @@ def verify(root, task, hashes):
         ):
             raise ValueError(f"{key}: missing evidence, objection, retest or consequence")
         file = row["file"]
+        if policy["phase"] == "draft" and (not depth or file != depth["source"]):
+            raise ValueError(f"{key}: quote the current chapter ledger manuscript, never an earlier draft")
         if (file not in hashes or file.endswith(".scholarship.json") or
                 Path(file).suffix not in {".md", ".tex", ".txt", ".csv", ".py"}):
             raise ValueError(f"{key}: cite a separate attached substantive text artifact")
@@ -62,6 +64,8 @@ def verify(root, task, hashes):
         used.add(quote)
         if row["decision"] not in ("supported", "limited", "return"):
             raise ValueError("decision must be supported, limited or return")
+        if row["decision"] == "supported" and row.get("withdrawn"):
+            raise ValueError(f"{key}: withdrawn inference requires limited or return")
         if row["decision"] == "return" and policy["phase"] not in ("defense", "chapters", "professional"):
             raise ValueError(f"{key}: return to evidence owner for redesign or retest. "
                              "Keep this version. Do not finish an unsupported task.")

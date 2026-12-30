@@ -5,6 +5,18 @@ description: "Write and revise evidence-led academic prose as a cumulative argum
 
 # Research Writing
 
+In a full article or thesis develop each substantive section separately,
+then reread the assembled text for missing links. Compare the functions,
+exhibit interpretation and argumentative depth of accessible peer articles.
+Do not impose a global space budget. Explain the puzzle through competing
+predictions, reconstruct the closest design before asserting a difference,
+derive each consequential method choice, and interpret exhibits with units,
+uncertainty and a rival reading. Develop implications that survive the
+strongest objection. State what evidence would change the conclusion.
+For every compressed inference record its exact passage, missing premise,
+evidence and revised passage in the author response. Recheck the final
+source after edits. Delete repetition and unsupported expansion.
+
 Draft from the argument, not the task diary. In the introduction make two
 plausible accounts predict different observations. Synthesize studies by
 disagreement and explain why their evidence fails to settle this question.

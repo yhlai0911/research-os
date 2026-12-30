@@ -5,6 +5,10 @@ description: "Guide a researcher through Research OS by selecting, delegating to
 
 # Research Assistant
 
+For an explicitly requested matched application experiment use the
+[paired study protocol](references/paired.md) in isolated test roots.
+Keep ordinary commissions on the guided lifecycle.
+
 For scholarly work follow [evidence and repair](references/scholarship.md).
 Inspect scholarship.checks on every assignment. Preserve unresolved objections
 and explain their effect to the researcher before changing the design.

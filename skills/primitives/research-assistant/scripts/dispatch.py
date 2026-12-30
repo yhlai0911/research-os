@@ -570,7 +570,7 @@ def transact(db, root, op, text="", actor="", task=0, files=(), depends=(),
                     depth = tasks[t["checking"]]["result"]["depth"]
                     if e["finding"]["target_sha256"] != depth["target_sha256"]:
                         raise ValueError("review the manuscript source used for the chapter map")
-                if assessment := scholarship.verify(root, t, hashes):
+                if assessment := scholarship.verify(root, t, hashes, e.get("depth")):
                     if any(row["decision"] == "return" for row in assessment.values()):
                         if t.get("professional_for") and e["professional"].get("recommendation") not in (
                                 "major-revision", "reject", "insufficient-evidence"):

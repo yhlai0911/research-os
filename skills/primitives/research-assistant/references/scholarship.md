@@ -56,5 +56,7 @@ use the admission repair disposition. Chapter readers identify the specific
 chapter and require revision in their normal form. For professional return
 use major-revision, reject or insufficient-evidence and retain open IDs.
 Present disagreements in final readback. Never edit another actor's evidence.
-Check the actual text after revision. The validator checks traceability,
+For draft checks cite only the chapter ledger's current manuscript source.
+Never mark a withdrawn inference supported. Check the actual text after revision.
+The validator checks traceability,
 not truth or originality. A rating is advisory.

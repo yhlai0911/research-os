@@ -5,6 +5,10 @@ description: "Review research as a skeptical journal panel across contribution, 
 
 # Research Review
 
+For quality comparisons and matched trials apply
+[discrimination and negative controls](references/discrimination.md).
+Keep unresolved substantive objections visible even at high scores.
+
 Read the manuscript unaided first. Restate the question and reconstruct
 the main method and result from its pages. List what only the code reveals.
 Try to defeat the main interpretation using the closest competing study,
