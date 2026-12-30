@@ -10,8 +10,10 @@ what could not be checked. Never pretend an operation ran.
 
 ## One research conversation
 
-At each handoff give the receiving AI the learner's own puzzle, purpose and
-level, current question, field guidance, evidence versions, strongest objection,
+For independent readers follow the [restricted handoff](dispatch.md) before
+sharing anyone else's findings. At other handoffs give the receiving AI the
+learner's own puzzle, purpose and level, current question, field guidance,
+evidence versions, strongest objection,
 bounded task, allowed actions and return test. Reuse the journal and project
 records. On return, inspect the work itself. Show the learner what was learned,
 what remains uncertain and why the next step follows. Let them correct a
@@ -44,7 +46,7 @@ or information is actually missing.
 | Eligible package | research-5-run. Verify authority first. Use the assigned actor, source, index and attempt in package. Recheck dependency evidence. Preserve nulls and failures. Attach the execution receipt and matching .receipts seal. |
 | Result branch or plan ready | research-6-review. The coordinator can arrange the panel. Have separate readers challenge the evidence. Submit the checked panel described below. |
 | Result findings addressed | to-paper with research-writing. Draft and inspect each chapter. Attach the mapped source, chapter record and rendered manuscript together. |
-| Manuscript mapped | research-review and citation-audit on the same version. Read adverse findings first. Follow the revision chain in [dispatch](dispatch.md). |
+| Manuscript mapped | Assign separate research-review and citation-audit readings of the same version. The writer reads adverse findings before revision. Follow the revision chain in [dispatch](dispatch.md). |
 
 ## Evidence, failures and recovery
 

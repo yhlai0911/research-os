@@ -61,8 +61,11 @@ an AI reading as the decision of a real journal.
    Follow it, inspect the actual product and finish with evidence. Resume a
    pending assignment with resume --task OPEN_SEQ. Do not type replacement
    prompts to force a route. At a wait handle only the stated decision or
-   blocker. Use briefing to recover the decision and evidence history. Keep
-   attempted fixes, minority views, changed inputs and surviving limits visible.
+   blocker. The coordinator uses briefing to recover the decision and evidence
+   history. Keep attempted fixes, minority views, changed inputs and surviving
+   limits visible. Follow the [independent handoff](dispatch.md) when inviting
+   discipline, manuscript and citation readers. Send only the assignment and
+   evidence until each has formed a judgement.
 
 ## Carry evidence into writing
 

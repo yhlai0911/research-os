@@ -14,6 +14,23 @@ from test_package_precheck import row as index_row, write
 from test_review_chain import review, save
 from test_workpackage_gates import Package, digest
 
+PANEL_ISSUE = "independent-finding-9324"
+PRIVATE = ("preliminary-opinion-7791", "chapter-judgement-5227", '"independent assessment"',
+           PANEL_ISSUE, "specialist-professional.json")
+
+
+def independent_view(*responses):
+    for response in responses:
+        output = json.dumps(response)
+        assert not [marker for marker in PRIVATE if marker in output]
+        brief = response["briefing"]
+        assert brief["view"] == "independent-review"
+        assert brief["commission"]["original"] == "台灣類股輪動與 AI 世代前後"
+        assert brief["confirmed_question"] and brief["sources"]["question"]
+        assert "run.json" in brief["execution_receipts"].values()
+        assert brief["manuscript"]["source"] == "papers/v1/main.tex"
+        assert not {"handoff", "evidence_history", "decision_record", "professional"} & set(brief)
+
 
 def finish(go, task, *files):
     return go("finish", "reviewed fixture", actor=task["actor"], task=task["seq"], files=files)
@@ -87,13 +104,13 @@ def assemble(root, go, installed, previous=None):
     draft = go("advance", actor="Writer")
     assert draft["article_step"] == "draft" and draft["skill"] == "research-writing"
     if previous:
-        assert draft["revision_draft"] == previous["seq"] and draft["unresolved"] == ["C1", "E"]
+        assert draft["revision_draft"] == previous["seq"] and draft["unresolved"] == ["C1", PANEL_ISSUE]
         assert draft["automatic"] and draft["revision_draft"] in draft["depends"]
         assert "papers/v1/1-citation-audit.md" in draft["inputs"]
     finish(go, draft, *next(artifacts))
     reader = go("advance", actor="R0")
     assert reader["article_step"] == "chapters" and reader["skill"] == "research-review"
-    finish(go, reader, *next(artifacts))
+    go("finish", "chapter-judgement-5227", actor="R0", task=reader["seq"], files=next(artifacts))
     writer = go("advance", actor="Writer")
     assert writer["chapter_review"] == reader["seq"] and writer["skill"] == "to-paper"
     if previous:
@@ -109,22 +126,56 @@ def assemble(root, go, installed, previous=None):
     if previous:
         base = root/"papers/v1"
         reply = folder/"reply.md"
-        reply.write_text("E: clarify scope in both sections")
+        reply.write_text(PANEL_ISSUE + ": clarify scope in both sections")
         packet = save(folder/"delta.json", dict(status="changed", base=dict(sha256=digest(base/"main.tex")),
                       target=dict(sha256=digest(main))))
         kwargs.update(previous=[base/"axes.json"], previous_check=base/"panel.check.json",
                       base=base/"main.tex", base_pdf=base/"main.pdf", response=reply, packet=packet)
         metadata.update(packet_sha256=digest(packet), response_sha256=digest(reply),
-                        resolved=[dict(id="E", locator="p1", evidence="scope in both sections")])
+                        resolved=[dict(id=PANEL_ISSUE, locator="p1", evidence="scope in both sections")])
     finish(go, writer, main, pdf, ledger, *([reply, packet] if previous else []))
-    specialist(root, go, actor="specialist2" if previous else "specialist")
+    if not previous:
+        go("remember", "preliminary-opinion-7791")
+        independent_view(go("status", actor="specialist"))
+    expert, _ = specialist(root, go, actor="specialist2" if previous else "specialist")
+    if not previous:
+        independent_view(expert, go("status", actor="independent"), go("briefing", actor="independent"),
+                         go("checkpoint", actor="independent"), go("open", "繼續", actor="independent"))
+        assert expert["application_instructions"]
+        full = json.dumps(go("status", actor="Writer"))
+        assert all(marker in full for marker in PRIVATE[:3])
     panel = go("advance", actor="independent")
     assert panel["checking"] == writer["seq"]
+    if previous:
+        recheck = go("status", actor="independent")["manuscript"]
+        assert recheck["last_check_sha256"] == digest(base/"panel.check.json")
+        assert recheck["open_issues"] == [PANEL_ISSUE]
+        assert "papers/v1/axes.json" in recheck["previous_files"]
+        assert "papers/v1/1-citation-audit.md" not in recheck["previous_files"]
+    else:
+        pending = go("status", actor="independent")
+        waiting = go("status", actor="auditor")
+        assert waiting["frontier"]["required"] == "resume" and not waiting["tasks"]
+        assert waiting["briefing"]["view"] == "independent-review"
+        assert not any(marker in json.dumps(waiting) for marker in PRIVATE)
+        resumed = go("resume", actor="independent", task=panel["seq"])
+        independent_view(panel, pending, resumed, go("checkpoint", actor="independent"))
+        assert list(pending["tasks"]) == [str(panel["seq"])]
+        assert resumed["briefing"] == panel["briefing"] and resumed["instructions"] == panel["instructions"]
+        assert resumed["briefing"]["manuscript"]["pdf_sha256"] == digest(pdf)
+        assert resumed["briefing"]["manuscript"]["author"] == "Writer"
+        assert expert["seq"] in panel["depends"]
+        assert "obtain independent measurements" not in json.dumps([pending, panel, resumed])
+        original = main.read_bytes()
+        main.write_text("changed assignment")
+        assert panel["seq"] in go("status", actor="independent")["stale"]
+        assert "cannot resume" in go("resume", actor="independent", task=panel["seq"], code=1)
+        main.write_bytes(original)
     axes = {k: dict(verdict="pass", page=1, quote="Step0 claim about Introduction.",
                     locator="first claim", evidence=k+" finding", consequence="limited",
                     challenge="check") for k in review.AXES}
     if not previous:
-        axes["evidence"].update(verdict="minor-revision", id="E", owner="author", retest="inspect scope")
+        axes["evidence"].update(verdict="minor-revision", id=PANEL_ISSUE, owner="author", retest="inspect scope")
     raw = save(folder/"axes.json", dict(reviewer="independent", axes=axes,
                target_sha256=digest(main), pdf_sha256=digest(pdf), **metadata))
     h = digest(pdf)
@@ -132,10 +183,15 @@ def assemble(root, go, installed, previous=None):
     report.write_text("Status: complete\n"+h)
     check = review.check(main, "Writer", [raw], require_evidence=True, pdf=pdf, **kwargs)
     finish(go, panel, report, save(folder/"panel.check.json", check), raw)
+    if not previous:
+        independent_view(go("status", actor="auditor"))
     audit = go("advance", actor="auditor")
+    if not previous:
+        independent_view(audit, go("resume", actor="auditor", task=audit["seq"]))
+        assert go("status")["manuscript"]["open_issues"] == [PANEL_ISSUE]
     refs = folder/"1-citation-audit.md"
     refs.write_text(("Status: complete\nDisposition: pass\nOpen-issues: none\n" if previous else
-                     "Status: partial\nDisposition: repair\nOpen-issues: C1, E\n")+h)
+                     f"Status: partial\nDisposition: repair\nOpen-issues: C1, {PANEL_ISSUE}\n")+h)
     finish(go, audit, refs)
     return writer
 
@@ -177,7 +233,7 @@ def test_installed_journal_to_editor_readback(tmp_path):
         assert run.returncode == 0, run.stdout + run.stderr
     dispatch = installed/"research-assistant/scripts/dispatch.py"
 
-    def go(op, text="", actor="A", files=(), task=0, deliverable=None, learner=None):
+    def go(op, text="", actor="A", files=(), task=0, deliverable=None, learner=None, code=0):
         args = [op, text, "--actor", actor, "--root", ".", "--journal", "ledger", "--task", str(task)]
         if deliverable:
             args.extend(["--deliverable", deliverable])
@@ -185,7 +241,7 @@ def test_installed_journal_to_editor_readback(tmp_path):
             args.extend(["--learner", learner])
         for path in files:
             args.extend(["--file", str(path.relative_to(tmp_path))])
-        return call(tmp_path, dispatch, *args)
+        return call(tmp_path, dispatch, *args, code=code)
 
     admit(tmp_path, go)
     empirical(tmp_path, go)

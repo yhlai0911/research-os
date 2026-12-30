@@ -234,12 +234,20 @@ def transact(db, root, op, text="", actor="", task=0, files=(), depends=(),
                 or deliverable and (op not in ("start", "intake") or deliverable not in continuation.DELIVERABLES)):
             raise ValueError("use --module on intake/field, --deliverable on intake, --answer on select")
         text = text.strip()
-        if op == "status" or (op == "open" and RESUME.fullmatch(text)):
-            return s
-        if op == "briefing":
-            return dict(frontier=step, briefing=s["briefing"])
-        if op == "checkpoint":
-            return dict(frontier=step, briefing=s["briefing"], checkpoint=s["checkpoint"])
+        if op == "resume":
+            # Validate against the full replay, before choosing what to show the reader.
+            t = tasks.get(task)
+            if (not t or t["status"] != "pending" or actor != t["actor"] or s["waiting"] or task in s["stale"]
+                    or t.get("field_context") and s["field"].get("status") != "active"):
+                raise ValueError("cannot resume: inspect status")
+            return dict(t, briefing=continuation.task_briefing(t, s))
+        if op in ("status", "briefing", "checkpoint") or (op == "open" and RESUME.fullmatch(text)):
+            view = continuation.reader_view(s, events, actor)
+            if op == "briefing":
+                return dict(frontier=view["frontier"], briefing=view["briefing"])
+            if op == "checkpoint":
+                return dict(frontier=view["frontier"], briefing=view["briefing"], checkpoint=view["checkpoint"])
+            return view
         if op == "history":
             return events
         if op == "trace":
@@ -599,15 +607,8 @@ def main():
         if wait or lifecycle.declined(a.text):
             return dict(action="wait", required=wait or "confirm-new", executed=False, authorization_granted=False)
     with sqlite3.connect(a.journal, timeout=20) as db:
-        op = "status" if a.op == "resume" else a.op
-        result = transact(db, a.root.resolve(), op, a.text, a.actor, a.task, a.file, a.depends,
+        result = transact(db, a.root.resolve(), a.op, a.text, a.actor, a.task, a.file, a.depends,
                           a.module, a.deliverable, a.answer, a.new, a.learner, a.require, a.method, a.simulated)
-    if a.op == "resume":
-        t = result["tasks"][a.task]
-        if (t["status"] != "pending" or a.actor != t["actor"] or result["waiting"] or a.task in result["stale"]
-                or t.get("field_context") and result["field"].get("status") != "active"):
-            p.error("cannot resume: inspect status")
-        result = dict(t, briefing=continuation.task_briefing(t, result))
     if isinstance(result, dict) and result.get("op") == "open":
         path = instruction(result["skill"])
         if digest(path) != result["instruction"]:

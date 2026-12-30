@@ -190,8 +190,89 @@ def verify_delivery(root, task, files, tasks, level):
     return dict(depth=depth)
 
 
+def reader_briefing(task, state):
+    """Give independent readers versioned inputs without importing teammates' assessments."""
+    gate, tasks = state["admission"], state["tasks"]
+    if task.get("seq") in state["stale"] or gate.get("next") != "ready":
+        return dict(view="independent-review", instructions="Reconcile the assignment before resuming.")
+    specialist = task.get("professional_for")
+    draft = state["manuscript"]
+    writer = tasks[specialist or draft["task"]]
+    result = writer["result"]
+    question = commission.prior(state, "question")["receipt"]["question"]
+    context = dict(view="independent-review", commission=gate["commission"], level=gate["level"],
+                   intake=gate["intake"], lifecycle=gate["lifecycle"],
+                   deliverable=gate["deliverable"], requirements=gate.get("requirements", []),
+                   confirmed_question=question, choice=gate["choice"], selection=gate["selection"],
+                   sources=gate["completed"], model=commission.binding(state),
+                   instructions="Read the assigned evidence independently before consulting other opinions. "
+                                "Disclose any prior exposure.")
+    if specialist:
+        context["instructions"] += " Follow research-review/references/professional.md before grading."
+        if "inputs" in task:
+            context["rubric"] = professional.template(task)
+    if draft:
+        source = result["depth"]["source"]
+        target = dict(task=writer["seq"], source=source, target_sha256=result["files"][source],
+                      pdf=draft["pdf"], pdf_sha256=draft["pdf_sha256"])
+        if not specialist:
+            target["author"] = writer["actor"]  # check_review.py --author
+            if task["need"] == "review" and draft.get("last_check_sha256"):
+                target.update({k: draft[k] for k in ("last_check_path", "last_check_sha256",
+                              "last_check_pdf", "last_check_pdf_sha256", "last_check_target_sha256",
+                              "last_check_stale", "open_issues")})
+            if base := writer.get("revision_of"):
+                target["revision_of"] = base
+                target["previous_source"] = tasks[base]["result"]["depth"]["source"]
+                previous = next((t for t in reversed(tasks.values()) if t.get("checking") == base
+                                 and t["need"] == task["need"] and not lifecycle.retired(t, state["stale"])), None)
+                if previous:
+                    target["previous_task"] = previous["seq"]
+                    target["previous_files"] = previous["result"]["files"]
+        context["manuscript"] = target
+        context["execution_receipts"] = {i: tasks[i]["result"]["execution"]["execution_receipt"]
+                                         for i in writer["depends"] if "execution" in tasks[i]["result"]}
+    return context
+
+
+def reader_view(state, events, actor):
+    """Limit recovery output for newcomers at a review handoff and for its pending reader."""
+    step = state["frontier"]
+    if not actor.strip():
+        return state
+    key = lifecycle.role_key(actor)
+    pending = [state["tasks"][i] for i in state["pending"]]
+    readers = [t for t in pending if t.get("lifecycle") == 4 and (t.get("checking") or t.get("professional_for"))]
+    own = next((t for t in readers if lifecycle.role_key(t["actor"]) == key), None)
+    if not own:
+        invited = (state["admission"].get("lifecycle") == 4
+                   and step["required"] in ("discipline-review", "review", "citations"))
+        if not (invited or readers) or any(e["op"] != "routing" and lifecycle.role_key(e["actor"]) == key
+                                           for e in events):
+            return state
+    if readers and not own:
+        brief = dict(view="independent-review", instructions="Wait for your own reading assignment.")
+    else:
+        brief = reader_briefing(own or step, state)
+    # A pending question, a failure summary and the last delivery may each include a verdict.
+    frontier = {k: step[k] for k in ("action", "required", "need", "skill", "reviewer_required",
+                "professional_for", "target", "rubric", "model_test",
+                "depends", "files", "pending", "executed", "authorization_granted", "academic_approval",
+                "submission_authorized") if k in step}
+    checkpoint = {k: state["checkpoint"][k] for k in ("readback", "stale", "academic_approval",
+                  "native_selection_verified", "submission_authorized")}
+    checkpoint.update(waiting=list(state["waiting"]), active=[t for t in state["checkpoint"]["active"]
+                      if own and t["task"] == own["seq"]])
+    return dict(frontier=frontier, briefing=brief, checkpoint=checkpoint,
+                tasks={own["seq"]: own} if own else {}, manuscript=brief.get("manuscript", {}),
+                pending=state["pending"], waiting=list(state["waiting"]), stale=state["stale"],
+                academic_approval=False, native_selection_verified=False)
+
+
 def task_briefing(task, state):
-    """Keep authors, prior assessments and findings out of an editor's first reading."""
+    """Keep prior assessments and findings out of independent reading assignments."""
+    if task.get("lifecycle") == 4 and (task.get("checking") or task.get("professional_for")):
+        return reader_briefing(task, state)
     if task.get("professional_for"):
         return dict(commission=state["admission"]["commission"], rubric=professional.template(task),
                     instructions="Evaluate the original request against the source and sealed results. "
