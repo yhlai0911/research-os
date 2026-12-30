@@ -23,3 +23,13 @@ revision before consulting the reply. Recompute the check, reject cosmetic
 repairs, reopen downstream statements and record accepted, open or escalated
 per ID with reasons. Only a separate reader can close academic objections.
 Preserve negative results and any unresolved earlier disagreement.
+
+For a matched article keep the re-reader's JSON outside the author's folder.
+Run python scripts/settle.py lock.json U=project1=first.json V=project2=second.json.
+Supply reader (a unique name), hashes (SHA-256 keyed by review.md, response.md,
+main.tex and main.pdf), issues (every original R number mapped to decision,
+quote, test and reason) and new_issues (list). Use accepted, open or escalated.
+The quote must occur in main.tex. This checks provenance and coverage only.
+Verify the input mounts and independence of each reader outside this tool.
+Do not deliver a matched claim without an input-lock prior to the intake
+receipt. A missing environment setting can otherwise run an ordinary trial.
