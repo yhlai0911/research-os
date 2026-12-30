@@ -58,7 +58,7 @@ def missing_for(field, text):
     apps = api["registry"](SKILLS, _source())["applications"]
     bound = set(field.get("application_sha256", {}))
     return [name for name, spec in apps.items()
-            if spec["kind"] == "method" and name not in bound and api["matches"](text, spec["cues"])]
+            if spec["kind"] != "domain" and name not in bound and api["matches"](text, spec["cues"])]
 
 
 def requirements(field, need=None, text=""):
@@ -166,8 +166,8 @@ def bind(root, text, modules=None, destination=None, *, strict=False):
         index = api["registry"](SKILLS, _source())["applications"]
         cues = [name for name, spec in index.items() if api["matches"](folded, spec["cues"])]
         domains = [name for name in cues if index[name]["kind"] == "domain"]
-        methods = [name for name in cues if index[name]["kind"] == "method"]
-        cues = domains + methods
+        extensions = [name for name in cues if index[name]["kind"] != "domain"]
+        cues = domains + extensions
         field["suggestions"] = cues
         if strict:
             field.update(strict=True, application_sha256={}, specialists={})
@@ -190,9 +190,9 @@ def bind(root, text, modules=None, destination=None, *, strict=False):
         field["reason"] = reason
         if strict and choice != ["none"]:
             requested = {m.partition(":")[0] for m in choice}
-            choice = [*choice, *(m for m in methods if m not in requested)]
+            choice = [*choice, *(m for m in extensions if m not in requested)]
             # Domain conventions take priority. Methods can add checks, not override authorship.
-            choice.sort(key=lambda m: index.get(m.partition(":")[0], {}).get("kind") == "method")
+            choice.sort(key=lambda m: index.get(m.partition(":")[0], {}).get("kind") != "domain")
         if strict and not set(cues) <= {m.partition(":")[0] for m in choice}:
             return dict(field, status="conflict", reason="required-application",
                         prompt="研究方向涉及必要應用，請確認主次後載入全部相關應用：" + "、".join(cues))

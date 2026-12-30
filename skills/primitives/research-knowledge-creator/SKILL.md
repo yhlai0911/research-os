@@ -1,9 +1,11 @@
 ---
 name: research-knowledge-creator
-description: "Create, revise, test or prepare a reusable Research OS domain or method application for sharing. Use when someone wants to teach Research OS their field, make a plugin, 建立領域應用, 把研究方法做成模組 or 分享自製學門技能. Interview the author about missing expertise, boundaries and rights. Exclude conducting a study or installing an existing application."
+description: "Create, revise, test or prepare a reusable Research OS domain, method, knowledge, data, writing or review application for sharing. Use when someone wants to teach Research OS their field, make a plugin, 建立領域應用, 把研究方法做成模組 or 分享自製學門技能. Interview the author about missing expertise, boundaries and rights. Exclude conducting a study or installing an existing application."
 ---
 
 # Research Knowledge Creator
+
+For example papers, follow [paper intake](references/paper-intake.md) before assembly.
 
 Turn a practitioner's expertise into a reusable Research OS application. Work in a
 separate authoring folder. Keep the private interview, source material and tests

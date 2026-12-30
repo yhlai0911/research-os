@@ -33,7 +33,7 @@
       "properties": {
         "api": {"type": "integer", "const": 1},
         "id": {"$ref": "#/$defs/appId"},
-        "kind": {"enum": ["domain", "method"]},
+        "kind": {"enum": ["domain", "method", "knowledge", "data", "writing", "review"]},
         "version": {"$ref": "#/$defs/version"},
         "requires_core": {"$ref": "#/$defs/version"},
         "requires_skills": {"$ref": "#/$defs/texts"},

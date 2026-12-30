@@ -10,6 +10,7 @@ import unicodedata
 from pathlib import Path
 from urllib.parse import urlsplit
 
+KINDS = ("domain", "method", "knowledge", "data", "writing", "review")
 HOME = Path(__file__).absolute().parents[1]
 INDEX = HOME / "references/applications.json"
 NAME = re.compile(r"[a-z][a-z0-9]*(?:-[a-z0-9]+)*")
@@ -106,7 +107,7 @@ def inspect_app(folder, name, version, core_version, core_skills):
         validate("TODO:" not in (folder / rel).read_text(encoding="utf-8"), f"unfinished {rel}")
     manifest = read(folder / "references/application.json")
     fields(manifest, "api id kind version requires_core requires_skills cues sources conventions", "manifest")
-    validate(manifest["kind"] in ("domain", "method"), "application kind")
+    validate(manifest["kind"] in KINDS, "application kind")
     validate(type(manifest["api"]) is int and manifest["api"] == 1, "API version")
     validate(manifest["id"] == name, "identity")
     validate(isinstance(version, str) and VERSION.fullmatch(version)
@@ -172,7 +173,7 @@ def registry(skills, source=False):
     for name, entry in index["applications"].items():
         validate(name_ok(name), "index id")
         fields(entry, "version kind cues", "index entry")
-        validate(entry["kind"] in ("domain", "method"), "index application kind")
+        validate(entry["kind"] in KINDS, "index application kind")
         strings(entry["cues"], "index cues")
     return index
 
@@ -212,7 +213,7 @@ def scaffold(skill, kind, cues):
     validate(skill.is_dir() and not skill.is_symlink() and (skill / "SKILL.md").is_file(),
              "initialize a research-<id> skill first")
     fingerprint(skill)
-    validate(kind in ("domain", "method"), "kind")
+    validate(kind in KINDS, "kind")
     strings(cues, "cues")
     stages = list(read(HOME / "references/study-framework.json")["stages"])
     manifest = dict(api=1, id=name, kind=kind, version="0.1.0", requires_core=index["core"],
@@ -245,7 +246,7 @@ def scaffold(skill, kind, cues):
 def register_scaffold(actions):
     parser = actions.add_parser("scaffold", help="add blank contracts to an initialized skill")
     parser.add_argument("skill", type=Path)
-    parser.add_argument("--kind", choices=["domain", "method"], required=True)
+    parser.add_argument("--kind", choices=KINDS, required=True)
     parser.add_argument("--cue", action="append", required=True)
 
 

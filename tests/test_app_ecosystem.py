@@ -31,6 +31,35 @@ def apps(*args, ok=True):
     return json.loads(output) if ok else output
 
 
+@pytest.mark.parametrize("kind", ["knowledge", "data", "writing", "review"])
+def test_extension_install_and_bind(tmp_path, kind):
+    skill = shutil.copytree(EXAMPLE / TRANSIT, tmp_path / TRANSIT.name)
+    manifest = skill / "references/application.json"
+    manifest.write_text(json.dumps(dict(json.loads(manifest.read_text()), kind=kind)))
+    app = tmp_path / "app"
+    apps("pack", skill, app)
+    target = tmp_path / "skills"
+    run("install_skills.py", "--target", target)
+    run("install_skills.py", "--target", target, "--profile", "transport-planning", "--app-dir", app)
+    api = runpy.run_path(str(target / FIELD))
+    field = api["bind"](tmp_path, "GTFS", strict=True)
+    assert field["status"] == "active", field
+    assert api["requirements"](field, "review")["transport-planning"]["kind"] == kind
+
+
+def test_example_grouping(tmp_path):
+    compare = runpy.run_path(str(SKILLS / "research-knowledge-creator/scripts/compare_examples.py"))["compare"]
+    p = tmp_path / "sample.md"
+    p.write_text("研究方法與資料來源")
+    result = compare([p, p])
+    assert len(result["documents"]) == 1 and result["candidates"] and not result["verified"]
+    assert len(compare([p], result)["batch"]["duplicates"]) == 1
+    p.write_text("修訂研究方法")
+    revised = compare([p], result)
+    assert len(revised["documents"]) == 2 and len(result["documents"]) == 1
+    assert len(revised["batch"]["changed_path"]) == 1
+
+
 def test_generic_core_composes_domain_and_method(tmp_path):
     api = runpy.run_path(str(SKILLS / FIELD))
     def bind(topic, modules=None):

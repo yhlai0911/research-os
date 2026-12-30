@@ -7,8 +7,8 @@
   {
     "field": "kind",
     "stage": "purpose",
-    "ask": "Should this guide a field across different methods, or one method across several fields?",
-    "choices": ["domain", "method"]
+    "ask": "Which primary capability should this provide? Choose a field, method, knowledge base, data workflow, writing guide or independent review rubric.",
+    "choices": ["domain", "method", "knowledge", "data", "writing", "review"]
   },
   {
     "field": "include",

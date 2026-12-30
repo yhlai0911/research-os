@@ -17,7 +17,7 @@
 | 文件與 Schema 片段 | 欄位與約束 |
 |---|---|
 | `catalog.yaml` · `#/$defs/catalog` | `profile` 等於應用 ID。`version`、`requires_core` 必須與應用宣告一致。`skills` 是單項陣列，該項的 `name` 為 `research-<id>`，`bucket` 為 `orchestrators`，`invocation` 為 `user`。可選填 `display_name`、`short_description`、`default_prompt`，建議使用文字。 |
-| `references/application.json` · `#/$defs/application` | `api`、`id`、`version`、`requires_core` 依前述規則。`kind` 取 `domain` 或 `method`。`requires_skills` 僅列核心技能名稱。`cues` 是字面觸發詞，`conventions` 是學術慣例。`sources` 至少一項，每項列 `name`、含主機且無帳密的 HTTPS `url` 及具體核對用途 `use`。 |
+| `references/application.json` · `#/$defs/application` | `api`、`id`、`version`、`requires_core` 依前述規則。`kind` 取 `domain`、`method`、`knowledge`、`data`、`writing` 或 `review`。`requires_skills` 僅列核心技能名稱。`cues` 是字面觸發詞，`conventions` 是學術慣例。`sources` 至少一項，每項列 `name`、含主機且無帳密的 HTTPS `url` 及具體核對用途 `use`。 |
 | `references/discipline.json` · `#/$defs/discipline` | `schema`、`module`（應用 ID）、`practice`、`checks`、`tracks`。三個物件的精確內容見下節。 |
 | `assets/professional-checks.json` · `#/$defs/professionalChecks` | `schema`、`criteria` 與 `specialists`。無專項時仍須提供空陣列 `[]`。 |
 
