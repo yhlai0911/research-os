@@ -37,9 +37,17 @@ def checks(step, field):
             tool="literature-landscape/scripts/editions.py",
             return_test="Bind pivotal claims to passages in actual editions. During survey try lawful "
                         "alternatives before selecting a topic. Recheck at citation audit. Retain limits."))
-    if need in ("data", "pilot", "execute", "challenge", "packages", "review") and (
-            any(m.partition(":")[0] == "finance-social-science" for m in field.get("modules", []))
-            or need in ("pilot", "data")):
+    if step.get("professional_for"):
+        actions.append(dict(when="Independent application review",
+            read="research-review/references/professional.md", tool="research-assistant/scripts/professional.py",
+            return_test="Complete briefing.rubric against the fixed commission and frozen versions."))
+    if step.get("named_methods") and need in ("survey", "data", "anchoring", "method", "review"):
+        actions.append(dict(when="Named methods",
+            read="literature-landscape/references/model-survey.md",
+            tool="literature-landscape/scripts/model_survey.py",
+            return_test="Attach *-model-survey.json for each survey. Carry construct, unit, support "
+                        "and chosen model variant through eligible routes and the actual design."))
+    if need in ("data", "pilot", "execute", "challenge", "packages", "review"):
         actions.append(dict(
             when="Only for daily open/high/low/close series",
             read="data-feasibility/references/market-data.md",
@@ -82,12 +90,17 @@ def target(state):
         files = panel["result"]["files"].copy()
     else:
         return None
+    if expert := state.get("professional"):
+        readers.append(tasks[expert["task"]])
+        files[expert["report"]] = expert["report_sha256"]
     files[main] = writer["result"]["files"][main]
     link = dict(task=writer["seq"], actor=writer["actor"], target=main,
                 readers=[t["seq"] for t in readers], evidence=files,
                 intake=state["admission"]["intake"])
     if step.get("editorial_advice"):
         link["editorial_advice"] = step["editorial_advice"]
+    if expert:
+        link["professional"] = expert
     return link
 
 
@@ -109,6 +122,11 @@ def record(state, event, files, root, db):
     if any(sha not in text for sha in link["evidence"].values()):
         raise ValueError("missing target or review hashes in readback note")
     narrative = re.sub(r"[0-9a-f]{64}", "", text)
+    if expert := link.get("professional"):
+        for item in ["professional=" + expert["recommendation"], *expert["issues"]]:
+            if not re.search(r"(?<![\w-])" + re.escape(item) + r"(?![\w-])", text, re.ASCII):
+                raise ValueError("address the specialist verdict and each live finding: " + item)
+            narrative = narrative.replace(item, "")
     if advice := link.get("editorial_advice"):
         # Acknowledge the recommendation and its limits. The researcher may disagree.
         items = {advice["recommendation"], *advice["open_items"]}
@@ -156,6 +174,10 @@ def project(events, state, root):
                                         evidence=output["files"])
     if state.get("editor"):
         summary["editor"] = state["editor"]
+    if state.get("professional"):
+        summary["professional"] = state["professional"]
+    if state["admission"].get("commission"):
+        summary["commission"] = state["admission"]["commission"]
     if link:
         summary["binding"] = link
     if ack:

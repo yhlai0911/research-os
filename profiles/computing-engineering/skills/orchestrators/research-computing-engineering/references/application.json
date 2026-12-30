@@ -1,0 +1,47 @@
+{
+  "api": 1,
+  "id": "computing-engineering",
+  "kind": "domain",
+  "version": "0.1.0",
+  "requires_core": "2.0.0",
+  "requires_skills": [
+    "research-assistant",
+    "research-workspace-contract",
+    "literature-landscape",
+    "data-feasibility",
+    "research-review",
+    "research-writing"
+  ],
+  "cues": [
+    "資訊工程",
+    "軟體工程",
+    "電機工程",
+    "計算機科學",
+    "機器學習",
+    "深度學習",
+    "演算法",
+    "computer science",
+    "machine learning",
+    "deep learning",
+    "engineering",
+    "algorithms",
+    "algorithm",
+    "software systems"
+  ],
+  "sources": [
+    {
+      "name": "ACM Digital Library",
+      "url": "https://dl.acm.org/",
+      "use": "Find peer-reviewed systems studies and linked artifacts. Check corrections, versions and availability."
+    },
+    {
+      "name": "IEEE Xplore",
+      "url": "https://ieeexplore.ieee.org/",
+      "use": "Identify engineering studies, test protocols and named standards. Verify edition and scope before claiming conformance."
+    }
+  ],
+  "conventions": [
+    "Define task and measurement conditions before interpreting benchmarks. Keep apparatus, baselines, units and budgets comparable.",
+    "Report implementation versions and failure cases alongside uncertainty and operational limits."
+  ]
+}

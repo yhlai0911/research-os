@@ -14,6 +14,11 @@ reference audit.
 
 For topic, defense and manuscript review apply [level and value checks](../research-assistant/references/admission.md). Independently challenge close substitutes before design correctness. Reject cosmetic alternatives and unsupported originality.
 
+For professional_for, use the [independent application review](references/professional.md)
+and its supplied template. Review the original commission directly. Test the
+strongest objection even if the writer has narrowed the claim. Return a
+specialist report separately from editorial, manuscript and citation readings.
+
 At first submission request code, source and edition registers, correction and
 sample bridges, model settings, rights, rebuild command and output fingerprints.
 Where any are unavailable record the specific scope left unverified. Challenge

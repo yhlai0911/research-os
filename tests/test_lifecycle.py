@@ -108,9 +108,12 @@ def test_start_retry_and_trace(call, tmp_path):
     check.write_text(json.dumps(tools["receipt"](tmp_path, False, True)[0]))
     call("finish", task=retry["seq"], files=[check.name])
     assert call("status")["frontier"]["required"] == "intake"
-    call("intake", "journal article on education", modules=["none"])
+    with pytest.raises(ValueError, match="original request"):
+        call("intake", "journal article on education", modules=["none"])
+    call("intake", "journal")
     new = call("advance", "")
-    assert new["stage"] == "landscape" and new["lifecycle"] == 3
+    assert new["stage"] == "landscape" and new["lifecycle"] == 4
+    assert new["briefing"]["scope"]["commission"]["original"] == NEW
     report = call("trace")
     assert [t["status"] for t in report["tasks"]] == ["fail", "finish", "pending"]
     assert report["automatic"] == 3 and not report["native_selection_verified"]

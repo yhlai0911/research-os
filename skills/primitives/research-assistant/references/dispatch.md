@@ -2,13 +2,18 @@
 
 For a new full commission read [project through review](lifecycle.md) first.
 Use start on a confirmed empty project and advance to recover a failed setup.
-Use trace for local assignments. For lifecycle 3 bind the learner and screened
+Use trace for local assignments. From lifecycle 3 onward bind the learner and screened
 options to the question even if an older example below omits them.
 
 Apply [admission](admission.md) for new unsettled directions. A guide load
 alone is not intake. After recording purpose and direction use intake with
 level and source. Do not call open for scope until review and selection.
-For a change to the research question re-enter intake before design work.
+For a change within the commission reopen the evidence and choice before design.
+For a different commission open a separate project. A lifecycle 4 intake
+after start takes the level alone plus fixed --method and --require excerpts.
+On a full commission missing applications block work. Install from the same
+trusted source and use field to refresh. Check again after a choice adds a
+previously unmentioned method. See [field recovery](field-fit.md).
 For an explicitly user-directed exception document the risk via remember
 and keep any unreviewed exploration outside the reviewed chain.
 

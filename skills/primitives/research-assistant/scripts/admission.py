@@ -23,6 +23,9 @@ LEVEL_TEST = {"master": "replication", "doctoral": "originality",
 
 
 def need_intake(text):
+    if (re.search(r"實證研究|empirical study", text, re.I)
+            and re.search(r"《[^》]+》|target journal|期刊投稿", text, re.I)):
+        return True
     return (re.search(r"新手|從零|不會寫|沒寫過|沒(?:有)?經驗|不知道怎麼|沒(?:有)?題目|"
                       r"第一次寫|只(?:有|知道).{0,8}方向|還沒定題|題目還沒定|從哪裡開始|"
                       r"beginner|never written|no topic|from scratch|first (?:thesis|dissertation|proposal)", text, re.I)
@@ -58,8 +61,11 @@ def progress(events, tasks, stale):
                  lifecycle=start.get("lifecycle", 0),
                  deliverable=start.get("deliverable"),
                  completed={}, options=[], choice=None, next="landscape", approved=False)
+    if start.get("commission"):
+        state["commission"] = start["commission"]
     if start.get("requirements"):
-        state["requirements"] = check_requirements(start["text"], state["lifecycle"], start["requirements"])
+        version = 4 if "commission" in state else state["lifecycle"]
+        state["requirements"] = check_requirements(start["text"], version, start["requirements"])
     for e in events[start["seq"]:]:
         step = state["next"]
         if step == "choice" and e["op"] == "select":

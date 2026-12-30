@@ -7,6 +7,8 @@ import argparse
 import hashlib
 import json
 import os
+import re
+import runpy
 import shutil
 import subprocess
 import sys
@@ -19,35 +21,73 @@ import yaml
 
 try:
     from .skill_links import dependency_errors, rebase_markdown
+    from .validate_repository import UniqueKeyLoader, load_yaml_strict
 except ImportError:
     from skill_links import dependency_errors, rebase_markdown
+    from validate_repository import UniqueKeyLoader, load_yaml_strict
 
 
 ROOT = Path(__file__).resolve().parent.parent
 CATALOG = yaml.safe_load((ROOT / "skills" / "catalog.yaml").read_text())
 MARKER_NAME = ".research-os-install.json"
 HARNESSES = ("codex", "claude-code")
-PROFILES = (
-    "core",
-    "finance-social-science",
-    "education-psychology",
-    "computing-engineering",
-    "humanities-history",
-)
+PROFILES = ("core", *sorted(p.parent.name for p in (ROOT / "profiles").glob("*/catalog.yaml")))
+APP_CONTRACT = ROOT / "skills/primitives/research-workspace-contract/scripts/application_contract.py"
+CORE_NAMES = [skill["name"] for skill in CATALOG["skills"]]
 
 
-def profile_settings(profile: str) -> tuple[dict[str, object], Path, str]:
+@cache
+def app_api():
+    # This script belongs to the trusted core, never the provided application.
+    return runpy.run_path(str(APP_CONTRACT))
+
+
+def application_info(catalog, skills_root):
+    """Check the single skill entry point and its declarative application files."""
+    name = catalog["profile"]
+    folder = skills_root / "orchestrators" / ("research-" + name)
+    try:
+        if any(p.is_symlink() for p in (skills_root, folder.parent, folder)):
+            raise ValueError("application source cannot redirect via symlinks")
+        api = app_api()
+        app = api["inspect_app"](folder, name, catalog["version"], CATALOG["version"], CORE_NAMES)
+        text = (folder / "SKILL.md").read_text(encoding="utf-8")
+        front = text.split("---\n", 2)
+        if len(front) != 3 or front[0] or not front[2].strip():
+            raise ValueError("missing SKILL.md frontmatter or instructions")
+        meta = yaml.load(front[1], Loader=UniqueKeyLoader)
+        if (not isinstance(meta, dict) or set(meta) != {"name", "description"}
+                or meta["name"] != folder.name or not isinstance(meta["description"], str)
+                or not meta["description"].strip()):
+            raise ValueError("invalid application SKILL.md")
+        agent = load_yaml_strict(folder / "agents/openai.yaml")
+        if (agent["policy"]["allow_implicit_invocation"] is not False
+                or "$" + folder.name not in agent["interface"]["default_prompt"]):
+            raise ValueError("mismatched application invocation policy")
+        return api["discovery_entry"](app)
+    except (OSError, ValueError, TypeError, KeyError, yaml.YAMLError) as exc:
+        raise ValueError(f"invalid application {name}: {exc}") from exc
+
+
+def profile_settings(profile: str, app_dir: Path | None = None) -> tuple[dict[str, object], Path, str]:
     """Keep optional inventories and receipts separate from the core install."""
     if profile == "core":
+        if app_dir is not None:
+            raise ValueError("--app-dir requires --profile <external-app-id>")
         return CATALOG, ROOT / "skills", MARKER_NAME
-    if profile not in PROFILES:
+    if (not re.fullmatch(r"[a-z][a-z0-9]*(?:-[a-z0-9]+)*", profile)
+            or profile == "none" or "research-" + profile in CORE_NAMES):
+        raise ValueError("invalid or reserved application id")
+    if app_dir is not None and profile in PROFILES:
+        raise ValueError("external application cannot shadow a bundled id")
+    if app_dir is None and profile not in PROFILES:
         raise ValueError(f"unsupported profile: {profile}")
-    profile_root = ROOT / "profiles" / profile
+    profile_root = app_dir.expanduser().absolute() if app_dir else ROOT / "profiles" / profile
+    if profile_root.is_symlink() or (profile_root / "catalog.yaml").is_symlink():
+        raise ValueError("application catalog cannot redirect via symlinks")
     try:
-        catalog = yaml.safe_load(
-            (profile_root / "catalog.yaml").read_text(encoding="utf-8")
-        )
-    except (OSError, yaml.YAMLError) as exc:
+        catalog = load_yaml_strict(profile_root / "catalog.yaml")
+    except (OSError, TypeError, yaml.YAMLError) as exc:
         raise ValueError(f"cannot read profile {profile!r} catalog: {exc}") from exc
     if not isinstance(catalog, dict):
         raise ValueError(f"profile {profile!r} catalog must be a mapping")
@@ -56,6 +96,15 @@ def profile_settings(profile: str) -> tuple[dict[str, object], Path, str]:
             f"profile {profile!r} requires core {catalog.get('requires_core')!r}; "
             f"this checkout provides {CATALOG['version']!r}"
         )
+    skills = catalog.get("skills")
+    if (set(catalog) != {"version", "profile", "requires_core", "skills"}
+            or catalog.get("profile") != profile or not isinstance(catalog.get("version"), str)
+            or not isinstance(skills, list) or len(skills) != 1 or not isinstance(skills[0], dict)
+            or set(skills[0]) - {"name", "bucket", "invocation", "display_name",
+                                 "short_description", "default_prompt"}
+            or skills[0].get("name") != "research-" + profile
+            or skills[0].get("bucket") != "orchestrators" or skills[0].get("invocation") != "user"):
+        raise ValueError("invalid application catalog or entry point")
     return catalog, profile_root / "skills", f".research-os-{profile}-install.json"
 
 
@@ -188,7 +237,8 @@ def parse_args() -> argparse.Namespace:
         ),
     )
     parser.add_argument("--harness", choices=HARNESSES, default="codex")
-    parser.add_argument("--profile", choices=PROFILES, default="core")
+    parser.add_argument("--profile", default="core", help="Bundled or external application id")
+    parser.add_argument("--app-dir", type=Path, help="Local external profile directory containing catalog.yaml")
     parser.add_argument("--mode", choices=("copy", "symlink"), default="copy")
     parser.add_argument("--dry-run", action="store_true")
     args = parser.parse_args()
@@ -214,8 +264,19 @@ def read_managed_marker(marker: Path) -> dict[str, object] | None:
 def main() -> int:
     args = parse_args()
     target = (args.target or default_skills_dir(args.harness)).expanduser().resolve()
+    external = getattr(args, "app_dir", None)
+    application = None
     try:
-        catalog, skills_root, marker_name = profile_settings(args.profile)
+        if external:
+            if target.is_relative_to(external.expanduser().resolve()):
+                raise ValueError("target cannot be inside the external package")
+            catalog, skills_root, marker_name = profile_settings(args.profile, external)
+        else:
+            catalog, skills_root, marker_name = profile_settings(args.profile)
+        if args.profile != "core":
+            application = application_info(catalog, skills_root)
+            if not external and application != app_api()["registry"](None, True)["applications"].get(args.profile):
+                raise ValueError("stale application index; rebuild the bundled registry")
     except ValueError as exc:
         print(json.dumps({"profile": args.profile, "failure": str(exc), "created": []}))
         return 2
@@ -242,6 +303,7 @@ def main() -> int:
         from verify_install import verify_install
 
         receipt["profile"] = args.profile
+        receipt["application"] = application
         prerequisite_errors = verify_install(target, args.harness)
         if prerequisite_errors:
             receipt["failure"] = (
@@ -253,7 +315,8 @@ def main() -> int:
             return 2
 
     pending: list[tuple[Path, Path, str, str]] = []
-    roots = packaged_roots()
+    roots = ([skills_root / "orchestrators" / ("research-" + args.profile)] if external
+             else packaged_roots())
     source_errors = []
     for skill in catalog['skills']:
         source_errors.extend(dependency_errors(skills_root / skill['bucket'] / skill['name'], roots))
@@ -318,6 +381,7 @@ def main() -> int:
         and existing_marker.get("harness", "codex") == args.harness
         and existing_marker.get("profile", "core") == args.profile
         and existing_marker.get("skills") == receipt["skills"]
+        and existing_marker.get("application") == application
     )
     if not pending and marker_is_current:
         receipt["marker"] = "preserved"

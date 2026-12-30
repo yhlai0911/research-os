@@ -1,0 +1,51 @@
+{
+  "api": 1,
+  "id": "education-psychology",
+  "kind": "domain",
+  "version": "0.1.0",
+  "requires_core": "2.0.0",
+  "requires_skills": [
+    "research-assistant",
+    "research-workspace-contract",
+    "literature-landscape",
+    "data-feasibility",
+    "research-review",
+    "research-writing"
+  ],
+  "cues": [
+    "教育",
+    "心理學",
+    "心理健康",
+    "學生缺課",
+    "課堂",
+    "教學",
+    "學習成效",
+    "心理計量",
+    "education",
+    "educational",
+    "psychology",
+    "psychological",
+    "psychometrics",
+    "psychometric",
+    "student attendance",
+    "student absence",
+    "student absenteeism",
+    "student learning"
+  ],
+  "sources": [
+    {
+      "name": "ERIC",
+      "url": "https://eric.ed.gov/",
+      "use": "Search education studies by descriptors. Trace original reports and independent evidence."
+    },
+    {
+      "name": "APA PsycNet",
+      "url": "https://psycnet.apa.org/",
+      "use": "Locate instrument development, validation studies and reporting guidance. Confirm access, use permissions and target population."
+    }
+  ],
+  "conventions": [
+    "Distinguish the construct from the observed response. Describe who was eligible, who participated, and how context or measurement changed.",
+    "Explain ethical safeguards, informative missingness and design constraints on generalization without disclosing identities."
+  ]
+}

@@ -1,0 +1,62 @@
+{
+  "schema": 1,
+  "criteria": [
+    {
+      "id": "HUM-001",
+      "stages": ["idea", "literature", "topic", "design", "review"],
+      "requirement": "Situate the reading in a named historiographic or interpretive dispute. Compare the closest opposing account, its corpus, periodization and terminology.",
+      "retest": "Locate a passage where the rival reading would predict a different interpretation. Explain why the proposed witness can discriminate."
+    },
+    {
+      "id": "HUM-002",
+      "stages": ["literature", "data", "topic", "review"],
+      "requirement": "Distinguish witness, edition, translation, catalogue and later commentary. Trace production, language, circulation, discovery, access and reproduction rights.",
+      "retest": "Inspect the closest accessible witness, identify editorial mediation and bound any unverified transcription or translation."
+    },
+    {
+      "id": "HUM-003",
+      "stages": ["design", "analysis", "writing", "review"],
+      "requirement": "Separate the historical actor’s categories, wording and intended audience from modern analytic terms. Defend source selection, chronology and inferential scale.",
+      "retest": "Check a contested term in surrounding passages and a divergent source. Explain how genre, position or temporal distance affects meaning."
+    },
+    {
+      "id": "HUM-004",
+      "stages": ["analysis", "writing", "review"],
+      "requirement": "Connect the chapter argument to primary evidence and a credible counter-reading. Label paraphrase, translation, conjecture and unresolved silence.",
+      "retest": "Read a decisive quotation with omitted context, variants and a negative witness. Narrow conclusions if the surviving corpus cannot bear the scope."
+    }
+  ],
+  "specialists": [
+    {
+      "id": "archive",
+      "cues": ["archival research", "archive study", "archival source", "archival records", "archival history", "palaeography", "paleography", "檔案史", "檔案研究", "檔案史料", "館藏史料", "手稿研究", "檔案文獻"],
+      "guide": "references/archive.md",
+      "criteria": [
+        {
+          "id": "ARC-001",
+          "stages": ["literature", "data", "topic", "design", "review"],
+          "requirement": "Trace custody, creator, collection hierarchy, restrictions and finding-aid changes. Record search terms and excluded repositories.",
+          "retest": "Reconstruct the retrieval path to a primary item. Test whether cataloguing or access decisions privilege one institutional voice."
+        },
+        {
+          "id": "ARC-002",
+          "stages": ["data", "design", "analysis", "review"],
+          "requirement": "Distinguish date of composition, copy, receipt and later annotation. Identify hands, seals, uncertain readings, and survival or digitization gaps.",
+          "retest": "Collate a disputed detail against the image or alternate witness. Mark irrecoverable text and assess effects on chronology or attribution."
+        },
+        {
+          "id": "ARC-003",
+          "stages": ["design", "analysis", "writing", "review"],
+          "requirement": "Define what record production, retention and retrieval would have to show for a silence to carry argumentative weight.",
+          "retest": "Check adjacent files or another series expected to record comparable events. Distinguish non-recording from loss, embargo and absence of the event."
+        },
+        {
+          "id": "ARC-004",
+          "stages": ["analysis", "writing", "review"],
+          "requirement": "Supply a reproducible holding reference, permitted quotation, transcription conventions, redactions and translation choices for each decisive extract.",
+          "retest": "Revisit the item with its neighboring entries and check independent corroboration or shared provenance. Withhold details that put individuals at risk."
+        }
+      ]
+    }
+  ]
+}

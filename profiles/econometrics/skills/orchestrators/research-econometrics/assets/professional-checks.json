@@ -1,0 +1,136 @@
+{
+  "schema": 1,
+  "criteria": [
+    {
+      "id": "ECM-001",
+      "stages": ["idea", "literature", "topic", "design", "review"],
+      "requirement": "Identify the requested model or estimand from original evidence. Separate its target, support and distinguishing restrictions from similar names, applications and substitutes.",
+      "retest": "Trace a foundational equation and nearest rival to verified versions. Reconcile the proposed model with both and preserve unresolved differences."
+    },
+    {
+      "id": "ECM-002",
+      "stages": ["data", "topic", "design", "analysis", "review"],
+      "requirement": "Show how the observations and sampling process identify the modeled object. State support, dependence, timing, transformations, selection and what remains assumed.",
+      "retest": "Construct an admissible counterexample or reconstruct an edge observation. Check whether the data can actually distinguish the proposed model from its rival."
+    },
+    {
+      "id": "ECM-003",
+      "stages": ["design", "analysis", "writing", "review"],
+      "requirement": "Give estimating equations or criterion, parameterization, restrictions, initialization, numerical checks, uncertainty method and applicable assumptions. Tie estimates to named output and sample.",
+      "retest": "Verify a fitted value, score or identifying restriction from a sealed input. Examine sensitivity to weak identification, boundary behavior or alternative admissible settings."
+    },
+    {
+      "id": "ECM-004",
+      "stages": ["design", "analysis", "writing", "review"],
+      "requirement": "Match diagnostics and comparisons to the inference, including misspecification, dependence and relevant alternatives. Preserve failed tests and uncontrolled exploratory choices.",
+      "retest": "Test the most consequential competing explanation on comparable observations. Locate the fitted quantity the main claim needs and qualify any weaker interpretation."
+    }
+  ],
+  "specialists": [
+    {
+      "id": "duration",
+      "cues": ["ACD", "EACD", "WACD", "ACD-X", "ACDX", "log-ACD", "logACD", "LACD", "autoregressive conditional duration", "financial duration model", "自我迴歸條件存續", "自迴歸條件持續", "自我迴歸條件持續", "自迴歸條件存續", "成交間隔", "交易間隔", "持續期間模型", "存續期間模型"],
+      "guide": "references/duration.md",
+      "criteria": [
+        {
+          "id": "ACD-001",
+          "stages": ["idea", "literature", "topic", "design", "review"],
+          "requirement": "Resolve the requested model family from primary equations before proposing a clock. Compare the foundational model, supported variants, nearest rival and local evidence. State which sources were accessible.",
+          "retest": "Locate the actual estimating equation and error law by version and page. Reclassify any model sharing only the mean recursion, and check its fit to the original request."
+        },
+        {
+          "id": "ACD-002",
+          "stages": ["data", "topic", "design", "analysis", "review"],
+          "requirement": "Define events, interarrival units and conditional information. Reconcile timestamps or calendar, simultaneous events, missing intervals, censoring and session boundaries with the construct.",
+          "retest": "Rebuild an ordinary gap and the hardest boundary from raw records. Show whether coarser sampling or a proxy changes the estimand. Return material substitutions for a decision."
+        },
+        {
+          "id": "ACD-003",
+          "stages": ["design", "analysis", "writing", "review"],
+          "requirement": "Specify support, recursion, distribution or quasi-likelihood, initialization and parameter restrictions. Derive the moments actually needed for each claim and test them for fitted regimes.",
+          "retest": "Reconstruct an update and a likelihood contribution including censoring if applicable. Check moment conditions separately from positivity, convergence and finite-horizon scoring."
+        },
+        {
+          "id": "ACD-004",
+          "stages": ["design", "analysis", "writing", "review"],
+          "requirement": "Provide coefficient estimates in the declared parametrization, uncertainty method, likelihood or objective, effective intervals, optimizer failures and boundary sensitivity.",
+          "retest": "Independently reproduce a fit or its objective at saved estimates. Check persistence, initialization and alternative starting values. Explain unavailable or invalid uncertainty estimates."
+        },
+        {
+          "id": "ACD-005",
+          "stages": ["design", "analysis", "writing", "review"],
+          "requirement": "Assess duration fit and remaining dynamics. Use model-appropriate residual or distribution checks, serial dependence, tail and clock sensitivities. State the consequence of failures.",
+          "retest": "Recheck the worst residual or holding-time range against a justified comparator. A binary score at one horizon cannot verify a full duration distribution."
+        },
+        {
+          "id": "ACD-006",
+          "stages": ["analysis", "writing", "review"],
+          "requirement": "Trace the main claim through a fitted duration quantity, comparator and table. For incremental predictions isolate the estimated state with common cutoffs, cases and outcomes.",
+          "retest": "Remove the model output from the argument. If the same conclusion survives on counts or generic lags, identify the missing model test and return it to design."
+        }
+      ]
+    },
+    {
+      "id": "time-series",
+      "cues": ["time series", "time-series", "ARIMA", "GARCH", "cointegration", "Granger causality", "時間序列", "共整合", "向量自我迴歸", "Granger因果", "Granger 因果", "vector autoregression", "時間數列"],
+      "guide": "references/time-series.md",
+      "criteria": [
+        {
+          "id": "TS-001",
+          "stages": ["literature", "data", "topic", "design", "review"],
+          "requirement": "Map observation times, availability, frequency, alignment, resampling and missing periods to the target horizon and information set.",
+          "retest": "Reconstruct a lag and forecast origin at a release or calendar boundary. Check what later revisions or asynchronous records change."
+        },
+        {
+          "id": "TS-002",
+          "stages": ["design", "analysis", "writing", "review"],
+          "requirement": "Justify deterministic terms, integration, seasonality, structural breaks, lag order and restrictions for the chosen model. Preserve long-run information where required.",
+          "retest": "Check a plausible rival lag or trend specification, root or stability condition and any relevant break. Explain losses due to transformations."
+        },
+        {
+          "id": "TS-003",
+          "stages": ["design", "analysis", "writing", "review"],
+          "requirement": "Separate dynamic association, predictive content and structural effects. Diagnose remaining dependence and conditional variance, and justify uncertainty for the horizon and sampling design.",
+          "retest": "Reassess the actual joint restriction, identifying assumption or residual failure that matters for the claim. Recompute the comparison with appropriate dependence treatment."
+        },
+        {
+          "id": "TS-004",
+          "stages": ["analysis", "writing", "review"],
+          "requirement": "Separate fit and ex ante performance. For forecasts align training windows, cutoffs, targets, horizons and loss definitions. Report benchmark behavior and temporal heterogeneity.",
+          "retest": "Replay an origin with transformations estimated only on prior data or recheck a nonforecast claim on a defensible alternate period. Preserve unstable or adverse periods."
+        }
+      ]
+    },
+    {
+      "id": "statistics",
+      "cues": ["statistical inference", "statistical methods", "applied statistics", "hypothesis testing", "descriptive statistics", "一般統計", "統計方法", "統計推論", "假設檢定", "敘述統計", "應用統計", "統計學", "描述統計", "statistical analysis", "統計分析"],
+      "guide": "references/statistics.md",
+      "criteria": [
+        {
+          "id": "STA-001",
+          "stages": ["idea", "literature", "topic", "design", "review"],
+          "requirement": "Specify the target population, independent sampling or assignment unit, outcome scale, estimand and decision context before selecting a procedure.",
+          "retest": "Compare the target to the actual sampling frame, inclusion mechanism and observed units. Rephrase the target for a material mismatch."
+        },
+        {
+          "id": "STA-002",
+          "stages": ["data", "design", "analysis", "review"],
+          "requirement": "Audit denominators, duplicates, missingness, weighting, coding, grouping and influential cases. Identify dependent observations and preserve exclusions.",
+          "retest": "Reconstruct a subgroup denominator and summary from authorized rows or aggregate cells. Challenge a missingness assumption or influential observation."
+        },
+        {
+          "id": "STA-003",
+          "stages": ["design", "analysis", "writing", "review"],
+          "requirement": "Match the statistic, reference distribution and uncertainty to the design. Specify assumptions, practical effect threshold when justified, comparison family and planned alternatives.",
+          "retest": "Check a violation that could reverse the conclusion with a design-appropriate sensitivity analysis. Account for repeated testing and selection."
+        },
+        {
+          "id": "STA-004",
+          "stages": ["analysis", "writing", "review"],
+          "requirement": "Report effect or contrast, units, interval method, sample support and remaining uncertainty. Distinguish compatibility, equivalence and absence of evidence.",
+          "retest": "Verify a result against the summary table and analysis record. Change the wording if the reported interval admits materially different conclusions."
+        }
+      ]
+    }
+  ]
+}

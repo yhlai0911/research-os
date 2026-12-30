@@ -11,6 +11,8 @@ from pathlib import Path
 from mission import HERE, RULES, digest, resolve, route
 from topic_flow import CUE, begin, respond
 import admission
+import commission
+import professional
 import continuation
 import field_fit
 import handoff_state
@@ -19,6 +21,7 @@ import lifecycle
 
 # Ordered, explainable bilingual cues. A named user-only skill still needs a direct call.
 CUES = {
+    "knowledge": r"(?:建立|做|創建|開發|設計|封裝|分享|更新).{0,16}領域應用|(?:build|create|share|develop|update) (?:a |my |an )?(?:domain|method|research knowledge) app",
     "equation": "推導方程|推導公式|derive.*equation",
     "anchoring": (r"(?:三|3)(?:種|個|條|套)(?:不同的?)?(?:研究)?(?:設計|方案|路線|題目)"
                   r"|候選方案|候選題目|比較選題方案|topic alternatives|three (?:research )?designs"),
@@ -68,14 +71,16 @@ def choose(text):
     if direct:
         matches = [k for k, v in RULES.items() if v["skill"] == direct[1]]
     else:
-        if CUE.search(text):
+        if CUE.search(text) and not re.search(CUES["knowledge"], text, re.I):
             return begin(text)
         matches = [k for k, pattern in CUES.items() if re.search(pattern, text, re.I)]
         if re.search(r"不要|不用|別再|不想|暫時不|先不|請勿|無須|do not|don't|not now|暫停",
                      lifecycle.setup_words(text), re.I):
             return {"action": "clarify", "candidates": matches}
         # "Revise in response to a review" names the input, not a new reviewer.
-        if lifecycle.REVISION.search(text.replace("修訂稿", "")):
+        if "knowledge" in matches:
+            matches = ["knowledge"]
+        elif lifecycle.REVISION.search(text.replace("修訂稿", "")):
             if lifecycle.REREVIEW.search(text):
                 return {"action": "clarify", "candidates": ["paper", "review"]}
             matches = ["paper"]
@@ -133,7 +138,7 @@ def project(events, root):
     field = {}
     for e in events:
         op, i = e["op"], e["seq"]
-        if op in ("intake", "field"):
+        if op in ("intake", "field") or op == "select" and "field" in e:
             field = e.get("field", {})
         if op == "open":
             tasks[i] = dict(e, status="pending")
@@ -163,6 +168,7 @@ def project(events, root):
         files = dict(task["inputs"])
         if task["status"] == "finish":
             files.update(task["result"]["files"])
+            files.update(task["result"].get("survey", {}).get("evidence", {}))
         try:
             changed = digest(instruction(task["skill"])) != task["instruction"]
             changed |= any(digest(resolve(root, f)) != sha for f, sha in files.items())
@@ -202,14 +208,17 @@ def commit_event(db, event):
 
 
 def transact(db, root, op, text="", actor="", task=0, files=(), depends=(),
-             modules=None, deliverable=None, answer=None, new=False, learner=None, requirements=None):
+             modules=None, deliverable=None, answer=None, new=False, learner=None, requirements=None,
+             methods=None, simulated=False):
     db.execute("BEGIN IMMEDIATE")
     try:
         db.execute("CREATE TABLE IF NOT EXISTS journal (id INTEGER PRIMARY KEY, body TEXT NOT NULL)")
         events = [json.loads(r[0]) for r in db.execute("SELECT body FROM journal ORDER BY id")]
         s = project(events, root)
-        if learner is not None and op != "ask":
-            raise ValueError("--learner is for an explicit choice question")
+        if learner is not None and op not in ("start", "intake", "ask"):
+            raise ValueError("--learner is for start, intake and an explicit choice question")
+        if methods and op != "intake" or simulated and op not in ("start", "intake"):
+            raise ValueError("record --method at intake, --simulated at first registration")
         if requirements and op != "intake":
             raise ValueError("record --require excerpts at intake")
         tasks = s["tasks"]
@@ -245,6 +254,10 @@ def transact(db, root, op, text="", actor="", task=0, files=(), depends=(),
         if task:
             e["task"] = task
         gate = s["admission"]
+        origin = gate.get("commission") or (commission.initial(events) or {}).get("commission") or {}
+        if (origin.get("learner") and admission.identity(actor) == admission.identity(origin["learner"])
+                and op != "reply"):
+            raise ValueError("learner may answer questions but cannot perform research team tasks")
         if op == "start":
             if lifecycle.declined(text):
                 return dict(action="wait", required="confirm-new", executed=False, authorization_granted=False)
@@ -252,7 +265,8 @@ def transact(db, root, op, text="", actor="", task=0, files=(), depends=(),
             if stop:
                 return dict(action="wait", required=stop, executed=False, authorization_granted=False)
             e.update(op="open", automatic=True, bootstrap=True, destination=deliverable,
-                     lifecycle=3, intake_required=True)
+                     commission=commission.issued(text, actor, learner, simulated),
+                     lifecycle=4, intake_required=True)
             op, r = "open", dict(route("setup", "guided", True), mode="guided")
         if op == "blind":
             brief = lifecycle.preflight(s, actor)
@@ -278,20 +292,33 @@ def transact(db, root, op, text="", actor="", task=0, files=(), depends=(),
                 raise ValueError("resolve open questions and tasks first")
             if op == "intake":
                 level = text.split()[0]
-                if level not in admission.LEVELS or len(text.split()) < 2:
+                if level not in admission.LEVELS:
                     raise ValueError("supply level and confirmed direction")
                 setup = lifecycle.setup_task(tasks)
                 if setup and (setup["status"] != "finish" or setup["seq"] in s["stale"]):
                     raise ValueError("resolve project initialization first")
-                deliverable = deliverable or (setup or {}).get("destination")
-                field = field_fit.bind(root, text, modules, destination=deliverable)
-                version = 3 if deliverable == "paper" and (setup or level == "journal") else 0
-                fixed = admission.check_requirements(text, version, requirements)
+                deliverable = deliverable or (setup or {}).get("destination") or (
+                    gate.get("deliverable") if origin else None)
+                text, fixed, original = commission.intake(events, text, actor, level, deliverable,
+                                                           requirements, methods, learner, simulated)
+                if original:
+                    e.update(text=text, commission=original)
+                field = field_fit.bind(root, text, modules, destination=deliverable, strict=bool(original))
+                version = 4 if ((deliverable == "paper" and (setup or level == "journal"))
+                                or original and (original["learner"] or original["methods"])) else 0
+                if not original:
+                    fixed = admission.check_requirements(text, version, requirements)
                 return commit_event(db, dict(e, level=level, protocol=2, field=field, lifecycle=version,
                                              requirements=fixed, deliverable=deliverable))
             if not gate:
                 raise ValueError("no active intake")
             if op == "field":
+                if gate["next"] == "question" and s["field"].get("status") == "missing":
+                    if modules and modules != s["field"]["modules"]:
+                        raise ValueError("restore the applications of the reviewed choice")
+                    restored = field_fit.bind(root, gate["direction"], s["field"]["modules"],
+                                              destination=gate["deliverable"], strict=True)
+                    return commit_event(db, dict(e, field=restored))
                 if gate["next"] != "landscape" or any(
                         t.get("intake") == gate["intake"] and t["status"] == "finish"
                         for t in tasks.values()):
@@ -299,7 +326,7 @@ def transact(db, root, op, text="", actor="", task=0, files=(), depends=(),
                 if not modules and s["field"].get("reason") == "explicit":
                     modules = s["field"]["modules"] or ["none"]
                 field = field_fit.bind(root, gate["direction"], modules,
-                                       destination=gate.get("deliverable"))
+                                       destination=gate.get("deliverable"), strict=bool(origin))
                 return commit_event(db, dict(e, field=field))
             if step["required"] == "field":
                 return commit_event(db, dict(e, op="routing", **step))
@@ -308,6 +335,9 @@ def transact(db, root, op, text="", actor="", task=0, files=(), depends=(),
                 return commit_event(db, dict(e, op="routing", **step))
             if answer:
                 e["explanation"] = answer
+            if origin and (needed := field_fit.missing_for(s["field"], professional.selected_text(s, text))):
+                e["field"] = field_fit.bind(root, gate["direction"], [*s["field"]["modules"], *needed],
+                                            destination=gate["deliverable"], strict=True)
             return commit_event(db, e)
         if op in ("open", "advance"):
             if op == "open" and not e.get("bootstrap"):
@@ -322,7 +352,9 @@ def transact(db, root, op, text="", actor="", task=0, files=(), depends=(),
                 r = dict(route(step["need"], "guided", True), mode="guided")
                 e.update(op="open", automatic=True, text=step["required"])
                 if step.get("bootstrap"):
-                    e.update(bootstrap=True, destination=step["destination"], lifecycle=3, intake_required=True)
+                    e.update(bootstrap=True, destination=step["destination"], lifecycle=4, intake_required=True)
+                    if origin:
+                        e["commission"] = origin
                 op = "open"
             if r["action"] != "inspect":
                 return commit_event(db, dict(e, op="routing", intake_required=bool(
@@ -338,8 +370,21 @@ def transact(db, root, op, text="", actor="", task=0, files=(), depends=(),
                         and need not in admission.SUPPORT):
                     return commit_event(db, dict(e, op="routing", action="wait", required="field",
                                                  field=s["field"]))
+                if step["required"] == "access-recovery":
+                    return commit_event(db, dict(e, op="routing", **step))
                 if s["field"].get("status") == "active":
                     e["field_context"] = field_fit.handoff(s["field"], need)
+                    if origin:
+                        e["field_context"]["applications"] = field_fit.requirements(
+                            s["field"], need, text=professional.selected_text(s))
+                        e["app_readings"] = professional.readings(e["field_context"], hashes=True)
+                if origin.get("methods"):
+                    e["named_methods"] = origin["methods"]
+                if step.get("professional_for") and step["need"] != need:
+                    return commit_event(db, {**e, **step, "op": "routing", "action": "wait"})
+                if (s.get("professional") and need in ("review", "citations", "challenge")
+                        and lifecycle.role_key(s["professional"]["reviewer"]) == lifecycle.role_key(actor)):
+                    raise ValueError("separate the specialist from the general panel")
                 if step.get("need") == need:
                     if step.get("owner") and actor != step["owner"]:
                         raise ValueError("hand back to the assigned actor: " + step["owner"])
@@ -347,9 +392,12 @@ def transact(db, root, op, text="", actor="", task=0, files=(), depends=(),
                     depends = [*depends, *step["depends"]]
                     for key in ("repair_for", "assesses", "issues", "revision_of", "unresolved",
                                 "editor_for", "editorial", "article_step", "chapter_writer", "comparison",
-                                "chapter_review", "preliminary", "editorial_advice", "revision_draft"):
+                                "chapter_review", "preliminary", "editorial_advice", "revision_draft",
+                                "professional_for", "rubric", "target", "model_test"):
                         if key in step:
                             e[key] = step[key]
+                    if e.get("professional_for"):
+                        professional.independent(s, actor)
                     if e.get("article_step") == "chapters" and (
                             tasks[e["chapter_writer"]]["actor"].casefold() == actor.casefold()):
                         raise ValueError("choose a non-author chapter reader")
@@ -413,7 +461,8 @@ def transact(db, root, op, text="", actor="", task=0, files=(), depends=(),
                 hashes[str(path.relative_to(root))] = digest(path)
         if op == "open":
             draft = s["manuscript"]
-            if (not e.get("editor_for") and draft.get("pdf") in hashes and r["need"] in manuscript.CHECKS
+            if (not e.get("editor_for") and not e.get("professional_for")
+                    and draft.get("pdf") in hashes and r["need"] in manuscript.CHECKS
                     and hashes[draft["pdf"]] == draft["pdf_sha256"]):
                 if draft["action"] == "develop-chapter":
                     return commit_event(db, dict(e, op="routing", action="wait",
@@ -442,6 +491,7 @@ def transact(db, root, op, text="", actor="", task=0, files=(), depends=(),
                      "frontier" if e.get("automatic") else "utterance",
                      native_selection_verified=False)
         elif op == "ask":
+            commission.invitation(s, learner, text)
             e.update(admission.bind_choice(events, gate, e, learner))
         elif op == "reply":
             if task not in s["waiting"]:
@@ -478,9 +528,12 @@ def transact(db, root, op, text="", actor="", task=0, files=(), depends=(),
                     if gate.get("protocol", 1) >= 2 and len(hashes) < 2:
                         raise ValueError("attach the substantive work alongside its receipt")
                     e["receipt"] = admission.verify(resolve(root, receipts[0]), t["stage"], gate, tasks)
+                    commission.validate_stage(root, s, e, hashes, continuation.helper)
                     repair = admission.repair_for(t["stage"], e["receipt"], gate)
                     if repair:
                         e["repair"] = repair
+                if t.get("professional_for"):
+                    e["professional"] = professional.verify(root, s, t, hashes)
                 if t.get("checking"):
                     e["finding"] = manuscript.finding(root, t, hashes, s["manuscript"])
                 if t.get("editor_for"):
@@ -515,6 +568,8 @@ def main():
     p.add_argument("--module", action="append")
     p.add_argument("--answer")
     p.add_argument("--learner")
+    p.add_argument("--simulated", action="store_true", help="preserve the novice's exact seed")
+    p.add_argument("--method", action="append", help="exact named method from the original request")
     p.add_argument("--require", action="append", help="exact fixed scope excerpt at intake, repeatable")
     p.add_argument("text", nargs="?", default="")
     p.add_argument("--root", type=Path)
@@ -540,7 +595,7 @@ def main():
     with sqlite3.connect(a.journal, timeout=20) as db:
         op = "status" if a.op == "resume" else a.op
         result = transact(db, a.root.resolve(), op, a.text, a.actor, a.task, a.file, a.depends,
-                          a.module, a.deliverable, a.answer, a.new, a.learner, a.require)
+                          a.module, a.deliverable, a.answer, a.new, a.learner, a.require, a.method, a.simulated)
     if a.op == "resume":
         t = result["tasks"][a.task]
         if (t["status"] != "pending" or a.actor != t["actor"] or result["waiting"] or a.task in result["stale"]
@@ -551,9 +606,14 @@ def main():
         path = instruction(result["skill"])
         if digest(path) != result["instruction"]:
             p.error("instructions changed")
+        if result.get("app_readings") and not result.get("editor_for"):
+            contents = professional.readings(result["field_context"], hashes=False)
+            if professional.fingerprint(contents) != result["app_readings"]:
+                p.error("application instructions changed")
+            result = dict(result, application_instructions=contents)
         if result.get("editor_for"):
             result = {k: v for k, v in result.items()
-                      if k not in ("editorial", "inputs", "field_context")}
+                      if k not in ("editorial", "inputs", "field_context", "app_readings")}
         return dict(result, instructions=path.read_text(encoding="utf-8"),
                     applicable_checks=handoff_state.checks(result, result.get("field_context", {})))
     return result

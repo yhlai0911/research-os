@@ -1,0 +1,33 @@
+{
+  "schema": 1,
+  "module": "transport-planning",
+  "practice": {
+    "framing": "Who can reach which opportunity, when and under which travel budget?",
+    "search": "Trace accessibility measures and their evidence on network topology and travel behaviour.",
+    "method": "Rebuild a time-respecting path and sensitivity to missed transfers.",
+    "voice": "Name the excluded population and the schedule assumptions.",
+    "structure": "Access question, population and network, path reconstruction, gaps and robustness.",
+    "plan": "State archive access, version policy, fallback and validation sample.",
+    "citation": "Cite operator, feed version, service window and retrieval date."
+  },
+  "checks": {
+    "idea": {"test": "Specify the population and opportunity.", "stop": "Only travel speed is known."},
+    "literature": {"test": "Compare timetable access with observed access.", "stop": "Observed reliability inferred from scheduled times."},
+    "topic": {"test": "Choose a meaningful time budget.", "stop": "Budget chosen to obtain the preferred result."},
+    "data": {"test": "Pin service calendars, exceptions and release.", "stop": "Feed misses the claimed service date."},
+    "design": {"test": "Specify walking, waiting and transfer eligibility.", "stop": "A connection violates minimum transfer time."},
+    "analysis": {"test": "Trace an itinerary across midnight.", "stop": "A service date rolls over at calendar midnight."},
+    "writing": {"test": "Report access denominators and missing stops.", "stop": "Map implies observed patronage."},
+    "review": {"test": "Independently reconstruct a boundary case.", "stop": "Reconstruction changes the access conclusion."}
+  },
+  "tracks": {
+    "access": {
+      "question": "Who reaches a named service within a fixed time budget?",
+      "terms": "Cumulative opportunity, timetable, in-vehicle and wait time.",
+      "method": "Use departure-specific network paths.",
+      "writing": "Disclose boundary cases and reporting units.",
+      "countercheck": "Recompute with one missed connection.",
+      "return_if": "The claimed connection cannot be made."
+    }
+  }
+}

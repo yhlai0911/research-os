@@ -1,0 +1,6 @@
+interface:
+  display_name: "Public Transport Planning"
+  short_description: "Audit timetables, service gaps and passenger coverage"
+  default_prompt: "Use $research-transport-planning to assess my scheduled transit access study."
+policy:
+  allow_implicit_invocation: false

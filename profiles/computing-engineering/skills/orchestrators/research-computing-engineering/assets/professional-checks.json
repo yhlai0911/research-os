@@ -1,0 +1,62 @@
+{
+  "schema": 1,
+  "criteria": [
+    {
+      "id": "ENG-001",
+      "stages": ["idea", "literature", "topic", "design", "review"],
+      "requirement": "Define the task, operating envelope, reference implementation, decision metric and trade-off. Check versions against current artifacts and published protocols.",
+      "retest": "Compare the strongest feasible prior implementation under the stated requirements. Explain which constraint could erase the advantage."
+    },
+    {
+      "id": "ENG-002",
+      "stages": ["data", "topic", "design", "analysis", "review"],
+      "requirement": "Trace data or workload rights, device calibration, reference labels, firmware and provenance. Declare the effective independent unit and exclusions.",
+      "retest": "Rebuild a boundary input or calibration point from the source and check whether a failed or dropped unit changes eligibility."
+    },
+    {
+      "id": "ENG-003",
+      "stages": ["design", "analysis", "writing", "review"],
+      "requirement": "Match budgets, hardware and operating conditions. Define repetitions, failure thresholds, measurement uncertainty and a rival system before evaluating.",
+      "retest": "Recompute a result with matched load and resources, including failed runs or unsafe operating ranges. Separate simulation from deployment."
+    },
+    {
+      "id": "ENG-004",
+      "stages": ["analysis", "writing", "review"],
+      "requirement": "Bind headline numbers and units to build, configuration and raw run identifiers. Report variation and costs across relevant scenarios.",
+      "retest": "Replay a central result from logs with the metric denominator and per-run spread. Check whether aggregating hides the weakest workload or trade-off."
+    }
+  ],
+  "specialists": [
+    {
+      "id": "prediction",
+      "cues": ["prediction benchmark", "predictive model", "machine learning", "classification benchmark", "object detection", "out-of-distribution", "deep learning", "機器學習", "深度學習", "分類模型", "預測模型評比", "物件偵測", "影像辨識"],
+      "guide": "references/prediction.md",
+      "criteria": [
+        {
+          "id": "ML-001",
+          "stages": ["literature", "data", "topic", "design", "review"],
+          "requirement": "Match the benchmark edition, evaluation population and intended deployment shift. Group duplicated or linked units before any split.",
+          "retest": "Reconstruct entity, temporal or near-duplicate overlap across partitions and audit label availability at prediction time."
+        },
+        {
+          "id": "ML-002",
+          "stages": ["design", "analysis", "review"],
+          "requirement": "Lock a test protocol. Separate fitted preprocessing, feature selection, tuning and threshold choice from final evaluation, including external pretrained components.",
+          "retest": "Trace a held-out case through all transforms and search history. Investigate benchmark exposure during pretraining and limit generalization where unknowable."
+        },
+        {
+          "id": "ML-003",
+          "stages": ["design", "analysis", "writing", "review"],
+          "requirement": "Specify competitive baselines, ablations, seeds, training effort and comparable inference budgets. Distinguish architecture effects from added resources.",
+          "retest": "Re-evaluate a matched baseline with the same search budget and test cases. Isolate the proposed component."
+        },
+        {
+          "id": "ML-004",
+          "stages": ["analysis", "writing", "review"],
+          "requirement": "Relate metric direction, class balance, threshold, calibration when relevant and deployment loss to paired uncertainty at the sampling unit.",
+          "retest": "Rebuild a confusion or loss slice from frozen outputs. Test a realistic shift or vulnerable slice and disclose selection of post hoc examples."
+        }
+      ]
+    }
+  ]
+}

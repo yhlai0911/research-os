@@ -7,6 +7,15 @@ description: "Map a literature into theories, mechanisms, methods, data, finding
 
 Before topic offers complete the landscape in [admission](../research-assistant/references/admission.md). Revisit the chosen question in a second pass.
 
+When the request names a method or model, start with its definition and
+research traditions before narrowing the application. Follow the
+[method-led survey](references/model-survey.md) on both passes. Submit
+the [model record](assets/model-survey.json) alongside the admission
+receipt. Run [model_survey.py](scripts/model_survey.py) against the
+original request and actual editions. Carry differences in constructs,
+units, assumptions, competing explanations and unresolved sources through
+the data check, learner choice, design, analysis and independent review.
+
 At the first survey and focused return, pin the exact propositions that
 could change the question, design or argument. Follow the [edition trail](references/editions.md)
 immediately if a pivotal passage is missing. Inspect lawful alternatives

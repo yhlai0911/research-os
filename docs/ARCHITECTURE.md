@@ -115,9 +115,18 @@ The loop is adaptive: it does not run every primitive or assume a fixed Wave →
 
 Codex metadata is generated in the repository. Claude Code metadata is generated at installation time so canonical `SKILL.md` frontmatter remains limited to `name` and `description`. Other harnesses require their own generated and verified adapter before cross-harness equivalence can be claimed.
 
+### Applications and expert knowledge
+
+The core manages research decisions, evidence, stage transitions, memory, authorship and review. The `research-knowledge-creator` skill helps authors translate expertise into an installable skill. Each application owns its sources, conventions, research practices, acceptance criteria and retest instructions. See the [application author and exchange guide](APPLICATIONS.zh-TW.md) and [independently installable example](../examples/applications/transport-planning/skills/orchestrators/research-transport-planning/SKILL.md).
+
+1. Each API v1 application exposes a single `research-<id>` skill. The catalog and `references/application.json` agree on identity, version and compatible core. The application declares core dependencies, a domain or method role, source guidance, conventions and cues. `references/discipline.json` supplies stage practices. `assets/professional-checks.json` supplies retestable criteria and optional specialists with local guides.
+2. The trusted core generates a bundled discovery index from the manifests in `profiles/`. An installed core can identify missing bundled applications. Installing an external application with `--app-dir` registers it through a separate receipt in that target. Discovery reads data and never imports application code. Authors can share a checksum-verified ZIP without editing core files.
+3. For a new guided study, `field_fit` matches the direction and venue against explicit cues, checks any prior project selection and composes domain conventions before cross-cutting method checks. Multiple candidate domains require a primary choice. A matched requirement cannot be suppressed with `none`. A later design can introduce an additional method requirement. Legacy records retain their original routing semantics.
+4. Binding verifies application identity and dependency hashes in a managed installation. It pins application contents and specialist selection for subsequent work. Stage handoffs expose the relevant guides and criteria. A changed application requires reassessment. A structural pass establishes traceability only. Independent readers must still evaluate the method, evidence, inferences and manuscript.
+
 ### Codex installation contract
 
-Research OS is distributed as one catalogued suite of 43 skills, not as one root skill. A bare GitHub repository URL is therefore not a valid input to Codex's single-skill installer, which requires one or more internal skill paths.
+Research OS distributes a catalogued suite of 44 core skills. The Codex single-skill installer requires individual skill paths. For the complete suite, use the repository installer.
 
 The repository-owned installer is the suite authority:
 
@@ -126,13 +135,13 @@ The repository-owned installer is the suite authority:
 3. stage and hash every pending skill;
 4. promote the complete set or roll back;
 5. write `.research-os-install.json` with catalog version, source commit, mode, and per-skill hashes;
-6. run `scripts/verify_install.py` to read back all 43 core directories, required Codex metadata, hashes, receipt and readable local Markdown dependencies; copy mode rewrites source-bucket links for the flattened installation. Host discovery/loading and actual workflow execution are separate validation layers.
+6. Run `scripts/verify_install.py` to read back all 44 core directories, required Codex metadata, hashes, receipt and readable local Markdown dependencies. Copy mode rewrites source-bucket links for the flattened installation. Host discovery and workflow execution require separate checks.
 
 Claude plugin manifests are outside this Codex-first contract. Adding one cannot prove a complete Codex installation.
 
 ### Claude Code installation contract
 
-Claude Code discovers standalone personal skills at `~/.claude/skills/<name>/SKILL.md` and project skills at `.claude/skills/<name>/SKILL.md`. `scripts/install_skills.py --harness claude-code` materializes all 43 catalogued skills into one of those standard locations.
+Claude Code discovers standalone personal skills at `~/.claude/skills/<name>/SKILL.md` and project skills at `.claude/skills/<name>/SKILL.md`. `scripts/install_skills.py --harness claude-code` materializes all 44 catalogued core skills into one of those standard locations.
 
 The adapter is deterministic and catalog-driven:
 

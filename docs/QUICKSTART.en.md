@@ -2,7 +2,7 @@
 
 [English README](../README.en.md) · [繁體中文 README](../README.md) · [繁體中文使用教學](USAGE_GUIDE.zh-TW.md)
 
-This guide installs the 43-skill generic core and walks through a first research session. The optional [finance-social-science profile](../profiles/finance-social-science/README.md) is a separately installed, explicit opt-in in the same repository. It is not a second repository or part of the default core installation.
+This guide installs the 44-skill generic core and walks through a first research session. The optional [finance-social-science profile](../profiles/finance-social-science/README.md) is a separately installed, explicit opt-in in the same repository. It is not a second repository or part of the default core installation.
 
 Workflow examples below use Claude Code's `/skill-name` notation. In Codex, use `$skill-name` to explicitly invoke the same skill; for example, `$research-setup` and `$research-1-grill`.
 
@@ -69,7 +69,7 @@ uv run python scripts/install_skills.py --harness claude-code
 uv run python scripts/verify_install.py --harness claude-code
 ```
 
-Target: `~/.claude/skills`. The installer generates Claude Code invocation metadata from the catalog: 17 user-only skills (16 orchestrators plus one meta skill) and 26 model-only primitives. Copy mode is required and is the default.
+Target: `~/.claude/skills`. The installer generates Claude Code invocation metadata from the catalog: 17 user-only skills (16 orchestrators plus one meta skill) and 27 model-only primitives. Copy mode is required and is the default.
 
 ### Claude Code: project-only installation
 
@@ -88,7 +88,7 @@ Use Claude Code's `/skills` to inspect the commands. If the top-level skills dir
 
 ### Check the result
 
-Expect `INSTALL OK: 43 skills`. Read `.research-os-install.json` in the selected target directory and check its `source_commit`, `harness`, and recorded hashes. The verifier checks installed files against the current source checkout and receipt.
+Expect `INSTALL OK: 44 skills`. Read `.research-os-install.json` in the selected target directory and check its `source_commit`, `harness`, and recorded hashes. The verifier checks installed files against the current source checkout and receipt.
 
 If the dry-run reports a conflict, inspect the exact path. Back up local customizations and resolve ownership or version conflicts deliberately, then rerun dry-run. The installer does not overwrite conflicting skills. A successful verification establishes installation integrity, not a guarantee of model behavior.
 
@@ -163,11 +163,11 @@ uv run python scripts/verify_install.py --profile finance-social-science
 
 For Claude Code, add `--harness claude-code` to all three commands. If the core uses a custom target, pass that same `--target` to all profile commands.
 
-The independent `/research-finance-social-science` entry point (`$research-finance-social-science` in Codex) adds opt-in domain guidance without changing the 43-skill core catalog. Installing it does not make every project use it. Follow the [profile's activation and scope instructions](../profiles/finance-social-science/README.md) ([繁體中文](../profiles/finance-social-science/README.zh-TW.md)).
+The independent `/research-finance-social-science` entry point (`$research-finance-social-science` in Codex) adds opt-in domain guidance without changing the 44-skill core catalog. Installing it does not make every project use it. Follow the [profile's activation and scope instructions](../profiles/finance-social-science/README.md) ([繁體中文](../profiles/finance-social-science/README.zh-TW.md)).
 
 ## Migration from v1.1
 
-Read [MIGRATION-v2.md](MIGRATION-v2.md) for the exact old-to-new name mapping. Of the 13 v1.1 orchestrators, 12 were renamed and `to-proposal` retained its name; three new orchestrators bring v2 to 16. The 25 earlier primitives keep their names; the current catalog also includes `research-assistant`, for 26 primitives and 43 core skills in total. Existing `.research/` workspaces remain compatible.
+Read [MIGRATION-v2.md](MIGRATION-v2.md) for the exact old-to-new name mapping. Of the 13 v1.1 orchestrators, 12 were renamed and `to-proposal` retained its name; three new orchestrators bring v2 to 16. The 25 earlier primitives keep their names; the current catalog also includes `research-assistant`, for 27 primitives and 44 core skills in total. Existing `.research/` workspaces remain compatible.
 
 The installer does not remove old names. Back up customizations, identify the old directories from the mapping, and remove only those you intend to replace. Do not delete the research workspace. Same-name content changes can still cause installation conflicts and need deliberate resolution. Then rerun dry-run, installation, and verification for the correct harness and target.
 

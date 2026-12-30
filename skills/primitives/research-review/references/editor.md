@@ -6,6 +6,13 @@ comparison. Prior reviewers can close their own issues. An editor can identify
 different concerns or still recommend a major revision. Do not reopen an
 unchanged study to chase a favorable outcome.
 
+Treat the original commission as controlling. Before reading the manuscript,
+state what would count as substituting an easier question, unit, model or
+population. Test these conditions explicitly against the implemented study.
+When reviewing the evidence index, inspect the independent application report,
+including contrary findings. Address disagreements with the underlying evidence.
+No automated score or earlier panel can settle that judgement.
+
 ## Before opening the paper
 
 1. Assign a fresh context to an editor who had no role on the study, including

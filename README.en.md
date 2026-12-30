@@ -11,7 +11,7 @@ final decisions. The assistant selects the relevant skills, checks evidence
 and guides a paper, thesis, research plan or grant application. Scripts
 support memory and verification. Scientific judgments require reading the work.
 
-**A research assistant that guides the workflow, from no topic to a manuscript.** `research-assistant` is included in the **43-skill core on `main`**, following [PR #6](https://github.com/yhlai0911/research-os/pull/6). It identifies the current need, selects and delegates to the applicable skill, then checks the returned artifacts and next gate. Receiving skills perform the research; novices need not memorize their names. See the [assistant guide](docs/RESEARCH_ASSISTANT.en.md). Existing installations still need an intentional update and source-commit verification.
+**A research assistant that guides the workflow, from no topic to a manuscript.** `research-assistant` is included in the **44-skill core on `main`**, following [PR #6](https://github.com/yhlai0911/research-os/pull/6). It identifies the current need, selects and delegates to the applicable skill, then checks the returned artifacts and next gate. Receiving skills perform the research; novices need not memorize their names. See the [assistant guide](docs/RESEARCH_ASSISTANT.en.md). Existing installations still need an intentional update and source-commit verification.
 
 **English** · [繁體中文](README.md) · [English quickstart](docs/QUICKSTART.en.md) · [繁體中文使用教學](docs/USAGE_GUIDE.zh-TW.md)
 
@@ -23,7 +23,7 @@ Its design draws on [Matt Pocock's skills](https://github.com/mattpocock/skills)
 
 **Version and installation:** this guide covers the v2 six-step workflow, bilingual operation, and optional domain profile. Installation commands use `main`; check the installation receipt's source commit to identify the version you actually installed. Existing v1.1 users should read the [migration guide](docs/MIGRATION-v2.md) first.
 
-**43 core skills and four optional disciplines.** After installing the core, use the same target with `--profile` for each selected field. Available profiles are `finance-social-science`, `education-psychology`, `computing-engineering` and `humanities-history`. The [academic workflow](skills/primitives/research-workspace-contract/references/study-workflow.md) carries one primary field and complementary methods through topic choice, evidence, writing and review. See the [installation and track guide in Traditional Chinese](docs/ACADEMIC_FRAMEWORK.zh-TW.md).
+**44 core skills and five installable applications.** The core preserves the commission, coordinates research, transfers evidence and commissions independent review. Combine `finance-social-science`, `education-psychology`, `computing-engineering` or `humanities-history` with `econometrics` as needed. Each application supplies conventions, sources and testable criteria. The [knowledge creator](skills/primitives/research-knowledge-creator/SKILL.md) interviews the author, scaffolds a portable application and tests its discovery rules. See [application exchange](docs/APPLICATIONS.zh-TW.md) and [academic workflow](skills/primitives/research-workspace-contract/references/study-workflow.md).
 
 ## Start with six steps
 
@@ -51,7 +51,7 @@ Deliverables
 
 Each mainline skill has checkable completion conditions and ends its own invocation at the handoff. Direct calls remain user-paced. In an assistant-guided mission, the assistant reads back the artifact, domain verdict and checks before delegating the next applicable workflow within the existing grant. Missing evidence, a consequential decision or missing authority remains a gate. Falsification precedes execution so failure conditions are recorded before results.
 
-The agent may use 26 model-invoked research primitives as needed. You do not need to memorize their names. The six steps are the user-facing path; they do not force every topic through every possible method.
+The agent may use 27 model-invoked research primitives as needed. You do not need to memorize their names. The six steps are the user-facing path; they do not force every topic through every possible method.
 
 For a less manual route, `/research-auto` works adaptively on the current bottleneck using model-invoked primitives. It still respects researcher decisions, workspace scope, evidence limits, and external-action permissions. `/research-help` recommends an entry point and stops.
 
@@ -70,7 +70,7 @@ Step 4 assigns decision, execution, acceptance and repair responsibilities. Step
 
 See the [language convention](docs/LANGUAGE.md). For a complete first session, use the [English quickstart](docs/QUICKSTART.en.md).
 
-## Install the 43 core skills
+## Install the 44 core skills
 
 Requirements: Git, [uv](https://docs.astral.sh/uv/), Python 3.11 or newer, and the agent harness you intend to use. Run these commands from a local checkout you are authorized to modify.
 
@@ -106,11 +106,11 @@ uv run python scripts/verify_install.py --harness claude-code
 
 The default is `~/.claude/skills`. To install only for a project, add `--target /absolute/path/to/project/.claude/skills` to all three commands. Use copy mode, the default; symlink mode is rejected because Claude Code's installed metadata differs from the canonical source.
 
-The adapter generates `disable-model-invocation: true` for **17 user-only skills** (16 orchestrators and one meta skill), and `user-invocable: false` for **26 model-only primitives**. It does not modify the repository's canonical `SKILL.md` files. Use `/skills` to inspect the installed list. Restart Claude Code if its top-level skills directory was created after the session started. See the [installation research](docs/research/claude-code-skills-installation.md) and [official skills documentation](https://code.claude.com/docs/en/skills).
+The adapter generates `disable-model-invocation: true` for **17 user-only skills** (16 orchestrators and one meta skill), and `user-invocable: false` for **27 model-only primitives**. It does not modify the repository's canonical `SKILL.md` files. Use `/skills` to inspect the installed list. Restart Claude Code if its top-level skills directory was created after the session started. See the [installation research](docs/research/claude-code-skills-installation.md) and [official skills documentation](https://code.claude.com/docs/en/skills).
 
 ### Verify before starting
 
-Core verification must report `INSTALL OK: 43 skills`. The installer writes `.research-os-install.json` in the selected skills directory, recording source commit, harness, and hashes. Verification reads back the installed files and receipt. It establishes installation integrity, not the quality of future model behavior.
+Core verification must report `INSTALL OK: 44 skills`. The installer writes `.research-os-install.json` in the selected skills directory, recording source commit, harness, and hashes. Verification reads back the installed files and receipt. It establishes installation integrity, not the quality of future model behavior.
 
 The installer preflights the whole selection. If a destination has conflicting content, it stops without overwriting it. Inspect and back up your changes before resolving a conflict. Do not delete or force-overwrite unrelated skills to make an installation pass.
 
@@ -137,7 +137,7 @@ uv run python scripts/verify_install.py --profile finance-social-science
 
 For Claude Code, add `--harness claude-code` to all three commands. Use the same `--target` as the verified core if you selected a custom target.
 
-The profile adds the independent `/research-finance-social-science` entry point (`$research-finance-social-science` in Codex). It does not alter the 43-skill core catalog and is not automatically activated merely because a topic mentions finance or social science. Read its [English guide](profiles/finance-social-science/README.md) or [繁體中文說明](profiles/finance-social-science/README.zh-TW.md) for activation, scope, and limitations.
+Repeat with `--profile econometrics` for the complementary method application. A full commission binds matching verified applications automatically. The separate user-invoked audit remains optional.
 
 ## First session
 
@@ -173,7 +173,7 @@ The workflow resolves one consequential decision at a time. When the idea is res
 
 ## Architecture and maintenance
 
-The core contains **16 orchestrators, 26 primitives, and one meta skill**. [`skills/catalog.yaml`](skills/catalog.yaml) is the source of truth; it generates the [skill catalog](docs/SKILL_CATALOG.md) and Codex metadata. Claude Code adapters are generated at installation. Other harnesses are not claimed to enforce equivalent invocation policy without an adapter and verification.
+The core contains **16 orchestrators, 27 primitives, and one meta skill**. [`skills/catalog.yaml`](skills/catalog.yaml) is the source of truth; it generates the [skill catalog](docs/SKILL_CATALOG.md) and Codex metadata. Claude Code adapters are generated at installation. Other harnesses are not claimed to enforce equivalent invocation policy without an adapter and verification.
 
 ```bash
 uv sync --locked --all-groups

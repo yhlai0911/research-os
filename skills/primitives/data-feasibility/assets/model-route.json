@@ -1,0 +1,13 @@
+{
+  "model_checks": [
+    {
+      "method": "<exact requested method from landscape>",
+      "variant": "<surveyed specification ID>",
+      "construct": "<construct actually supported, or what remains unknown>",
+      "unit": "<observed unit and time resolution, or what is missing>",
+      "fidelity": "same",
+      "reason": "<specific probe and field or passage that supports this classification>",
+      "recovery": "<next lawful route, needed user material or trigger for suspending this route>"
+    }
+  ]
+}

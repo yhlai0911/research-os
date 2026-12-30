@@ -186,6 +186,6 @@ def test_all_fields_install_together_and_compose(tmp_path, harness):
         run(install, *args, "--profile", field)
         assert "INSTALL OK" in run(verify, *args, "--profile", field)
         selection.extend(["--module", field])
-    assert "INSTALL OK: 43 skills" in run(verify, *args)
+    assert "INSTALL OK: 44 skills" in run(verify, *args)
     assert json.loads(run(composer, *selection)) == compose(*selection)
     assert len(list(target.glob(".research-os*install.json"))) == 1 + len(FIELDS)

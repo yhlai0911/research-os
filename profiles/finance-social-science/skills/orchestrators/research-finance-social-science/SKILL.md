@@ -1,11 +1,11 @@
 ---
 name: research-finance-social-science
-description: Review an empirical finance or social-science research design using domain-specific validity checks, when the user chooses this optional profile.
+description: Review academic finance, investment, derivatives or social-science research for validity, market timing, institutional evidence and rival explanations. Exclude personalized trading decisions.
 ---
 
 # Finance and Social Science Research
 
-Apply a **validity audit** to the user's question or existing design. This optional extension supplements the generic Research OS core; it does not replace the six-step workflow or create another canonical brief. It is for academic research, not personalized investment advice or trading decisions.
+Apply a **validity audit** to the user's question or existing design. Use the same core workflow and canonical brief. The subject application owns the economic or social interpretation, even when another application checks the model.
 
 ## Scope and language
 
@@ -21,7 +21,19 @@ Read the current brief, relevant claims, and existing design evidence. Read [val
 
 ## Audit the load-bearing assumptions
 
-Before shaping the question or writing, load the selected practice and topic track from [discipline.json](references/discipline.json). Apply them to the current task in the user's language. Use the [field worksheet](assets/evidence-record.md) in the owning artifact when gathering or checking evidence. Its example is illustrative.
+Load [sources and conventions](references/application.json) and the active
+[stage and track](references/discipline.json) before shaping the question or
+writing. Verify the edition, access and local fit of each source used. The
+source list gives starting points only. Record the outlet's actual practice
+before adapting the default. For futures, options or related market claims apply [derivative market checks](references/derivatives.md). Combine them with the econometrics application when a model carries the question. For interviews follow evidence, consent and competing interpretations in the [validity guide](references/validity-checks.md).
+
+Use the [field worksheet](assets/evidence-record.md) within the owning artifact.
+Load the [professional checks](assets/professional-checks.json) for this stage
+and every applicable specialist. Distinguish planned checks from observed
+results. A topic match does not authorize new data access or a change of aim.
+In formal review keep the assigned IDs, exact excerpt and source locator,
+reason, independent retest and consequence. Justify inapplicable checks with
+evidence from the design. A successful run alone cannot settle validity.
 
 For a selected research or writing stage, apply the [discipline checks](references/discipline.json) using the core workspace contract's `references/study-workflow.md`. Use the validity reference for deeper method checks. Retain one audit for the same target and topic.
 

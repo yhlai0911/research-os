@@ -11,7 +11,7 @@ import yaml
 
 from install_skills import (
     HARNESSES,
-    PROFILES,
+    application_info,
     default_skills_dir,
     expected_tree_hash,
     profile_settings,
@@ -34,7 +34,8 @@ def parse_args() -> argparse.Namespace:
         ),
     )
     parser.add_argument("--harness", choices=HARNESSES, default="codex")
-    parser.add_argument("--profile", choices=PROFILES, default="core")
+    parser.add_argument("--profile", default="core", help="Bundled or external application id")
+    parser.add_argument("--app-dir", type=Path, help="Local external profile source directory")
     return parser.parse_args()
 
 
@@ -49,11 +50,12 @@ def skill_frontmatter(path: Path) -> dict[str, object]:
     return loaded if isinstance(loaded, dict) else {}
 
 
-def verify_install(target: Path, harness: str, profile: str = "core") -> list[str]:
+def verify_install(target: Path, harness: str, profile: str = "core", app_dir: Path | None = None) -> list[str]:
     errors: list[str] = []
     target = target.expanduser().resolve()
     try:
-        catalog, skills_root, marker_name = profile_settings(profile)
+        catalog, skills_root, marker_name = profile_settings(profile, app_dir)
+        application = application_info(catalog, skills_root) if profile != "core" else None
     except ValueError as exc:
         return [str(exc)]
     if profile != "core":
@@ -86,6 +88,8 @@ def verify_install(target: Path, harness: str, profile: str = "core") -> list[st
         )
     if marker and marker.get("profile", "core") != profile:
         errors.append(f"{marker_path}: profile differs from {profile!r}")
+    if marker and marker.get("application") != application:
+        errors.append(f"{marker_path}: application discovery identity differs")
     recorded_harness = marker.get("harness", "codex") if marker else harness
     if marker and recorded_harness != harness:
         errors.append(
@@ -142,6 +146,8 @@ def verify_install(target: Path, harness: str, profile: str = "core") -> list[st
         if isinstance(recorded_skills, dict) and recorded_skills.get(name) != expected_hash:
             errors.append(f"{marker_path}: recorded hash differs for {name}")
         allowed = [target] + (packaged_roots() if marker.get('mode') == 'symlink' else [])
+        if app_dir and marker.get('mode') == 'symlink':
+            allowed.append(source)
         errors.extend(dependency_errors(destination, allowed))
 
     return errors
@@ -150,13 +156,13 @@ def verify_install(target: Path, harness: str, profile: str = "core") -> list[st
 def main() -> int:
     args = parse_args()
     target = (args.target or default_skills_dir(args.harness)).expanduser().resolve()
-    errors = verify_install(target, args.harness, args.profile)
+    errors = verify_install(target, args.harness, args.profile, args.app_dir)
     if errors:
         print(f"INSTALL FAILED: {len(errors)} errors")
         for message in errors:
             print(f"- {message}")
         return 2
-    catalog, _skills_root, _marker_name = profile_settings(args.profile)
+    catalog, _skills_root, _marker_name = profile_settings(args.profile, args.app_dir)
     profile_label = f" (profile: {args.profile})" if args.profile != "core" else ""
     print(
         f"INSTALL OK: {len(catalog['skills'])} skills "

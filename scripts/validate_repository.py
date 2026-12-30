@@ -408,6 +408,14 @@ def main() -> int:
     project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
     if project["project"]["version"] != catalog["version"]:
         errors.append("version mismatch between pyproject.toml and skills/catalog.yaml")
+    try:
+        if __package__:
+            from .applications import check_index
+        else:
+            from applications import check_index
+        check_index()
+    except (OSError, ValueError, TypeError, KeyError, yaml.YAMLError) as exc:
+        errors.append(f"application registry: {exc}")
 
     if not WRITEBACK_PROTOCOL_PATH.is_file():
         error(errors, WRITEBACK_PROTOCOL_PATH, "missing shared writeback protocol")

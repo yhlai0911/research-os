@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "rows": [
+    {
+      "id": "synthetic-1",
+      "source": "Illustration only, linear ACD with unit-mean exponential innovations",
+      "family": "multiplicative",
+      "omega": 0.4,
+      "alpha": 0.2,
+      "beta": 0.6,
+      "innovation_variance": 1,
+      "state": 3,
+      "duration": 2
+    },
+    {
+      "id": "synthetic-2",
+      "source": "Illustration only, negative binomial on X = D - 1",
+      "family": "shifted-nb",
+      "omega": 0.25,
+      "alpha": 0.4,
+      "beta": 0.5,
+      "kappa": 2,
+      "state": 3,
+      "duration": 1
+    }
+  ]
+}

@@ -8,6 +8,7 @@ import pymupdf
 
 from test_admission import evidence, row
 from test_continuity import d
+from test_commission import specialist
 from test_journal_depth import book, call, comparison, save as write_json
 from test_package_precheck import row as index_row, write
 from test_review_chain import review, save
@@ -116,6 +117,7 @@ def assemble(root, go, installed, previous=None):
         metadata.update(packet_sha256=digest(packet), response_sha256=digest(reply),
                         resolved=[dict(id="E", locator="p1", evidence="scope in both sections")])
     finish(go, writer, main, pdf, ledger, *([reply, packet] if previous else []))
+    specialist(root, go, actor="specialist2" if previous else "specialist")
     panel = go("advance", actor="independent")
     assert panel["checking"] == writer["seq"]
     axes = {k: dict(verdict="pass", page=1, quote="Step0 claim about Introduction.",
@@ -193,7 +195,7 @@ def test_installed_journal_to_editor_readback(tmp_path):
     binding = go("checkpoint")["checkpoint"]["binding"]
     assert "1-editor.json" in binding["evidence"]
     note = tmp_path/"read.md"
-    note.write_text("major-revision, limited discussion\n"+"\n".join(binding["evidence"].values()))
+    note.write_text("professional=pass major-revision, limited discussion\n"+"\n".join(binding["evidence"].values()))
     go("readback", "qualified", actor="Writer", task=writer["seq"], files=[note])
     assert go("checkpoint")["checkpoint"]["readback"] == "current"
     (tmp_path/"papers/v2/r0-chapters.json").write_text("{}")

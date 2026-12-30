@@ -23,8 +23,17 @@ an AI reading as the decision of a real journal.
    Save its successful --check JSON as a versioned file inside the project.
    Use `finish "what changed and remaining limits" --task OPEN_SEQ --file FILE`.
    Use repeatable --file and root-relative paths. Keep the work itself.
-3. At intake record the real level, outlet and question in one command such as
-   `intake "journal named outlet and learner's direction" --deliverable paper`.
+3. Use `intake journal` after start, with the true level. Without a prior
+   start use `intake "journal exact original words" --deliverable paper`.
+   For a simulated novice supply --learner ID --simulated from start or
+   first registration. Keep only the actual seed, even when it is just two
+   lines. Do not turn a venue into a market, measure, event or decision.
+   Supply --method "exact named method" for every model including modifiers.
+   Read [model-first survey](../../literature-landscape/references/model-survey.md).
+   Both surveys require their own *-model-survey.json. Use actual editions.
+   If access-recovery stops the project, seek lawful sources for the same
+   construct. Have the owner replace the access task or the earlier survey
+   and advance again. Disclose a documented block when none are available.
    For a new paper preserve each explicitly required scope or method verbatim
    in the direction and repeat `--require "exact words"` once per fixed element.
    Distinguish a requirement from a suggestion, especially with a novice.
@@ -37,6 +46,12 @@ an AI reading as the decision of a real journal.
    through the independent design review. For the choice use
    `ask "Choose A (tradeoff) or B (tradeoff), or decline." --task SCREEN_OPEN_SEQ --learner S`.
    Substitute every eligible option ID and its substantive tradeoff in the learner's language.
+   For named methods start each block on a new line with [ID], for example
+   [A] then [B]. Within each block copy the exact question, method (including
+   variant name) and discarded information from that option. Explain them in
+   plain language. Focused must record new model-specific analysis. Keep
+   the selected question exact in question and brief. Use the option's method
+   as the selected method in comparison. Preserve its variant in focused.
    Have the designated learner reply to that question via
    `reply "actual answer" --task ASK_SEQ` under their own ID. The original
    questioner records `select ID --task REPLY_SEQ`. Explain ambiguous choices
@@ -70,6 +85,13 @@ an AI reading as the decision of a real journal.
   especially shortcuts, contrary evidence and alternative explanations.
 
 ## Return an honest decision
+
+At discipline-review assign a new context via advance before other panels.
+Follow [application review](../../research-review/references/professional.md).
+Preserve the strongest case against the design and any conflicts. Include
+the literal professional=RECOMMENDATION and each specialist issue ID in the
+final readback. Discuss what the findings change. An unfavorable independent
+verdict remains visible even after favorable manuscript checks.
 
 Commission separate full and citation readings of each current paper. Keep
 their findings tied to the actual PDF. Use advance for actionable repairs,

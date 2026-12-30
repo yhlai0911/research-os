@@ -1,0 +1,7 @@
+version: "1.0.0"
+profile: transport-planning
+requires_core: "2.0.0"
+skills:
+  - name: research-transport-planning
+    bucket: orchestrators
+    invocation: user

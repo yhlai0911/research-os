@@ -1,0 +1,7 @@
+version: "0.1.0"
+profile: econometrics
+requires_core: "2.0.0"
+skills:
+  - name: research-econometrics
+    bucket: orchestrators
+    invocation: user

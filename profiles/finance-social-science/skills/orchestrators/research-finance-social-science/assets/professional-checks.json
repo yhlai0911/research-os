@@ -1,0 +1,62 @@
+{
+  "schema": 1,
+  "criteria": [
+    {
+      "id": "FIN-001",
+      "stages": ["idea", "literature", "topic", "design", "review"],
+      "requirement": "Identify the economic decision or social explanation, unit, setting and rival account. Trace the proposed contribution to the closest study and verified edition.",
+      "retest": "Read the nearest contrary result in context. Show what the proposed observation could resolve and what it cannot."
+    },
+    {
+      "id": "FIN-002",
+      "stages": ["data", "topic", "design", "analysis", "review"],
+      "requirement": "Map sampling frame, selection and permissions. For time-sensitive evidence separate occurrence, release, revision and decision clocks. For fieldwork track access and consent.",
+      "retest": "Trace one inclusion, one loss and a boundary case back to the source. Check how the available vintage or missing voices change the population."
+    },
+    {
+      "id": "FIN-003",
+      "stages": ["design", "analysis", "writing", "review"],
+      "requirement": "Match the comparison to the claim. Explain identifying variation, forecast information or the path from situated accounts to interpretation. Account for dependence and competing mechanisms.",
+      "retest": "Reconstruct the decisive comparison on common support or recode a negative case. Record a plausible alternative that could reverse the inference."
+    },
+    {
+      "id": "FIN-004",
+      "stages": ["analysis", "writing", "review"],
+      "requirement": "Link substantive magnitudes, uncertainty and failures to a source table, estimation output or anonymized passage. Distinguish declared tests from later exploration.",
+      "retest": "Recompute a headline quantity with its true denominator or follow a quoted account back to the original coding decision. Narrow the claim if the support changes."
+    }
+  ],
+  "specialists": [
+    {
+      "id": "derivatives",
+      "cues": ["futures", "index futures", "options market", "option pricing", "financial derivatives", "derivative markets", "TAIFEX", "衍生金融商品", "衍生性商品", "期貨", "期權", "選擇權", "臺指期", "台指期"],
+      "guide": "references/derivatives.md",
+      "criteria": [
+        {
+          "id": "DRV-001",
+          "stages": ["literature", "topic", "design", "review"],
+          "requirement": "Map the economic mechanism, instrument, participant, product rules and market regime to the closest prior study. Distinguish evidence about price discovery, liquidity or risk from trading profitability.",
+          "retest": "Compare a counterexample or competing microstructure explanation in the relevant setting. Identify the institutional difference on which the argument depends."
+        },
+        {
+          "id": "DRV-002",
+          "stages": ["data", "design", "analysis", "review"],
+          "requirement": "Match exchange product codes, maturities and contract changes to vendor fields, trading dates, sessions, time zones, timestamp precision and access conditions.",
+          "retest": "Reconstruct a transaction, quote or observation from authorized source to analytic record. Check a boundary such as a split session, halt, expiry, auction or holiday."
+        },
+        {
+          "id": "DRV-003",
+          "stages": ["data", "design", "analysis", "writing", "review"],
+          "requirement": "Document instrument selection, contract roll, settlement versus trade prices and exclusions. For options specify strikes, rights, exercise rules and quote filters as applicable.",
+          "retest": "Check the main sample against a rival eligible-contract rule or matched contract. Reconcile gaps, duplicates and any synthetic prices with source definitions."
+        },
+        {
+          "id": "DRV-004",
+          "stages": ["analysis", "writing", "review"],
+          "requirement": "Report economic scale and timing in market units. Separate historical reconstruction from contemporaneous availability and implementable actions.",
+          "retest": "Trace a key comparison to actual release clocks. Vary relevant market frictions or periods and state the unsupported operational or external claims."
+        }
+      ]
+    }
+  ]
+}

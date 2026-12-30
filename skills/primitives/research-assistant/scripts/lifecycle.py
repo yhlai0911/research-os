@@ -67,6 +67,12 @@ def revise(tasks, draft, stale):
     dependencies = [writer["seq"], *(t["seq"] for t in readers), *writer["depends"]]
     files = [draft["pdf"], writer["result"]["depth"]["source"]]
     issues = set(draft["open_issues"])
+    from professional import current
+    if expert := current(tasks, writer["seq"], stale):
+        dependencies.append(expert["seq"])
+        advice_record = expert["result"]["professional"]
+        files.append(advice_record["report"])
+        issues.update(advice_record["issues"])
     for reader in readers:
         finding = reader["result"]["finding"]
         files.extend(reader["result"]["files"])
@@ -172,7 +178,8 @@ def excluded(state):
 
 
 def question(state):
-    return state["admission"]["direction"]
+    gate = state["admission"]
+    return gate.get("commission", {}).get("original", gate["direction"])
 
 
 def editorial_context(state):
@@ -246,6 +253,9 @@ def editorial(state, inspect, stop):
                 for t in readers}
     evidence[depth["ledger"]] = writer["result"]["files"][depth["ledger"]]
     concerns = set()
+    if expert := state.get("professional"):
+        evidence[expert["report"]] = expert["report_sha256"]
+        concerns.update(expert["issues"])
     info = depth["journal"]
     concerns.update("chapter:" + title for title in info["unresolved"])
     concerns.update("outlet:" + warning for warning in info["warnings"])
@@ -303,13 +313,14 @@ def transfers(tasks, gate, stale):
         if i <= after or task["status"] != "finish" or i in stale:
             continue
         result = task["result"]
-        if not (task.get("guided_delivery") or task.get("checking") or task.get("editor_for")):
+        if not (task.get("guided_delivery") or task.get("checking") or task.get("editor_for")
+                or task.get("professional_for")):
             continue
         row = dict(task=i, skill=task["skill"], actor=task["actor"], summary=result["text"],
                    evidence=list(result["files"]))
         if data := result.get("execution", {}).get("diagnostics"):
             row.update(issues=data["issues"], diagnostics=data["source"])
-        for field in ("repair", "assessment", "editor"):
+        for field in ("repair", "assessment", "editor", "professional"):
             if field in result:
                 row[field] = {k:v for k,v in result[field].items() if k not in ("files", "evidence")}
         if depth := result.get("depth"):
@@ -332,9 +343,12 @@ def trace(state):
                          instruction=task["instruction"], status=task["status"],
                          interface=outcome.get("interface"), stale=key in state["stale"],
                          evidence=outcome.get("files", {}), depends=task["depends"],
-                         reviews=task.get("checking") or task.get("editor_for")
+                         applications=task.get("app_readings", {}) if not task.get("editor_for") else {},
+                         reviews=task.get("checking") or task.get("editor_for") or task.get("professional_for")
                          or task.get("chapter_writer") or task.get("assesses"),
                          native_invocation=None))
     return dict(tasks=rows, automatic=sum(t["automatic"] for t in rows),
+                commission=state["admission"].get("commission"),
+                applications=state["field"].get("application_sha256", {}),
                 skills=sorted({t["skill"] for t in rows}), native_selection_verified=False,
                 academic_approval=False, submission_authorized=False)

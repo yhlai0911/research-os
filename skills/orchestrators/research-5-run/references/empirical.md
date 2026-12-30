@@ -47,6 +47,11 @@ mechanics only. During a data-only slice, do not run the estimator early.
   may lack estimates and count as failures. For an analytic fit omit this
   column reference and set `convergence_exemption`. For a comparison
   with no fitted model use `"fits": {"reason": "..."}`.
+  When dispatch returns named_methods, declare `fits.parameters` as a
+  nonempty list of parameter column names in each estimation table, excluding
+  row keys and convergence flags. Include actual parameter estimates in the
+  sealed CSV. Distinguish primary and rival fits by unique keys. Exemptions
+  and non-estimation packages cannot establish a fitted model in review.
 - Each bound tests one coefficient or a sum of named columns against
   numeric `min`, `max` or both, with optional nonnegative `atol`
   (default 1e-8). Export other constrained functions as audited columns.

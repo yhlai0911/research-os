@@ -7,6 +7,12 @@ Use for every new direction without a settled question, including a new degree s
 Confirm deliverable, actual user level, interest and constraints. If the learner has only a direction, stop narrowing. Do not suggest a favorite indicator or require technical preferences. Use an authorized journal with dispatch.py intake "master confirmed direction and source" (course, master, doctoral, journal, proposal or other). Pin the real project and reviewer roles. For a read-only conversation carry the same evidence in context and disclose the lack of durable checks.
 
 For a full commission include --deliverable paper, plan or proposal on intake.
+After start, reuse the original request by giving only the level. Record each
+required method literally with --method. Apply the
+[model survey](../../literature-landscape/references/model-survey.md) at both
+literature stages. Include model_checks on every access route. Preserve
+method identity even when the best data are inaccessible. If no compatible
+route remains, reopen evidence gathering before offering options.
 Use [field selection](field-fit.md) and follow [guided delivery](guided-delivery.md).
 For master, doctoral, journal and proposal commissions apply [claim scope](claim-scope.md)
 from comparison through defense. Record the rival, discriminating evidence

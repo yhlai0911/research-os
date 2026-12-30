@@ -1,6 +1,8 @@
 # 從發想到成文，如何裝配領域模組
 
-研究者可以從模糊的觀察、既有資料、題目或半篇草稿開始。助理接續已有的工作，查出目前最需要補的證據。43 個核心技能維持原有六步主線，另有四個選用領域，各提供三種主題做法。
+研究者可以從模糊的觀察、既有資料、題目或半篇草稿開始。助理接續已有的工作，查出目前最需要補的證據。核心技能負責通用研究流程與交接。內建目錄提供四個領域應用與一個跨領域的方法應用，也能[自行開發、交換及安裝社群應用](APPLICATIONS.zh-TW.md)。
+
+新版研究流程會比對研究方向、模型名及投稿目標。以「台灣 conditional ACD 模型實證研究」及《期貨與選擇權學刊》為例，投稿目標觸發財金領域及衍生品驗收，模型名另觸發計量方法及持續期間驗收。只寫 ACD 會觸發計量方法，不會自行指定臺指期、事件類別或樣本。兩者的文獻來源、慣例、檢查與複核條件隨階段交接。必要應用缺席時，先處理缺件，再做專業判斷。
 
 ## 先看一個例子
 
@@ -18,12 +20,13 @@
 
 ## 選模組和主題
 
-| 領域 ID | 三種主題選項 | 常見材料或檢查 |
+| 應用 ID | 主題選項 | 常見材料或檢查 |
 |---|---|---|
 | `finance-social-science` | `event` 事件研究、`panel` 追蹤資料、`interview` 訪談、`time-series` 時間序列、`asset-pricing` 資產定價、`investor-behavior` 投資人行為 | 資訊時點、存活偏誤、投組成本、抽樣變動與競爭解釋 |
 | `education-psychology` | `intervention` 教學介入、`psychometrics` 量表驗證、`interview` 訪談 | 參與者保護、工具效度、情境與不同經驗 |
 | `computing-engineering` | `prediction` 預測、`systems` 系統效能、`prototype` 原型 | 資料切分、負載與基準、量測誤差 |
 | `humanities-history` | `archive` 檔案、`close-reading` 細讀、`historiography` 史學史 | 全宗與版本、語境、異文、反向解讀 |
+| `econometrics` | `duration` 持續期間、`identification` 識別、`time-series` 時間序列、`statistics` 一般統計 | 變數與模型定義、估計假設、診斷、推論界限與獨立重算 |
 
 主題可省略。每個領域一次可指定一種主題。題目超出現有選項時，保留領域通則，再根據研究對象、可用材料和同類論文調整。不要為了套範本擅改研究問題。
 
@@ -58,7 +61,7 @@ done
 - Research modules: education-psychology:interview computing-engineering:prediction
 ```
 
-第一個領域主導提問、篇章、敘述方式與引用建議。其他領域補入相關方法、文獻與證據要求。單次借用模組可說「只針對這次方法審查使用，不修改專案設定」。取消預設時可請助理把選擇改為 `none`。
+第一個領域主導提問、篇章、敘述方式與引用建議。其他領域及方法應用補入相關方法、文獻與證據要求。多個領域同時命中時，先確認主次。單次借用模組可說「只針對這次方法審查使用，不修改專案設定」。`none` 可取消專案偏好，若原始需求已命中必要應用，新研究流程會停止並列出衝突。
 
 領域慣例是可調整的起點。先核對使用者要求、學校格式、期刊規定和同類研究。若學校指定數字引用，就不能因教育心理常用 APA 而改用作者年份制。未查到明文規定時，標明哪些是暫定做法。
 
@@ -114,4 +117,6 @@ uv run --no-project python skills/primitives/research-workspace-contract/scripts
   --destination plan --data provided --data build --stage literature --stage writing
 ```
 
-調整現有領域的主題，在該模組的 `references/discipline.json` 新增 `tracks` 項目並提供 `question`、`terms`、`method`、`writing`。增加全新領域時，先建立 `profiles/<領域>/catalog.yaml`，用官方初始化工具建立 `research-<領域>`，依既有結構補上規格與素材，將領域加入 `scripts/install_skills.py` 的 `PROFILES`，執行 `uv run pytest tests/test_study_framework.py` 及全庫測試。只有需要專門計算或檢驗時，才另加模組自己的 `scripts/`。
+調整現有領域的主題，在該模組的 `references/discipline.json` 新增 `tracks` 項目並提供 `question`、`terms`、`method`、`writing`、`countercheck`、`return_if`。專項的觸發詞、證據要求及複核方式在 `assets/professional-checks.json` 維護。請區分手動預覽與正式驗收，組合程式本身只顯示工作指引。
+
+需要新增領域或跨領域方法時，請 `research-knowledge-creator` 訪談專家，再依[應用開發及交換指南](APPLICATIONS.zh-TW.md)建立獨立套件。社群作者與使用者都無須修改核心程式或內建名單。

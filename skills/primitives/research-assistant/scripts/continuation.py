@@ -2,6 +2,8 @@
 import json
 import runpy
 import lifecycle
+import commission
+import professional
 import article
 from functools import lru_cache
 from pathlib import Path
@@ -50,6 +52,8 @@ def execution(root, task, files):
         raise ValueError("execution owner differs from journal actor")
     if task.get("lifecycle") and data["eligible"]:
         data["diagnostics"] = helper("research-5-run", "check_empirical.py")["check"](root, target)
+        if task.get("named_methods"):
+            data["model_outputs"] = professional.estimate_tables(root, data["diagnostics"])
     return dict(data, execution_receipt=name)
 
 
@@ -178,6 +182,10 @@ def verify_delivery(root, task, files, tasks, level):
 
 def task_briefing(task, state):
     """Keep authors, prior assessments and findings out of an editor's first reading."""
+    if task.get("professional_for"):
+        return dict(commission=state["admission"]["commission"], rubric=professional.template(task),
+                    instructions="Evaluate the original request against the source and sealed results. "
+                                 "See research-review/references/professional.md before grading.")
     if not task.get("editor_for"):
         return state["briefing"]
     assignment = task["editorial"]
@@ -194,6 +202,10 @@ def briefing(state):
         return {}
     current = {k: state["tasks"][i]["result"]["receipt"] for k, i in gate["completed"].items()}
     memory = {k: gate.get(k) for k in ("intake", "level", "deliverable", "direction", "choice")}
+    if gate.get("commission"):
+        memory["scope"] = commission.resume(state)
+        memory["applications"] = state["field"].get("application_sha256", {})
+        memory["professional"] = state.get("professional")
     memory.update(sources=gate["completed"], modules=state["field"].get("modules", []),
                   field_status=state["field"].get("status", "unbound"),
                   open_issues=state["manuscript"].get("open_issues", []))
@@ -243,6 +255,13 @@ def stop(required, **details):
 
 def frontier(state):
     step = _next(state)
+    if expert := state.get("professional"):
+        if step.get("action") == "inspect" and expert["task"] not in step["depends"]:
+            step["depends"].append(expert["task"])
+        if step["required"] in ("read-findings", "read-proposal"):
+            step["professional"] = expert
+            step["open_issues"] = sorted(set(step["open_issues"]) | set(expert["issues"]))
+            step["revision_advised"] = bool(step.get("revision_advised") or expert["issues"])
     return dict(step, executed=False, authorization_granted=False,
                 academic_approval=False, submission_authorized=False)
 
@@ -268,6 +287,11 @@ def _next(state):
         return stop("field", field=field)
     if gate.get("pending_choice"):
         return stop("explain", **gate["pending_choice"])
+    if (gate["next"] == "options" and gate.get("commission", {}).get("methods")
+            and not commission.prior(state, "access").get("variants")):
+        return stop("access-recovery", task=gate["completed"]["access"],
+                    reason="No compatible measured outcome. Reopen access or the survey. "
+                           "Do not substitute another model or invent consent.")
     if gate["need"]:
         return inspect(gate["need"], gate["next"], reviewer_required=gate["reviewer_required"],
                        depends=gate["completed"].values())
@@ -286,6 +310,8 @@ def _next(state):
             return stop("reconcile-version", task=last["seq"])
         seq = last["seq"]
         target = last["result"]["source"]
+        if step := professional.issue(state, last, inspect):
+            return step
         panels = [t for t in jobs if t["need"] == "challenge" and seq in t["depends"]]
         if not panels:
             return inspect("challenge", "proposal-review", depends=[seq], files=[target],
@@ -320,6 +346,9 @@ def _next(state):
                         repairs=depth["repairs"], source=depth["source"])
     if not draft:
         return stop("ready")
+    if goal == "paper" and draft.get("pdf") and draft["action"] != "reconcile-version":
+        if step := professional.issue(state, tasks[draft["task"]], inspect, draft["pdf"]):
+            return step
     if draft["next"]:
         return inspect(draft["next"], depends=[draft["task"]], files=[draft["pdf"]],
                        reviewer_required=True)

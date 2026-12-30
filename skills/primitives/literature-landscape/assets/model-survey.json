@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "intent": "<verbatim original direction, including any unresolved wording>",
+  "register": "<project-relative path to editions.csv>",
+  "claims": "<project-relative path to edition-claims.json>",
+  "guidance": "<explain in the student's language what is fixed, what is still open and why it matters>",
+  "models": [
+    {
+      "method": "<one exact requested method label>",
+      "ambiguity": "<plausible readings and how to tell them apart>",
+      "original": "<original publication claim ID from needs>",
+      "original_limit": "<version or access limits, exact inference still unresolved, or scope of the primary result>",
+      "variants": [
+        {
+          "id": "B",
+          "role": "reference",
+          "name": "<canonical model name>",
+          "claim": "<retained claim ID for the reference definition>",
+          "construct": "<what is measured>",
+          "unit": "<observation and time or spatial unit>",
+          "support": "<permitted values or cases>",
+          "equation": "<equation with defined symbols or reproducible operative rule>",
+          "assumptions": "<what identifies or licenses the interpretation>",
+          "diagnostic": "<test of a defining implication and failure sign>",
+          "distinction": "<what the user would and would not learn>"
+        },
+        {
+          "id": "E",
+          "role": "extension",
+          "name": "<closest material extension or alternative specification>",
+          "claim": "<distinct retained claim ID>",
+          "construct": "<what the extension measures>",
+          "unit": "<observation and unit>",
+          "support": "<permitted values or cases>",
+          "equation": "<own equation or operative rule>",
+          "assumptions": "<conditions changed or retained>",
+          "diagnostic": "<failure check specific to this specification>",
+          "distinction": "<what it preserves and what changes from the reference>"
+        },
+        {
+          "id": "R",
+          "role": "rival",
+          "name": "<strongest alternative explanation or benchmark>",
+          "claim": "<distinct retained claim ID>",
+          "construct": "<object of comparison>",
+          "unit": "<observation and unit>",
+          "support": "<permitted values or cases>",
+          "equation": "<competing equation or operative rule>",
+          "assumptions": "<conditions for this rival to work>",
+          "diagnostic": "<failure check specific to this rival>",
+          "distinction": "<what the rival could explain without the requested model>"
+        }
+      ],
+      "precedent": {
+        "claim": "<retained claim ID for an actual application or empirical comparison>",
+        "sample": "<setting and material actually observed>",
+        "transport": "<what can and cannot transfer to this study>"
+      },
+      "test": "<common evidence, rival predictions and test separating them>",
+      "reversal": "<outcome that forces revision or abandonment and consequence>"
+    }
+  ]
+}
