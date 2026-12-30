@@ -18,6 +18,9 @@ def test_informal_domain_notes(tmp_path):
     classify = runpy.run_path(str(SCRIPT))["classify"]
     assert "scope" in classify("我帶做訪談研究的學生。", [])[0]
     assert {"include", "exclude"} <= set(classify("推估時間時應啟動，若只要畫路線圖就不用。", [])[0])
+    assert {"include", "exclude"} <= set(classify("研究服務日應該啟動，只畫路線圖就不用。", [])[0])
+    assert "include" not in classify("地圖設計不應該啟動，只畫路線圖就不用。", [])[0]
+    assert classify("不應該啟動", [])[0] == ["exclude"]
     assert "stop" not in classify("Schedule Reference 的 stop_times.txt 欄位", [])[0]
     assert "literature" in classify("Schedule Reference 的 stop_times.txt 欄位", [])[0]
     assert "convention" in classify("報告要同時交代服務日與時區", [])[0]
