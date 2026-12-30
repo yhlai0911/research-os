@@ -9,6 +9,8 @@ import sys
 
 book = runpy.run_path(str(Path(__file__).with_name("chapters.py")))
 ORDER, read, save, sha = (book[k] for k in ("ORDER", "read", "save", "sha"))
+delivery = runpy.run_path(str(Path(__file__).with_name("delivery.py")))
+develop = runpy.run_path(str(Path(__file__).with_name("develop.py")))
 
 
 def need(ok, why):
@@ -67,6 +69,8 @@ def run(folder, op):
     frozen = lock()
     spec = plan()
     folder.mkdir(exist_ok=True)
+    strict = bool(os.environ.get("RESEARCH_RECEIPTS"))
+    need(strict or not (Path(".trial")/"brokered").exists(), "restore external delivery controls")
     files = ["question.md", "design.md", "sources.json", "analysis.md", "plan.json",
              "benchmark.md", "run.py", "results.csv"]
     if base:
@@ -85,13 +89,20 @@ def run(folder, op):
                 need(op == "open" and not src.exists() and not seal.exists(), "open "+key)
                 save(ticket, context)
             need(json.loads(read(ticket)) == context, "stale "+key)
+            expected = delivery["prefix"](key, q, past, prev, read(Path("review.md")) if base else "")
+            cycles = folder/(key+".cycles")
+            if strict and (seal.exists() or op!="open"):
+                proof = delivery["require"](expected)
             if not seal.exists():
                 if op == "open":
-                    print(*past, prev, read(Path("review.md")) if base else "",
-                          "NEXT "+key+" "+q, sep="\n\n")
+                    print(expected,end="")
                     return
-                need(op == "write", "unwritten "+key)
+                need(op == "write" or (strict and op=="improve"), "unwritten "+key)
                 body = sys.stdin.read().strip()
+                if strict:
+                    body = develop["step"](cycles,op,body,proof)
+                    if body is None:
+                        return
                 need(body.startswith("\\subsection{") and body.count("\\subsection{") == 1
                      and "\\section{" not in body and "\n\n" in body and body not in past,
                      "one developed subsection, with separate paragraphs")
@@ -102,6 +113,9 @@ def run(folder, op):
                 print("filed", key)
                 return
             body = read(src)
+            if strict:
+                _, rebuilt, state = develop["replay"](cycles,proof)
+                need(state!="again" and rebuilt==body, "unfinished or altered unit")
             need(json.loads(read(seal)) == [sha(read(ticket)), sha(body)], "changed "+key)
             pieces.append(body)
             past.append(body)

@@ -5,6 +5,9 @@ description: Check a named econometric model, estimating equation or identificat
 
 # Econometric model review
 
+When drafting or reviewing, load the [writing and return guide](references/writing.md).
+Apply it with the other installed disciplines. Keep conflicting interpretations visible.
+
 ## Trigger and ownership
 
 Load this application when the model or inference design carries a research

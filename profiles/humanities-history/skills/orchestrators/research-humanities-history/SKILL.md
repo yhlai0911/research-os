@@ -5,6 +5,9 @@ description: Check provenance, textual witnesses, interpretation and archival sc
 
 # Humanities and History
 
+When drafting or reviewing, load the [writing and return guide](references/writing.md).
+Apply it with the other installed disciplines. Keep conflicting interpretations visible.
+
 ## Trigger and scope
 
 Load [sources and conventions](references/application.json) and the active

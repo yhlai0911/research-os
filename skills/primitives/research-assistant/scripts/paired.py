@@ -60,6 +60,16 @@ def main():
     base = Path(__file__).resolve().parents[2]
     log = Path(".trial")
     log.mkdir(exist_ok=True)
+    strict = bool(os.environ.get("RESEARCH_RECEIPTS"))
+    if strict:
+        if not os.environ.get("RESEARCH_MATCHED"):
+            raise ValueError("broker requires frozen study inputs")
+        if not (log/"brokered").exists():
+            if any(log.glob("*.open")):
+                raise ValueError("start a new brokered study")
+            (log/"brokered").write_text("1")
+    elif (log/"brokered").exists():
+        raise ValueError("restore the trusted delivery broker")
     if os.environ.get("RESEARCH_MATCHED"):
         folio = runpy.run_path(str(base / "research-writing/scripts/folio.py"))
         locked = folio["lock"]()
@@ -77,6 +87,9 @@ def main():
         app = json.loads(path.read_text())
         guide = path.with_name("knowledge.md")
         apps[app["id"]] = guide.read_text() if guide.exists() else path.read_text()
+        writing = path.with_name("writing.md")
+        if writing.is_file():
+            apps[app["id"]] += "\n"+writing.read_text()
     installed = {k: hashlib.sha256(v.encode()).hexdigest() for k, v in apps.items()}
     for phase, names, output in ROUTE:
         receipt = log / (phase + ".json")
@@ -99,8 +112,11 @@ def main():
         if opened.read_text() != payload:
             raise ValueError("assignment changed")
         if sys.argv[1:] == ["read"]:
-            for name,text in {**docs,**apps}.items():
-                print(name, text, sep="\n")
+            if strict:
+                print(folio["delivery"]["packet"](phase,docs,apps), end="")
+            else:
+                for name,text in {**docs,**apps}.items():
+                    print(name, text, sep="\n")
             continue_path = log / (phase + ".read")
             if not continue_path.exists():
                 continue_path.write_text(digest(opened))
@@ -109,6 +125,8 @@ def main():
             print(payload)
             return
         files = [p]
+        if strict:
+            folio["delivery"]["require"](folio["delivery"]["packet"](phase,docs,apps))
         result = {}
         readback = log / (phase + ".read")
         if not readback.exists() or readback.read_text() != digest(opened):

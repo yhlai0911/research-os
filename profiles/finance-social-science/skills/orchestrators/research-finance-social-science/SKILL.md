@@ -5,6 +5,9 @@ description: Review academic finance, investment, derivatives or social-science 
 
 # Finance and Social Science Research
 
+When drafting or reviewing, load the [writing and return guide](references/writing.md).
+Apply it with the other installed disciplines. Keep conflicting interpretations visible.
+
 Apply a **validity audit** to the user's question or existing design. Use the same core workflow and canonical brief. The subject application owns the economic or social interpretation, even when another application checks the model.
 
 ## Scope and language

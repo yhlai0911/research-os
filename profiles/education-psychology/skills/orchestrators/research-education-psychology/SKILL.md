@@ -5,6 +5,9 @@ description: Check measurement, intervention design, classroom research or psych
 
 # Education and Psychology
 
+When drafting or reviewing, load the [writing and return guide](references/writing.md).
+Apply it with the other installed disciplines. Keep conflicting interpretations visible.
+
 ## Trigger and scope
 
 Load [sources and conventions](references/application.json) and the active

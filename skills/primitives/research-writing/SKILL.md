@@ -5,6 +5,13 @@ description: "Write and revise evidence-led academic prose as a cumulative argum
 
 # Research Writing
 
+For every research article front-load the evidence map. Use the central
+question to connect sections, test each new assertion against a located
+source or exhibit, and make the abstract survive the least favorable
+credible check. See https://doi.org/10.1371/journal.pcbi.1005619 for
+writing principles. Treat a successful script as a trace, not a verdict.
+In brokered trials use the mandatory return cycle in references/folio.md.
+
 For journal or thesis depth, load [subsection development](references/folio.md)
 at planning, each new subsection and each return. Never finish an entire
 chapter in a single writing task. Reopen evidence when the next question

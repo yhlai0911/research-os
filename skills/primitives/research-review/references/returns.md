@@ -1,5 +1,13 @@
 # Independent returns
 
+Read each subsection against the chapter plan. In units.json record an
+entry per subsection keyed by its stem, with verdict (adequate, return or
+unresolved), quote (exact passage), reason and test. Check the argument
+against a rival and the actual cited source. A trace or DOI alone cannot
+close a claim. Include the issue ID in returned entries. Re-evaluate each
+entry in the revision, using the same standard and frozen data. If a
+defect remains after feasible checks, recommend further work explicitly.
+
 Read the anonymized manuscript without author memos or package labels.
 Reconstruct a key inference. Compare sections to observable peer functions
 and state the strongest counterexample. Assess every chapter separately for
