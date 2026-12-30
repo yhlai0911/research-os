@@ -234,6 +234,14 @@ def transact(db, root, op, text="", actor="", task=0, files=(), depends=(),
                 or deliverable and (op not in ("start", "intake") or deliverable not in continuation.DELIVERABLES)):
             raise ValueError("use --module on intake/field, --deliverable on intake, --answer on select")
         text = text.strip()
+        # A frozen editor has not received the manuscript-only assignment yet.
+        # Never route their recovery request through the author's memory view.
+        if (step.get("required") == "editorial-assessment" and step.get("owner")
+                and lifecycle.role_key(actor) == lifecycle.role_key(step["owner"])
+                and (op in {"briefing", "checkpoint", "status", "history", "trace"}
+                     or op == "open" and RESUME.fullmatch(text))):
+            return dict(action="advance", required="editorial-assessment",
+                        instruction="Run advance now. Read only the assigned manuscript and source.")
         if op == "resume":
             # Validate against the full replay, before choosing what to show the reader.
             t = tasks.get(task)

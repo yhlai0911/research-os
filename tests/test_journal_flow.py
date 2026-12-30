@@ -203,6 +203,10 @@ def editorial(root, go, installed):
                     design_test="equal observation windows", rejection_test="data leakage")
     blind = save(root/prompt["output_dir"]/"1-editor-blind.json", criteria)
     go("blind", actor="E", task=prompt["task"], files=[blind])
+    for op in ("briefing", "status", "checkpoint", "trace", "history"):
+        recovery = go(op, actor="E")
+        assert set(recovery) == {"action", "required", "instruction"}
+        assert recovery["action"] == "advance"
     task = go("advance", actor="E")
     with pymupdf.open(root/"papers/v2/main.pdf") as doc:
         assert "Step0 claim about Introduction." in doc[0].get_text()

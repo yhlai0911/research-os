@@ -31,7 +31,10 @@ No automated score or earlier panel can settle that judgement.
    would distinguish rival explanations? What could merit rejection even
    after corrections?
 3. Freeze this record with `dispatch.py blind --actor E --file PATH`. Use the
-   same project and journal throughout. Wait for the actual editorial
+   same project and journal throughout. Immediately run `dispatch.py advance`
+   under the same actor. Use only the returned assignment's briefing.
+   Do not issue a separate briefing, checkpoint, history or status request.
+   Wait for the actual editorial
    assignment before inspecting the work. Preserve the original file. A
    failed, withdrawn or stale assignment requires a fresh context, a new
    editor and new frozen tests.
