@@ -170,7 +170,7 @@ def choice_action(text, option, options):
     if option not in options or option.casefold() in ("continue", "yes", "ok", "no"):
         return None
     match = re.fullmatch(
-        r"((?:我(?:要|決定)?選(?:擇)?(?:這一?[輪轮次]的?|本[輪轮次]的?)?|i (?:choose|pick|select)\b)"
+        r"((?:我(?:要|想|決定)?選(?:擇)?(?:這一?[輪轮次]的?|本[輪轮次]的?)?|i (?:choose|pick|select)\b)"
         r"\s*(?:(?:方案|option\b)\s*)?)?"
         + re.escape(option) + r"(?:\s*方案)?(?:([。.,!])\s*(.*))?", answer, re.S | re.I)
     if not match:
@@ -191,6 +191,11 @@ def choice_action(text, option, options):
     if not re.search(r"\w", rest) or WITHDRAWAL.search(rest):
         return None
     if independent:
+        # An embedded research outcome is not a question about which option to pick.
+        # Normalize only the outcome phrase, leaving any withdrawal or condition visible.
+        if re.search(r"我(?:比較)?想(?:知道|了解)", rest):
+            rest = re.sub(r"((?:各自|分別)?)(?:怎麼|如何)(變化|變動|變|反應|演變|發展)"
+                          r"(?:,才會讓)?(?=[,。!]|$|[^。!?]{1,25}。)", r"\1\2", rest)
         # A reason for the already identified option is not a second vote.
         # Keep the rest intact so a condition, a new option or a withdrawal wins.
         rest = re.sub(r"(^|[。.!]\s*)我選(?:擇)?這(?:一)?(?:題|個方案)是因為(?=\s*\w)",

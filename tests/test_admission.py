@@ -86,6 +86,16 @@ def test_no_accidental_selection(words):
     assert not d.admission.explicit_choice(words, "A", ["A", "B"])
 
 
+def test_novice_choice_and_embedded_research_question():
+    choose = d.admission.explicit_choice
+    for phrase in ("我想選 A。我想知道近月和次月各自怎麼變，才會讓價差縮小。請帶我用這個問題繼續寫。",
+                   "我選 A。我想了解價差縮小時，近月和次月的價格各自怎麼變。"):
+        assert choose(phrase, "A", ["A", "B"])
+        assert not choose(phrase + "但我不確定。", "A", ["A","B"])
+    assert not choose("我想選 A 或 B。", "A", ["A","B"])
+    assert not choose("我想選 A，可以嗎？", "A", ["A","B"])
+
+
 def test_combined_gap_request():
     assert d.choose("先找文獻，再審查文獻缺口")["action"] == "clarify"
 
