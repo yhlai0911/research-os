@@ -5,6 +5,15 @@ description: Claim and execute one eligible research workpackage with bounded au
 
 # Step 5 - Run a Task
 
+In brokered paired analysis create challenges.json keyed exactly by the
+tests in burdens.json. Each row needs code (exact run.py substring),
+observation (exact results.csv substring), independent (separate calculation
+or counterexample), discrepancy, verdict (supported, refuted or bounded)
+and consequence (exact analysis.md passage). Each exact excerpt must have
+8+ characters. Preserve adverse results and failed attempts. Repeating
+the original software call is not an independent check. Revisit design
+and derivative claims whenever an assumption fails.
+
 For daily OHLC series run [market checks](../../primitives/data-feasibility/references/market-data.md)
 on the complete permitted data before aggregation. Bind anomalies to actual
 observations and compare the refit under the same estimator. Preserve the

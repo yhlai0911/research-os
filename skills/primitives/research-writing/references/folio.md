@@ -41,7 +41,8 @@ on content even when arithmetic and formatting pass.
 For a matched empirical TeX article, design plan.json before estimating.
 Keys in order are introduction, literature, method, findings, discussion,
 conclusion. Each value is a list of distinct questions, one per subsection
-(two or more per chapter except the conclusion). Adapt to the evidence.
+with no section quota. Plan from unresolved obligations. Split independent
+tests and arguments. Never collapse the article to one overview per chapter.
 For other genres use the relevant structure and the same work cycle.
 
 1. For each question run python scripts/folio.py draft-book open. Read the

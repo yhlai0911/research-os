@@ -5,6 +5,25 @@ description: "Align research questions, estimands, constructs, data, models, ass
 
 # Methodology Designer
 
+Before estimating, translate active disciplinary guidance into concrete
+failure tests. Define estimand, observations, transformations, timing,
+derivation, identifying assumptions, counterexample, independent calculation
+and the decision if a result fails. Prefer a rival that could change the
+interpretation. Do not hard-code one discipline's method in the core.
+
+Build plan.json from the unresolved questions, not a section count. Split
+each distinct controversy, derivation, diagnostic and implication into its
+own question when it needs separate evidence. Stress-test omitted questions
+from a hostile reader's perspective. Preserve abandoned directions and
+conditions that would reopen them. No quota or word ceiling.
+
+Brokered design requires burdens.json with delta copied from synthesis.json,
+tradeoff, rejected, reopen, tests and questions. Map tests by ID to distinct
+strings origin (exact design.md excerpt), assumption, rival, procedure,
+failure, consequence. Map every plan question verbatim to purpose, evidence,
+objection, stop (specific observable closure criterion), test (test ID).
+Assign all tests. Make purposes and stop conditions unique.
+
 Before fixing a procedure, write the strongest rival explanation and the
 observation that separates it from the proposed interpretation. Trace each
 construct to its measurement, sampling unit, transformation, procedure,

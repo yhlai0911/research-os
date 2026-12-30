@@ -12,6 +12,15 @@ Object → data-generating assumptions → derivation → estimation and inferen
 
 ## Return test
 
+Independently reconstruct the design matrix and time indices at boundary
+orders, including zero lagged differences when applicable. For cointegration
+residualize changes and lagged levels under the same deterministic terms
+and sample, recompute canonical correlations and trace statistics, and
+compare rank decisions. Document software version and resolve discrepancies.
+For system contrasts preserve cross-equation covariance, inspect leverage,
+compare residual corrections and vary lag order separately from deletion
+windows. Reopen conclusions sensitive to a single observation or convention.
+
 Reproduce one parameter contrast from raw inputs. Report covariance across equations, lag and deterministic-term sensitivity, dependence, leverage and residual diagnostics. If inference fails, distinguish descriptive fit from structural or predictive conclusions.
 
 ## Calibration case

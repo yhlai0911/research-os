@@ -5,6 +5,22 @@ description: "Write and revise evidence-led academic prose as a cumulative argum
 
 # Research Writing
 
+Before each subsection reopen synthesis.json, burdens.json, challenges.json
+when present, plus the entire prior manuscript. State the prior inference
+at risk. Develop the strongest opposing case, the actual evidence, the
+warrant linking it to the answer and what changes for the next question.
+Let contested claims drive length. Expand derivations, compare conflicting
+studies and show how the interpretation changes under the strongest rival.
+Do not stop after a paragraph count or one edit. If a new problem emerges,
+expand the affected section, revise downstream conclusions and retest.
+
+Brokered draft and revision require draft-audit.json and revision-audit.json
+respectively, keyed by each .part stem. Store answer and counter as separate
+exact excerpts (8+ characters each) in that part and the manuscript, plus
+decision (supported or bounded). Carry every adverse or inconclusive linked
+test as bounded. Review the section's stop criterion against the text.
+Resolve feasible gaps first. Merely quoting a passage never proves quality.
+
 For every research article front-load the evidence map. Use the central
 question to connect sections, test each new assertion against a located
 source or exhibit, and make the abstract survive the least favorable

@@ -36,11 +36,15 @@ def lock():
 def plan():
     spec = json.loads(read(Path("plan.json")))
     need(list(spec) == list(ORDER), "plan the six chapters in order")
+    seen = set()
     for chapter, units in spec.items():
-        need(isinstance(units, list) and len(units) >= (1 if chapter == "conclusion" else 2),
-             "split the work into separate questions")
+        need(isinstance(units, list) and units, "identify the work for "+chapter)
         need(all(isinstance(u, str) and u.strip() for u in units)
              and len(set(units)) == len(units), "distinct questions")
+        for unit in units:
+            key = " ".join(unit.casefold().split())
+            need(key not in seen, "duplicate question across chapters")
+            seen.add(key)
     return spec
 
 

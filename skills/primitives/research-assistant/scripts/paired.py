@@ -127,6 +127,8 @@ def main():
         files = [p]
         if strict:
             folio["delivery"]["require"](folio["delivery"]["packet"](phase,docs,apps))
+            verify = runpy.run_path(str(base / "research-writing/scripts/obligations.py"))["verify"]
+            files.extend(verify(phase))
         result = {}
         readback = log / (phase + ".read")
         if not readback.exists() or readback.read_text() != digest(opened):

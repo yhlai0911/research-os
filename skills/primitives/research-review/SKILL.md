@@ -5,6 +5,14 @@ description: "Review research as a skeptical journal panel across contribution, 
 
 # Research Review
 
+Where available inspect synthesis.json, burdens.json, challenges.json and
+the version's audit. Reconstruct the nearest comparison, try defeating the
+contribution, look for missing questions that the author's plan concealed,
+and recompute the method's most failure-prone branch independently. Check
+the stated stop criterion, counterargument and downstream claim for every
+unit. Return thin summaries and recoverable missing work to the author.
+Mark access-limited claims unresolved until scoped honestly.
+
 For full manuscripts and returns load [section review](references/returns.md).
 Do not promote a receipt to an academic verdict. In matched trials keep
 the original data allowlist through re-review. Missing data remains open.

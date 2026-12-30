@@ -5,6 +5,19 @@ description: "Map a literature into theories, mechanisms, methods, data, finding
 
 # Literature Landscape
 
+Organize by competing explanations, not author lists. Follow citations,
+alternate terms and working versions. Compare variables, timing, sample,
+identification and conclusions side by side. Explain apparent conflicts
+through design differences. Log searches, rejected matches and unresolved
+access. Metadata cannot establish findings. Record DOI and exact version.
+
+Brokered paired survey requires synthesis.json (see gap-audit). In studies
+map each distinct work ID to file (frozen top-level txt or json filename),
+quote (exact source substring of 8+ characters), access (full, abstract or
+metadata), version (unique bibliographic identity), design, result, limit.
+Use at least two substantive works to make a comparison. Continue until
+the nearest objection and strongest rival are represented or flag blockage.
+
 For journal and thesis work, log exact queries, dates, rejected near matches
 and retrieval failures. Search by mechanism, outcome, local vocabulary and
 opposing finding. Follow references backward and citations forward. For the
