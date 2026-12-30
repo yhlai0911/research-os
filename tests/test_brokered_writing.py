@@ -39,5 +39,13 @@ def test_loops(tmp_path,monkeypatch):
     (tmp_path/"x.part").write_text(body)
     with pytest.raises(ValueError):
         r["inspect"](tmp_path,{})
-    assert r["inspect"](tmp_path,{"x":dict(verdict="return",quote=row["new"],
-        reason="selection",test="check population")})["pending"]==["x"]
+    review=dict(verdict="adequate",quote=row["new"],reason="selection",test="check population")
+    with pytest.raises(ValueError,match="residual"):
+        r["inspect"](tmp_path,{"x":review})
+    review.update(scope="repairable")
+    with pytest.raises(ValueError,match="feasible"):
+        r["inspect"](tmp_path,{"x":review})
+    review.update(verdict="return",issue="R1")
+    result=r["inspect"](tmp_path,{"x":review})
+    assert result["pending"]==["x"]
+    assert result["returns"]["x"]["remaining"]==row["remaining"]

@@ -60,12 +60,12 @@ def check_review():
     return ids
 
 
-def run(folder, op):
+def run(folder, op, *, nested=False):
     folder = Path(folder)
     need(folder.name in ("draft-book", "revision-book") and not folder.is_symlink(), "book")
     base = Path("draft-book") if folder.name == "revision-book" else None
     if base:
-        run(base, "verify")
+        run(base, "verify", nested=True)
     frozen = lock()
     spec = plan()
     folder.mkdir(exist_ok=True)
@@ -130,7 +130,8 @@ def run(folder, op):
     book["run"](folder, "verify", base)
     if base and op == "verify":
         check_review()
-    print("verified structural links only", folder)
+    if not nested:
+        print("verified structural links only", folder)
 
 
 if __name__ == "__main__":

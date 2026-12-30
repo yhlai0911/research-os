@@ -1,5 +1,15 @@
 # Independent returns
 
+Read each unit's .cycles alongside its .part. For every bounded decision
+classify the remaining objection independently in scope as repairable,
+unavailable or outside-question. Explain why, considering only frozen
+inputs and the research question. Require verdict return and an issue
+ID for a feasible material repair. Feed the returns map from units.py
+back to the author with the review. Retest the named checks on the new
+text. Repeat on fresh versioned copies while a feasible repair remains.
+If a test stalls, record the obstacle for the user rather than silently
+accepting the author's limitation. Never demand filler or redundant edits.
+
 Read each subsection against the chapter plan. In units.json record an
 entry per subsection keyed by its stem, with verdict (adequate, return or
 unresolved), quote (exact passage), reason and test. Check the argument
