@@ -39,18 +39,18 @@ TARGETS = {
     "assets": ["private-review/assets"],
 }
 PATTERNS = {
-    "scope": r"scope|audience|purpose|population|research question|範圍|研究對象|適用|研究問題|目標|協助|受眾",
+    "scope": r"scope|audience|purpose|population|research question|範圍|研究對象|適用|研究問題|目標|協助|受眾|帶.{0,12}學生|(?:讓|給|幫助).{0,10}(?:研究生|學生|作者|初學者|研究者)",
     "kind": r"\bdomain\b|\bfield\b|\bdiscipline\b|method|學門|領域|技術|方法",
     "include": r"\binclude|use when|trigger|positive example|適用於|應觸發|正例|納入|啟動|適用情境",
-    "exclude": r"exclude|out of scope|do not trigger|not applicable|negative example|不適用|不應觸發|排除|反例|不要啟動",
+    "exclude": r"exclude|out of scope|do not trigger|not applicable|negative example|不適用|不應觸發|排除|反例|不要啟動|不必啟動|就不用|不需要啟動",
     "source": r"https?://|doi\b|10\.\d{4,9}/|\bsource|standard|來源|權威|依據|指南|準則",
-    "convention": r"convention|must|should|required|guideline|準則|慣例|規範|標準|必須|應列|應報|須說明",
-    "stop": r"\bstop|reject|invalid|fail|return for|退回|停止|無效|不合格|錯誤|缺漏|不得|退修|退件",
+    "convention": r"convention|must|should|required|guideline|準則|慣例|規範|標準|必須|應列|應報|須說明|報告.{0,6}(?:交代|應|須|需|要|列出)",
+    "stop": r"\bstop\b|reject|invalid|fail|return for|退回|停止|無效|不合格|錯誤|缺漏|不得|退修|退件",
     "retest": r"re[- ]?(test|check|compute|run|produce)|replicate|verify|validate|重驗|重新|重算|複驗|覆核|重跑|驗證|重現|再檢查",
     "rights": r"rights|copyright|permission|private|redistribut|licen[sc]e|授權|許可|分享|私用|版權|著作權|公開|重製",
     "terms": r"licen[sc]e|credit|attribution|CC[- ]BY|MIT licen|授權|條款|署名|標示作者|姓名標示",
     "concepts": r"concept|construct|definition|means|defined as|概念|定義|構念|術語|係指",
-    "literature": r"literature|citation|bibliograph|doi\b|review|journal|et al\.|文獻|引文|期刊|參考書|論文|出版",
+    "literature": r"literature|citation|bibliograph|doi\b|review|journal|\breferences?\b|et al\.|文獻|引文|期刊|參考書|論文|出版",
     "data": r"\bdata|sample|variable|observation|measurement|dataset|unit\b|資料|數據|變數|樣本|觀測|單位|量測|缺失",
     "method": r"method|model|estimat|equation|assumption|analysis|algorithm|方法|模型|估計|方程|分析|假設|推論|檢定",
     "reporting": r"report|disclose|writing|style|manuscript|section|table|figure|報告|揭露|呈現|寫作|章節|論文|圖表|列示|交代",
@@ -71,7 +71,7 @@ def classify(text, extra):
     normalized = unicodedata.normalize("NFKC", text)
     fields = set(extra)
     fields.update(key for key, pattern in PATTERNS.items() if re.search(pattern, normalized, re.I))
-    if "exclude" in fields and not re.search(r"\binclude|正例|應觸發.*不應觸發", normalized, re.I):
+    if "exclude" in fields and not re.search(r"\binclude|正例|應觸發.*不應觸發|(?:應|需要)啟動.{1,80}(?:就不用|不需要啟動|不必啟動)", normalized, re.I):
         fields.discard("include")
     labels = ["untrusted"]
     if fields.intersection(("rights", "terms")):

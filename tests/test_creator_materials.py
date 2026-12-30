@@ -13,6 +13,16 @@ SCRIPT = Path(__file__).resolve().parents[1] / "skills/primitives/research-knowl
 read = runpy.run_path(str(SCRIPT))["read_material"]
 
 
+def test_informal_domain_notes(tmp_path):
+    import runpy
+    classify = runpy.run_path(str(SCRIPT))["classify"]
+    assert "scope" in classify("我帶做訪談研究的學生。", [])[0]
+    assert {"include", "exclude"} <= set(classify("推估時間時應啟動，若只要畫路線圖就不用。", [])[0])
+    assert "stop" not in classify("Schedule Reference 的 stop_times.txt 欄位", [])[0]
+    assert "literature" in classify("Schedule Reference 的 stop_times.txt 欄位", [])[0]
+    assert "convention" in classify("報告要同時交代服務日與時區", [])[0]
+
+
 def test_multilingual_multi_destination_stable_and_readonly(tmp_path):
     path = tmp_path / "條件.md"
     path.write_text("適用於此領域的研究。反例不適用於此模型。\n必須報告資料來源 https://example.org/guide。\n"

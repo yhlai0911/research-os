@@ -191,6 +191,10 @@ def choice_action(text, option, options):
     if not re.search(r"\w", rest) or WITHDRAWAL.search(rest):
         return None
     if independent:
+        # A reason for the already identified option is not a second vote.
+        # Keep the rest intact so a condition, a new option or a withdrawal wins.
+        rest = re.sub(r"(^|[。.!]\s*)我選(?:擇)?這(?:一)?(?:題|個方案)是因為(?=\s*\w)",
+                      r"\1理由是", rest)
         rest = re.sub(r"(我(?:比較)?想知道[^。!?\n]{1,75}?)是不是(?=(?:也|會|更|比較|較|容易|可能))",
                       r"\1是否", rest)
         rest = re.sub(r"(?:請你|請)?幫我選(?:擇)?(?=(?:有根據的|合理的?|合適的?|一個)?"
