@@ -5,6 +5,19 @@ description: "Audit whether a claimed research gap is real, material, and defens
 
 # Gap Audit
 
+Attempt to disprove originality. Try reconstructing the proposed result
+from the nearest paper using its displayed quantities and assumptions.
+Separate a relabeling from a new estimand or genuinely missing evidence.
+If access fails, seek a matching working version, document failed routes,
+then narrow the claim to a replication, diagnostic or bounded case.
+
+In brokered paired survey add to synthesis.json beside studies the strings
+tension, difference, bridge (synthesize across works), rival, closest
+(study ID), delta (precise incremental question), falsifier, status
+(bounded, overlap or candidate), scope (permitted wording). Candidate
+requires nearest full text, locator (exact source excerpt 8+ characters)
+and reconstruction. Never declare priority from missing evidence.
+
 Complete the [gap receipt](../research-assistant/references/admission.md) before generating options. Document a real search for each killer.
 
 Test the claimed **difference** against the closest prior work. Require both novelty and consequence; a difference without stakes is not a research gap.

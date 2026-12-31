@@ -1,5 +1,8 @@
 # Carry a commission through writing and review
 
+For a new project see [project through review](lifecycle.md) for the entry,
+learner sign-off, diagnostics, journal chapter cycle and final editorial opinion.
+
 Use after the user delegates a full paper, academic plan or application.
 Explain choices to the researcher in their own words. Prepare the technical
 records yourself. For read-only work use the same reasoning and identify
@@ -7,8 +10,10 @@ what could not be checked. Never pretend an operation ran.
 
 ## One research conversation
 
-At each handoff give the receiving AI the learner's own puzzle, purpose and
-level, current question, field guidance, evidence versions, strongest objection,
+For independent readers follow the [restricted handoff](dispatch.md) before
+sharing anyone else's findings. At other handoffs give the receiving AI the
+learner's own puzzle, purpose and level, current question, field guidance,
+evidence versions, strongest objection,
 bounded task, allowed actions and return test. Reuse the journal and project
 records. On return, inspect the work itself. Show the learner what was learned,
 what remains uncertain and why the next step follows. Let them correct a
@@ -41,7 +46,7 @@ or information is actually missing.
 | Eligible package | research-5-run. Verify authority first. Use the assigned actor, source, index and attempt in package. Recheck dependency evidence. Preserve nulls and failures. Attach the execution receipt and matching .receipts seal. |
 | Result branch or plan ready | research-6-review. The coordinator can arrange the panel. Have separate readers challenge the evidence. Submit the checked panel described below. |
 | Result findings addressed | to-paper with research-writing. Draft and inspect each chapter. Attach the mapped source, chapter record and rendered manuscript together. |
-| Manuscript mapped | research-review and citation-audit on the same version. Read adverse findings first. Follow the revision chain in [dispatch](dispatch.md). |
+| Manuscript mapped | Assign separate research-review and citation-audit readings of the same version. The writer reads adverse findings before revision. Follow the revision chain in [dispatch](dispatch.md). |
 
 ## Evidence, failures and recovery
 
@@ -63,6 +68,11 @@ or information is actually missing.
   When only the report is required, retain an inconclusive result. When a
   successor requires support, stop on unsupported-dependency. Never change
   a hypothesis after seeing its outcome to unlock a successor.
+  Read `limitations` before relying on any restricted upstream result.
+  Only an [explicit independent review](../../../orchestrators/research-5-run/references/empirical.md#preserve-a-specific-frozen-use)
+  can retain an already supported premise for the specified frozen use.
+  Carry the original claims, review findings and scope into the work and
+  the final report. Check execution authority separately.
 - For a result or prospective review, use research-review/scripts/check_review.py
   with --target from the handoff, --author and --require-evidence. Read the
   actual exhibits, code and competing explanations. For a result, target is

@@ -1,0 +1,27 @@
+{
+  "claim_id": "<immutable attempt>",
+  "kind": "estimation",
+  "rationale": "<estimator, procedure, primary output mapping, source and timing of flags>",
+  "fits": {
+    "file": "<sealed fit CSV>",
+    "key": "<unique attempted fit identifier>",
+    "converged": "<optimizer success column>",
+    "bounds": [
+      {
+        "columns": ["<coefficient>", "<coefficient in same sum>"],
+        "max": "<replace with numeric upper bound>"
+      }
+    ]
+  },
+  "observations": {
+    "file": "<sealed sample CSV>",
+    "key": "<unique unit identifier>",
+    "min_n": "<positive integer>",
+    "effect": "<signed paired score difference>",
+    "event": "<event indicator>",
+    "min_events": "<positive integer>",
+    "cluster": "<group for concentration check>",
+    "max_share": "<numeric share in (0,1)>"
+  },
+  "concerns": []
+}

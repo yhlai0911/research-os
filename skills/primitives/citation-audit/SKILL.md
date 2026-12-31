@@ -5,6 +5,13 @@ description: "Verify that citations exist, are primary where appropriate, and en
 
 # Citation Audit
 
+For each scholarly reference match title, author, outlet, version and year
+against a publisher or registry record. Prefer a verified https://doi.org/
+link in the bibliography and record DOI provenance in the ledger. If no
+identifier can be established give a stable URL and state the uncertainty.
+Never transplant a final DOI to an earlier manuscript or treat resolution
+as proof that a claim appears in the text. Check corrections and retractions.
+
 Test **entailment** at claim level. A real citation passes only when the cited source supports the exact scope, population, direction, timing, and strength of the sentence.
 
 ## Pin the audit target

@@ -25,8 +25,9 @@ statistical test by name, grade chapters or supply a review form.
    choices the novice can understand. Never simulate their consent.
 4. In the resolved handoff record the plan, brief and goal source. Use
    `uv run --no-project python scripts/check_depth.py --plan master`
-   from research-writing to generate a working map. Select article, capstone,
-   master, doctoral or undecided. The map's functions can share chapters or
+   from research-writing to generate a working map. Select journal for the
+   [journal cycle](journal-cycle.md), or article, capstone, master, doctoral
+   or undecided for their own goals. The map's functions can share chapters or
    run across chapters. Reuse the existing handoff and populate the map as
    prose develops. Never reset the student's accepted decisions on resume.
 
@@ -66,7 +67,9 @@ in the worksheet. Write its sustained argument in the manuscript.
 
 ## Depth depends on use
 
-An article develops all seven common functions. For a capstone also demonstrate
+An article develops all seven common functions. Journal work also develops
+the debate, procedure, synthesis, originality and audience-specific stakes.
+For a capstone also demonstrate
 how the result informs a concrete application and identify an unsafe use.
 A master's or doctoral thesis additionally needs these developed arguments:
 

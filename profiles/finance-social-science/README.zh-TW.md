@@ -1,8 +1,8 @@
-# 財金與社會科學 profile（選用擴充）
+# 財金與社會科學 領域應用
 
 [English](README.md) · [通用核心](../../README.md)
 
-此擴充獨立標示版本 **0.1.0**，需要此 checkout 的 Research OS core **2.0.0**。新增 `research-finance-social-science` 一個研究設計稽核入口。通用核心仍是 43 個 skills；預設安裝不含此擴充，也不以財金社科流程取代核心。
+此擴充獨立標示版本 **0.1.0**，需要此 checkout 的 Research OS core **2.0.0**。新增 `research-finance-social-science` 一個研究設計稽核入口。核心與領域應用分開安裝。
 
 ## 安裝及驗證
 
@@ -26,6 +26,6 @@ Claude Code 使用者在三個指令都加上 `--harness claude-code`。若核�
 
 ## 同一個 repo，清楚區分用途
 
-獨立的 [catalog](catalog.yaml)、[skill](skills/orchestrators/research-finance-social-science/SKILL.md) 與方法參考均放在此目錄。兩個版本維持在同一個 repository：通用核心可用於各研究領域，明確選用的擴充才加入財金社科檢查。擴充依賴相容核心，不複製核心。請使用 repository 根目錄的安裝工具；此目錄不是獨立發行套件，也沒有另外建立 repo。
+獨立的 [catalog](catalog.yaml) 與 [skill](skills/orchestrators/research-finance-social-science/SKILL.md) 由核心工具安裝。涉及衍生性商品的題目需依[市場與契約指引](skills/orchestrators/research-finance-social-science/references/derivatives.md)檢查證據。若研究同時指定計量模型，還需載入[計量經濟應用](../econometrics/README.md)。兩者共用同一專案與證據，各自檢查適用的項目，再把未排除的風險交給獨立審查者。
 
-這是研究設計輔助工具，尚未驗證其能提升實證研究品質。結構測試與安裝驗證不代表研究結論、法規符合性或投稿品質已驗證。適用本 repository 的 [MIT 授權](../../LICENSE)，不因此取得對通用核心的獨占權。
+安裝驗證只檢查檔案。研究結論、法規符合性與投稿品質均需另行評估。適用本 repository 的 [MIT 授權](../../LICENSE)。

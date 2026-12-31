@@ -1,0 +1,50 @@
+{
+  "api": 1,
+  "id": "humanities-history",
+  "kind": "domain",
+  "version": "0.1.0",
+  "requires_core": "2.0.0",
+  "requires_skills": [
+    "research-assistant",
+    "research-workspace-contract",
+    "literature-landscape",
+    "data-feasibility",
+    "research-review",
+    "research-writing"
+  ],
+  "cues": [
+    "文學史",
+    "歷史學",
+    "歷史文獻",
+    "史料",
+    "史學",
+    "檔案史",
+    "口述歷史",
+    "文本細讀",
+    "人文學",
+    "humanities",
+    "historiography",
+    "oral history",
+    "historical archives",
+    "historical archive",
+    "literary history",
+    "literary analysis",
+    "close reading"
+  ],
+  "sources": [
+    {
+      "name": "Academia Sinica Institute of Modern History Archives",
+      "url": "https://archives.sinica.edu.tw/",
+      "use": "Consult finding aids and verify archival hierarchy, access, rights and locator before using testimony."
+    },
+    {
+      "name": "WorldCat",
+      "url": "https://search.worldcat.org/",
+      "use": "Identify witnesses, editions and repositories. A catalog record cannot establish what the text says."
+    }
+  ],
+  "conventions": [
+    "Identify provenance, edition, language and relevant absences. Preserve page, folio or collection locators and translation responsibility.",
+    "Set the reading against a plausible counter-reading and delimit claims where survival or access is uneven."
+  ]
+}

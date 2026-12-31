@@ -1,0 +1,22 @@
+---
+name: research-<id>
+description: "<Task and specific trigger phrases. State the nearest excluded case.>"
+---
+
+# <Field or method name>
+
+Use [sources and conventions](references/application.json) and
+[stage tests](references/discipline.json). Apply the applicable
+[review criteria](assets/professional-checks.json).
+
+1. Confirm <required inputs>, <unit or object> and <research decision>.
+   If missing, ask <the next question> and wait for <evidence>.
+2. Inspect <edition and locator>. Compare <rival explanations or conventions>.
+3. At <stage>, produce <artifact>. Test <case>. If <failure>, return the
+   evidence to <owner> and repeat <retest>.
+4. Hand off <evidence, uncertainty, claim boundary and unresolved findings>.
+   Use <writing convention> when reporting <result or plan>.
+
+## Reuse
+
+<Include the approved terms and attribution for distribution or indicate private use.>

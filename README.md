@@ -1,5 +1,9 @@
 # Research OS
 
+[五種可選領域寫作包、安裝與來源](docs/starter-writing.md)
+
+**第一次寫期刊論文**　[從空白專案到編輯評讀](skills/primitives/research-assistant/references/lifecycle.md)。AI 先核對相近文章，再依實證疑點回查方法，逐章交由另一位讀者評閱。修稿保留前稿和兩份審查意見。最後另請未參與研究的模擬編輯從頭判讀。評語供作者決策，篇幅與程式檢查都不能保證學術品質。
+
 **Research OS 是給 AI 助理使用的學術研究技能庫。** 研究者可以只帶著一個模糊方向來。AI 負責釐清用途、調查文獻、提出值得研究的問題，陪研究者完成研究計畫或論文。研究者決定方向、授權與定稿。無須自己學指令或選技能。
 
 每個技能說明何時接手、要讀什麼、如何做、交出什麼證據，以及什麼情況該退回重做。領域模組補充學門慣例。程式協助記憶、核對資料和版本。詳見[分級研究、技能觸發與獨立驗收](docs/MISSION.zh-TW.md)。
@@ -10,7 +14,7 @@
 
 **從「我要寫計畫書還是論文」開始。** 研究助理一次釐清一個關鍵決定，方向確定後先查文獻與取材，再由研究者選題。需要本人提供資料或改變研究範圍時，保留進度並等候答覆。參閱[對話示範與兩份評分表](docs/RESEARCH_RUBRICS.zh-TW.md)。目標可調，評語供參考，定稿由研究者決定。
 
-**由研究助理帶路，從沒有題目到成文。** `research-assistant` 已隨 [PR #6](https://github.com/yhlai0911/research-os/pull/6) 合併到 `main`，包含在同一套 **43 個核心 skills** 與安裝流程中。它辨認階段、選擇並交接適用 skill，再讀回產物與下一步；具體研究由接收 skill 實施。新手不必先記技能名稱。先看[研究助理入門](docs/RESEARCH_ASSISTANT.zh-TW.md)。既有安裝需核對來源 commit；合併不會自動更新你電腦上的副本。
+**由研究助理帶路，從沒有題目到成文。** `research-assistant` 已隨 [PR #6](https://github.com/yhlai0911/research-os/pull/6) 合併到 `main`，包含在同一套 **44 個核心 skills** 與安裝流程中。它辨認階段、選擇並交接適用 skill，再讀回產物與下一步；具體研究由接收 skill 實施。新手不必先記技能名稱。先看[研究助理入門](docs/RESEARCH_ASSISTANT.zh-TW.md)。既有安裝需核對來源 commit；合併不會自動更新你電腦上的副本。
 
 **繁體中文** · [English](README.en.md) · [English quickstart](docs/QUICKSTART.en.md) · [繁體中文使用教學](docs/USAGE_GUIDE.zh-TW.md)
 
@@ -24,7 +28,13 @@ Research OS 是一套可組合的 Agent Skills，用來把一個主題、方向�
 
 **版本與安裝：**本文件說明 v2 六步主線、雙語操作與選用領域擴充。以下指令使用 `main`；安裝後請以 receipt 的 source commit 確認實際版本。既有 v1.1 使用者請先閱讀 [升級指南](docs/MIGRATION-v2.md)。
 
-**43 個核心技能、4 個選用領域、15 種主題做法。** [學術研究與寫作指南](docs/ACADEMIC_FRAMEWORK.zh-TW.md)說明如何裝入金融社科、教育心理、資訊工程或人文歷史模組。專案可指定主領域與輔助領域，沿用到發想、立題、搜尋、資料建立、計畫書、論文章節及驗收。另見[檢索、驗收與獨立審稿實例](docs/EVIDENCE_REVIEW.zh-TW.md)。
+**44 個核心技能與五個可安裝的領域應用。** 核心負責建案、保存原始需求、調度技能、傳遞證據與獨立審查。財金與社會科學、教育心理、資訊工程、人文歷史提供學門判準，計量經濟可與不同學門一起使用。詳見[應用開發與分享](docs/APPLICATIONS.zh-TW.md)、[學術研究與寫作指南](docs/ACADEMIC_FRAMEWORK.zh-TW.md)及[檢索與獨立審稿實例](docs/EVIDENCE_REVIEW.zh-TW.md)。
+
+**建立自己的領域應用。** 對 AI 說「我想把我的研究方法整理成領域應用」，由 [research-knowledge-creator](skills/primitives/research-knowledge-creator/SKILL.md) 逐次確認適用範圍、反例、可靠來源、驗收與使用權。將方法、報表、文獻與工具放在獨立的版本目錄。通過檢查後可封裝，其他人可解包、試裝與驗證。使用者自行決定是否公開。
+
+例如「台灣指數期貨 ACD 模型」會同時載入財金的衍生品指引和計量經濟的持續期間指引。若只指定模型和期刊，市場、變數和抽樣頻率仍待文獻調查、資料驗證與研究者選擇。
+
+若有自寫講義、文獻、欄位表或審查意見，請 creator 先整理來源與用途，再補問缺口、製作應用包。參閱[核心與應用分工](docs/KNOWLEDGE_DESIGN.zh-TW.md)、[共通規格 v1](docs/APPLICATION_API.zh-TW.md)及[素材到成品的步驟](skills/primitives/research-knowledge-creator/references/studio.md)。
 
 ## 語言與說明
 
@@ -61,7 +71,7 @@ Research OS 是一套可組合的 Agent Skills，用來把一個主題、方向�
 
 `/research-3-falsify` 刻意排在拆任務之前。理由跟 TDD 先寫失敗測試一樣：先講定什麼結果會殺死這個設計，才不會把成本投進一個無法被推翻的主張。事後才調閾值不算數。
 
-**不需要背完全部技能。** 每篇研究只使用適用技能，不強迫跑齊 43 項。 另外 26 個 model-invoked primitives（文獻地圖、gap 稽核、識別設計、資料可行性、引用查核……）由 Agent 依當下瓶頸自動取用，不需要你記、也不需要你叫。
+**不需要背完全部技能。** 每篇研究只使用適用技能，不強迫跑齊 44 項。 另外 27 個 model-invoked primitives（文獻地圖、gap 稽核、識別設計、資料可行性、引用查核……）由 Agent 依當下瓶頸自動取用，不需要你記、也不需要你叫。
 
 新手只要說「我想寫論文，但完全沒有題目」。助理先弄清楚用途、程度、興趣和限制，再交給各技能查找文獻、檢驗缺口及試取資料。另一位評閱者檢查各方案後，才由你選題或決定重找。`research-1-grill` 接著協助界定問題。重要研究決策由你確認，單純翻譯或潤稿不啟動這套流程。
 
@@ -73,9 +83,9 @@ Research OS 是一套可組合的 Agent Skills，用來把一個主題、方向�
 
 參考[分工與驗收實例](docs/WORKPACKAGE_GUIDE.zh-TW.md)，包含單人自檢、多人複核、平行工作與舊回執的處理方式。
 
-## 安裝到 Codex（完整 43 skills）
+## 安裝到 Codex（完整 44 skills）
 
-Research OS 是一套 **43 個 skills 的集合**，不是一個可由 repository 根網址當成單一 skill 安裝的 skill。不要對 `https://github.com/yhlai0911/research-os` 直接使用 Codex 的單一 skill GitHub 安裝器；它需要每個 skill 的內部路徑，也不具備本專案的整批 preflight 與 receipt。這條 Codex 安裝流程不需要 `.claude-plugin/plugin.json`。
+Research OS 是一套 **44 個 skills 的集合**，不是一個可由 repository 根網址當成單一 skill 安裝的 skill。不要對 `https://github.com/yhlai0911/research-os` 直接使用 Codex 的單一 skill GitHub 安裝器；它需要每個 skill 的內部路徑，也不具備本專案的整批 preflight 與 receipt。這條 Codex 安裝流程不需要 `.claude-plugin/plugin.json`。
 
 ### 直接交給 Codex 安裝
 
@@ -86,7 +96,7 @@ Research OS 是一套 **43 個 skills 的集合**，不是一個可由 repositor
 請使用 main 分支，並在安裝後回報實際 source commit。
 只安裝到已確認研究專案的 .agents/skills，所有 install/verify 命令
 使用同一 --target；未確認位置前不要寫入個人 skills 目錄。
-這是 43 個 skills 的集合，不是單一 skill。
+這是 44 個 skills 的集合，不是單一 skill。
 請 clone repository，使用 uv 執行：
 1. uv sync --locked
 2. uv run python scripts/install_skills.py --dry-run
@@ -95,7 +105,7 @@ Research OS 是一套 **43 個 skills 的集合**，不是一個可由 repositor
 不要使用單一 skill GitHub 安裝器處理 repository 根網址，
 也不要尋找或建立 .claude-plugin/plugin.json。
 最後讀回 .research-os-install.json，回報 source commit，
-並確認結果為 INSTALL OK: 43 skills。
+並確認結果為 INSTALL OK: 44 skills。
 ```
 
 ### 在終端機手動安裝
@@ -113,7 +123,7 @@ uv run python scripts/verify_install.py
 
 此安裝器省略 `--target` 時使用 `$CODEX_HOME/skills`，未設定則是 `~/.codex/skills`；這是安裝器的既有預設，不是所有新版宿主的通用 discovery 保證。Codex 官方目前說明的專案位置是 `.agents/skills`；個人位置也應依宿主版本選定並明確傳入 target。先查實際清單與來源，不靠複製同名技能猜測修復。[Codex 官方 skills 說明](https://developers.openai.com/codex/build-skills)
 
-安裝器會先完成 43 個目標的全批 preflight；任何同名 skill 內容不同時，整批停止、不覆寫，也不留下半套新安裝。複製模式會將來源 bucket 間的 Markdown 連結轉為扁平安裝的相對路徑，並在暫存的整套技能中逐一讀取共享依賴；symlink 模式保留來源路徑。成功後寫入 `.research-os-install.json`，`verify_install.py` 會核對 catalog、目錄、metadata、hash、receipt，以及每個本地 Markdown 依賴是否存在且可讀。已有舊副本不會自動覆寫，應先保留版本，再在乾淨目錄驗證更新。
+安裝器會先完成 44 個目標的全批 preflight；任何同名 skill 內容不同時，整批停止、不覆寫，也不留下半套新安裝。複製模式會將來源 bucket 間的 Markdown 連結轉為扁平安裝的相對路徑，並在暫存的整套技能中逐一讀取共享依賴；symlink 模式保留來源路徑。成功後寫入 `.research-os-install.json`，`verify_install.py` 會核對 catalog、目錄、metadata、hash、receipt，以及每個本地 Markdown 依賴是否存在且可讀。已有舊副本不會自動覆寫，應先保留版本，再在乾淨目錄驗證更新。
 
 `INSTALL OK` 只代表安裝檔案與依賴的靜態驗證通過，不等於宿主選單已列出、技能已載入、主線已執行或研究已完成。仍須在正確的專案範圍核對實際發現及呼叫結果；未列出的原因未經實測不得歸為單一因素。研究助理可以持續引導與協助授權內工作，但推薦主線並不代表主線已跑。新手實操示範的真實證據及畫面語言要求見 [`novice-demonstration.md`](skills/primitives/research-assistant/references/novice-demonstration.md)。
 
@@ -127,9 +137,9 @@ uv run python scripts/verify_install.py
 
 正式論文交付含可編輯 `.tex`／`.bib`、必要圖表、**同版來源真正 LaTeX 編譯的 PDF**、編譯與引用檢查、首次全頁視覺 QA 及重現來源包。HTML 或 Word 轉 PDF 不能取代 LaTeX。Git、uv 與 agent 宿主用於安裝；瀏覽器、統計套件、LaTeX 引擎、Biber 與中文字型則按實際任務提供，安裝 skills 不會一併供應或授權它們。詳見[閱讀頁、論文與工具需求](docs/DELIVERABLES.zh-TW.md)。
 
-## 安裝到 Claude Code（完整 43 skills）
+## 安裝到 Claude Code（完整 44 skills）
 
-Claude Code 官方支援個人 `~/.claude/skills/` 與專案 `.claude/skills/`。Research OS 會在安裝時從同一份 catalog 生成 Claude Code invocation adapter：17 個 user-only skills（16 個 orchestrators 加 1 個 meta skill）加上 `disable-model-invocation: true`，26 個 model-only skills 加上 `user-invocable: false`；repository 內的 canonical `SKILL.md` 不會被改寫。這是純 skills 安裝，不需要 plugin manifest。[Claude Code 官方 skills 文件](https://code.claude.com/docs/en/skills#where-skills-live)
+Claude Code 官方支援個人 `~/.claude/skills/` 與專案 `.claude/skills/`。Research OS 會在安裝時從同一份 catalog 生成 Claude Code invocation adapter：17 個 user-only skills（16 個 orchestrators 加 1 個 meta skill）加上 `disable-model-invocation: true`，27 個 model-only skills 加上 `user-invocable: false`；repository 內的 canonical `SKILL.md` 不會被改寫。這是純 skills 安裝，不需要 plugin manifest。[Claude Code 官方 skills 文件](https://code.claude.com/docs/en/skills#where-skills-live)
 
 ### 直接交給 Claude Code 安裝
 
@@ -138,7 +148,7 @@ Claude Code 官方支援個人 `~/.claude/skills/` 與專案 `.claude/skills/`�
 ```text
 請從 https://github.com/yhlai0911/research-os 安裝完整 Research OS。
 請使用 main 分支，並在安裝後回報實際 source commit。
-這是 43 個 skills 的集合，不是單一 skill。
+這是 44 個 skills 的集合，不是單一 skill。
 請 clone repository，使用 uv 執行：
 1. uv sync --locked
 2. uv run python scripts/install_skills.py --harness claude-code --dry-run
@@ -146,7 +156,7 @@ Claude Code 官方支援個人 `~/.claude/skills/` 與專案 `.claude/skills/`�
    uv run python scripts/install_skills.py --harness claude-code
 4. uv run python scripts/verify_install.py --harness claude-code
 最後讀回 ~/.claude/skills/.research-os-install.json，
-回報 source commit，並確認結果為 INSTALL OK: 43 skills。
+回報 source commit，並確認結果為 INSTALL OK: 44 skills。
 ```
 
 ### 在終端機安裝為個人 skills
@@ -183,7 +193,7 @@ Claude Code 官方安裝規格、standalone skills 與 Marketplace plugin 的差
 
 ### 選用金融與社會科學 profile
 
-先完成並驗證上述 43 個核心 skills，再視研究需求另外安裝：
+先完成並驗證上述 44 個核心 skills，再視研究需求另外安裝：
 
 ```bash
 uv run python scripts/install_skills.py --profile finance-social-science --dry-run
@@ -191,7 +201,7 @@ uv run python scripts/install_skills.py --profile finance-social-science
 uv run python scripts/verify_install.py --profile finance-social-science
 ```
 
-Claude Code 的三個指令都加上 `--harness claude-code`；若核心使用自訂 `--target`，profile 也必須指定同一目錄。這會加入獨立入口 `/research-finance-social-science`（Codex 使用 `$research-finance-social-science`），不改寫核心 catalog，也不改變核心的 43 個計數。profile 不會因題目提到金融或社會科學而自動啟用。用途、啟用與限制見 [profile 說明](profiles/finance-social-science/README.zh-TW.md)。
+使用 Claude Code 時，三個指令都加上 `--harness claude-code`。核心使用自訂 `--target` 時應用也要指定同一目錄。計量經濟請再以 `--profile econometrics` 執行三步。完整委託會依題意自動綁定相關的已驗證應用，缺件時先回報。單獨呼叫領域稽核仍由使用者決定。
 
 ### 維護者驗證 repository
 
@@ -243,7 +253,9 @@ uv run pytest
 | 不知道該用哪個 | `/research-help` | 診斷現況、推薦一個入口，然後停下 |
 
 <details>
-<summary>26 個 model-invoked primitives（你不需要記，Agent 會自己取用）</summary>
+<summary>27 個 model-invoked primitives（你不需要記，Agent 會自己取用）</summary>
+
+開發領域應用可使用 `research-knowledge-creator`。
 
 文獻與定位：`literature-landscape`、`gap-audit`、`evidence-research`、`contribution-design`、`journal-fit`
 
@@ -277,7 +289,7 @@ uv run pytest
 - model-invoked primitives：Agent 可依任務自動取用的研究紀律。
 - meta skill：維護 Research OS 本身的 skill engineering 規格。
 
-v2.0 共 43 個 catalogued skills：16 個 orchestrators、26 個 primitives、1 個 meta skill。
+v2.0 共 44 個 catalogued skills：16 個 orchestrators、27 個 primitives、1 個 meta skill。
 
 完整清單由 [`skills/catalog.yaml`](skills/catalog.yaml) 單點管理，並自動生成 [`docs/SKILL_CATALOG.md`](docs/SKILL_CATALOG.md)。架構、invocation 與品質標準見 [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) 與 [`docs/QUALITY_GATES.md`](docs/QUALITY_GATES.md)。
 

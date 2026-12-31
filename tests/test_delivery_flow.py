@@ -7,6 +7,7 @@ import pytest
 
 from test_admission import evidence, row
 from test_chapter_cycle import draft as write_thesis
+from test_commission import specialist
 from test_continuity import BASE, call, d  # noqa: F401
 from test_guided_recovery import study  # noqa: F401
 from test_package_precheck import row as index_row, write
@@ -151,6 +152,9 @@ def test_guidance_reaches_evidence_and_rendered_paper(call, study, tmp_path, acc
     call("finish", task=writer["seq"], actor="author", files=files)
     axes_path = args["records"][0]
     save(axes_path, dict(json.loads(axes_path.read_text()), target_sha256=digest(source)))
+    with pytest.raises(ValueError, match="fresh"):
+        call("advance", "", actor="author")
+    expert, opinion = specialist(tmp_path, call)
     read = call("advance", "", actor="reader")
     assert read["checking"] == writer["seq"]
     h = digest(args["pdf"])
@@ -167,10 +171,13 @@ def test_guidance_reaches_evidence_and_rendered_paper(call, study, tmp_path, acc
     step = same_step(call, tmp_path)
     if accepted:
         binding = call("checkpoint")["checkpoint"]["binding"]
-        assert set(binding["readers"]) == {audit["seq"], read["seq"]}
-        assert set(binding["evidence"].values()) == {h, digest(report), digest(refs)}
+        assert set(binding["readers"]) == {audit["seq"], read["seq"], expert["seq"]}
+        assert set(binding["evidence"].values()) == {h, digest(report), digest(refs), digest(opinion)}
         note = tmp_path/"read.md"
         note.write_text("limited discussion\n"+"\n".join(binding["evidence"].values()))
+        with pytest.raises(ValueError, match="specialist verdict"):
+            call("readback", "qualified", actor="author", task=writer["seq"], files=[note])
+        note.write_text("professional=pass\n"+note.read_text())
         call("readback", "qualified", actor="author", task=writer["seq"], files=[note])
         assert same_step(call, tmp_path)["required"] == "readback-recorded"
         assert call("checkpoint")["checkpoint"]["readback"] == "current"
@@ -196,6 +203,8 @@ def test_no_empirical_results_for_prospective_work(call, study, tmp_path, goal):
     assert t["need"] == goal
     (tmp_path/"plan.md").write_text("prospective")
     call("finish", task=t["seq"], files=["plan.md"])
+    assert same_step(call, tmp_path)["required"] == "discipline-review"
+    expert, opinion = specialist(tmp_path, call, verdict="reject")
     assert same_step(call, tmp_path)["required"] == "proposal-review"
     job = call("advance", "")
     target = tmp_path/job["target"]
@@ -212,7 +221,9 @@ def test_no_empirical_results_for_prospective_work(call, study, tmp_path, goal):
     note.write_text("reviewed an earlier draft")
     with pytest.raises(ValueError, match="hashes"):
         call("readback", "prospective", task=t["seq"], files=[note.name])
-    note.write_text("no observed outcomes\n"+"\n".join(checkpoint["binding"]["evidence"].values()))
+    assert checkpoint["professional"]["recommendation"] == "reject"
+    note.write_text("professional=reject " + " ".join(checkpoint["professional"]["issues"]) +
+                    "\nno observed outcomes\n"+"\n".join(checkpoint["binding"]["evidence"].values()))
     with pytest.raises(ValueError, match="actual limits"):
         call("readback", "...", task=t["seq"], files=[note.name])
     with pytest.raises(ValueError, match="current writer"):
@@ -261,8 +272,10 @@ def test_resolve_field_and_handoff(call, tmp_path):
     assert same_step(call, tmp_path)["required"] == "field"
     assert call("open", "查文獻")["required"] == "field"
     call("field", "學生決定以教育為主", modules=["education-psychology"])
+    assert same_step(call, tmp_path)["required"] == "field"
+    call("field", "學生決定以教育為主，金融為輔", modules=["education-psychology", "finance-social-science"])
     t = call("advance", "")
-    assert t["field_context"]["modules"] == ["education-psychology"]
+    assert t["field_context"]["modules"] == ["education-psychology", "finance-social-science"]
     assert same_step(call, tmp_path)["pending"] == [t["seq"]]
 
 
@@ -294,6 +307,8 @@ def test_briefing_forgets_retired_choices_and_old_projects(call, study, tmp_path
     revised = call("briefing")["briefing"]
     assert revised["choice"] is None and "comparison" not in revised
     assert revised["revisit"]["stage"] == "screen"
-    call("intake", "master different question")
+    with pytest.raises(ValueError, match="original request"):
+        call("intake", "master different question")
+    call("intake", "master", deliverable="paper")
     new = call("briefing")["briefing"]
-    assert new["sources"] == {} and not new["conversation"] and not new["modules"]
+    assert new["sources"] == {} and not new["conversation"] and new["modules"] == current["modules"]

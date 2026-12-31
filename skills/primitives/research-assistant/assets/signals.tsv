@@ -1,4 +1,5 @@
 skill	need	trigger	input	return	exclude	selection
+research-knowledge-creator	knowledge	create or share a field or method application	app scope and intended use	validated application and tests	conduct research	model
 research-assistant	guide	coordinate a new or continuing mission	request	bounded next action	standalone proofreading	model
 research-setup	setup	prepare an authorized local project	local scope	verified workspace	read-only advice	user
 research-workspace-contract	contract	resolve project state and canonical paths	project	validated registry	unrelated folder	model
@@ -43,6 +44,7 @@ synthesize-research-brief	synthesize	consolidate the one canonical research cont
 theory-builder	mechanism	distinguish rival explanations by predictions	phenomenon	mechanism and failure case	post hoc story	model
 writing-research-skills	maintain	maintain research skill behavior	developer task	forward tests	ordinary research request	user
 research-finance-social-science	finance	audit finance or social inference	field choice	timing and rival checks	automatic domain execution	user
+research-econometrics	econometrics	audit econometric specification	method choice	identification and inference checks	automatic domain execution	user
 research-education-psychology	education	audit education or psychological evidence	field choice	instrument and sampling checks	automatic domain execution	user
 research-computing-engineering	computing	audit a computational comparison	field choice	fair benchmark checks	automatic domain execution	user
 research-humanities-history	history	audit historical or textual reasoning	field choice	source and interpretation checks	automatic domain execution	user

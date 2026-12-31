@@ -5,7 +5,10 @@ description: Initialize a project with the durable Research OS workspace contrac
 
 # Research Setup
 
-> **One-time setup, not a mainline step.** Open the first response by saying so: this establishes `.research/`, and the mainline then starts at `research-1-grill`.
+Explain that this establishes the local `.research/` workspace once. For a
+guided commission return the successful --check JSON to the assistant for
+intake and literature-first admission. Reserve research-1-grill for the
+selected question.
 
 Run `$research-workspace-contract` for the current project with this explicit objective:
 

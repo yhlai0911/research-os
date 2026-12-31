@@ -10,6 +10,15 @@ Identify exclusions and what remains unchecked. For partial coverage design
 a stress test around influential records or missing texts and report which
 inference would change. Keep blocked routes visible for repair.
 
+For named methods, read the pinned reference and variants from the
+[method-led survey](../literature-landscape/references/model-survey.md).
+Attach the [method checks](assets/model-route.json) to each access route
+and validate them using the survey checker with --access. Distinguish
+unavailable evidence for the original construct from a usable alternative
+for a different question. Preserve the original route and show the learner
+precisely what changes before a switch. Recheck these requirements when
+the sample, instrument, time unit, population or evidence source changes.
+
 Before estimation, whenever sampling and value repairs may coincide, require
 a frozen bridge. Preserve raw, raw restricted to matched keys, and repaired
 on exactly those keys. Record calendar, field mapping, vintage, correction

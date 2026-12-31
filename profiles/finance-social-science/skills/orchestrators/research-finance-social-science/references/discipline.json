@@ -11,6 +11,14 @@
     "citation": "Finance author-date draft. Verify the target journal bibliography and submission stage separately."
   },
   "tracks": {
+    "derivatives": {
+      "question": "Which feature of the instrument, trading session or participant setting distinguishes the proposed economic explanation?",
+      "terms": "futures, options, trading sessions, market microstructure, order flow, expiry, rollover, settlement",
+      "method": "Reconcile product, maturity, session, trading date and event definition against exchange specifications and provider documentation. Preserve listing changes and clock rules.",
+      "writing": "Report contract and session coverage, event filters and economic interpretation before estimates. Separate measurement, predictability and implementation.",
+      "countercheck": "Reconstruct a transition across sessions, expiry or contract selection. Test an alternate market convention and a competing microstructure mechanism.",
+      "return_if": "A changed contract, unavailable quote or different session carries the key result."
+    },
     "time-series": {
       "countercheck": "Compare nested forecasts with identical histories. Check calendar gaps, clocks, lag stability, break contrasts, dependence and multiplicity. For Granger claims test the source lag block conditional on own history and stated controls. Require out-of-time evidence for forecast usefulness.",
       "return_if": "Timing leakage, nonstationary misspecification or comparing separate p-values carries the conclusion.",

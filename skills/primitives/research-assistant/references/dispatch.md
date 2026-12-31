@@ -1,13 +1,23 @@
 # Dispatch and recovery
 
+For a new full commission read [project through review](lifecycle.md) first.
+Use start on a confirmed empty project and advance to recover a failed setup.
+Use trace for local assignments. From lifecycle 3 onward bind the learner and screened
+options to the question even if an older example below omits them.
+
 Apply [admission](admission.md) for new unsettled directions. A guide load
 alone is not intake. After recording purpose and direction use intake with
 level and source. Do not call open for scope until review and selection.
-For a change to the research question re-enter intake before design work.
+For a change within the commission reopen the evidence and choice before design.
+For a different commission open a separate project. A lifecycle 4 intake
+after start takes the level alone plus fixed --method and --require excerpts.
+On a full commission missing applications block work. Install from the same
+trusted source and use field to refresh. Check again after a choice adds a
+previously unmentioned method. See [field recovery](field-fit.md).
 For an explicitly user-directed exception document the risk via remember
 and keep any unreviewed exploration outside the reviewed chain.
 
-Use [dispatch.py](../scripts/dispatch.py) with Python 3.11+. Start with
+Use [dispatch.py](../scripts/dispatch.py) with Python 3.11+. For a single bounded request use
 `preview "actual words"`. The resolver is bilingual and deliberately bounded.
 Exclude unrelated work. On ambiguity, resolve from context or ask one
 consequential question. Unknown or negative cues grant nothing. For multiple
@@ -23,13 +33,26 @@ status at every restart and before delegating. Re-read canonical context,
 claims, decisions and files. Reconcile conflicts before relying on history.
 
 Use checkpoint for the task state and evidence to read back. Use briefing
-for a short recovery view. The same briefing accompanies
-guided open, advance and resume. It is rebuilt from current receipts.
+for a short recovery view. Open, advance and resume rebuild the assignment
+briefing from current receipts.
 Read the cited tasks and conversation events for exact answers and changes.
 Never treat the compact reminder as evidence or copy it into a second plan.
 Read applicable_checks on the returned skill. These are conditional prompts
 to run real tools. Record the report or reason for non-applicability in the
 returned work. Follow [operation records](operations.md) for readback.
+
+For lifecycle 4 discipline, manuscript and citation readings, invite a fresh
+context with its own unused --actor. At these handoffs status, briefing,
+checkpoint and open "continue" give a new actor a limited view. The assigned
+reader keeps that view while pending, including on resume. Look for
+`briefing.view` equal to `independent-review`. Use the original commission,
+confirmed question, assigned files and evidence. Do not load history, trace,
+team summaries or unrelated reviews before forming an independent judgement.
+On recheck use the same role's previous files and obtain the frozen delta and
+response from the coordinator. Report any missing evidence or prior exposure.
+This reduces accidental disclosure only. The journal and project files remain
+accessible. The coordinator uses their established ID for full recovery.
+For the editor use the separate [precommitment](../../research-review/references/editor.md).
 
 - On intake add --deliverable paper, plan or proposal for full work. Use
   [guided delivery](guided-delivery.md) for the complete sequence including

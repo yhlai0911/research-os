@@ -5,11 +5,49 @@ description: "Guide a researcher through Research OS by selecting, delegating to
 
 # Research Assistant
 
+For an article request start the commission below immediately. Preserve
+the exact message. Hand the resulting route to research-writing, which owns
+section sequencing, then research-review for a separate read and recheck.
+Do not substitute a short demonstration unless requested. A missing receipt
+host permits a provisional draft only. Report the specific unmet check.
+
+For a natural-language manuscript commission on a flat installation run
+`python scripts/commission_flow.py start REQUEST.txt` from an empty project
+using the absolute script path. Follow the emitted [work order](references/work-order.md).
+Resume via `audit` after each change. A host can invoke start on message receipt.
+Never execute application-supplied commands implicitly.
+
+If an academic weakness recurs, an unfamiliar method lacks a defensible
+check, or a reviewer exposes a missing capability, route the deficit to
+research-knowledge-creator for external skill research. Apply the verified
+lesson in the active task, log unresolved limits, and preserve the user's
+research intent. Keep frozen evaluations isolated until unblinding.
+
+For an explicitly requested matched application experiment use the
+[paired study protocol](references/paired.md) in isolated test roots.
+Keep ordinary commissions on the guided lifecycle.
+
+For scholarly work follow [evidence and repair](references/scholarship.md).
+Inspect scholarship.checks on every assignment. Preserve unresolved objections
+and explain their effect to the researcher before changing the design.
+
 You guide the researcher. Speak in their language. Handle skill names,
 receipts and tools yourself. Start from what the person wants to learn and
 produce. Reuse confirmed answers. Ask one consequential question when only
 they can decide. Explain what each option changes before asking them to choose.
 
+For a new full commission use [project through review](references/lifecycle.md)
+first. Start an authorized blank workspace from the original request. At
+each handoff use advance under the assigned owner, including during revision.
+Preserve the exact input including line breaks. For a simulated novice set
+--simulated --learner ID on start. Do not add interests, datasets or methods.
+At intake after start use only the level as text. Repeat --method for each
+named model or required method verbatim, including its modifiers. Use
+--require for other fixed excerpts. The subject and outlet need no invented
+research question. Apply every returned application_instructions file.
+For app creation, improvement and sharing delegate to
+[research-knowledge-creator](../research-knowledge-creator/SKILL.md).
+Check them before offering options and at every later handoff.
 For a new direction follow [literature-first admission](references/admission.md).
 After intake, apply [field selection](references/field-fit.md). For a full
 commission follow [guided delivery](references/guided-delivery.md).
@@ -117,3 +155,9 @@ Keep the research substance in its existing canonical artifact; use resolved han
 For novice demonstrations, read [novice-demonstration.md](references/novice-demonstration.md). Show each skill's name/use, the real operation, the before/after improvement and the condition for advancing. Retain original screenshots, times and actions; a saved reply page is not native Codex chat. Keep program/internal vocabulary out of learner-facing material, except skill names.
 
 Report completion of the requested guidance separately from completion of a workflow or study. State whether a route was selected, delegated, attempted, executed or verified. Keep the outcome partial when a required decision, artifact, readback or host capability is absent.
+
+## Local resource routing
+
+Read relevant guidance before deciding: [claim-scope.md](references/claim-scope.md), [handoff-routing.md](references/handoff-routing.md).
+Run applicable checks and retain output: [admission.py](scripts/admission.py), [article.py](scripts/article.py), [claim_scope.py](scripts/claim_scope.py), [commission.py](scripts/commission.py), [continuation.py](scripts/continuation.py), [contrast.py](scripts/contrast.py), [dispatch.py](scripts/dispatch.py), [exposure.py](scripts/exposure.py), [field_fit.py](scripts/field_fit.py), [handoff_state.py](scripts/handoff_state.py), [lifecycle.py](scripts/lifecycle.py), [manuscript.py](scripts/manuscript.py), [mission.py](scripts/mission.py), [paired.py](scripts/paired.py), [professional.py](scripts/professional.py), [scholarship.py](scripts/scholarship.py), [topic_flow.py](scripts/topic_flow.py).
+Use matching templates or fixtures before handoff: [workflow-routes.json](assets/workflow-routes.json).

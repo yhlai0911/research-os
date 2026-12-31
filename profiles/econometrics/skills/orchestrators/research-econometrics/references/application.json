@@ -1,0 +1,56 @@
+{
+  "api": 1,
+  "id": "econometrics",
+  "kind": "method",
+  "version": "0.1.0",
+  "requires_core": "2.0.0",
+  "requires_skills": [
+    "research-assistant",
+    "research-workspace-contract",
+    "literature-landscape",
+    "methodology-designer",
+    "identification-design",
+    "research-review"
+  ],
+  "cues": [
+    "ECM-VAR",
+    "VECM",
+    "誤差修正",
+    "計量經濟",
+    "經濟計量",
+    "計量模型",
+    "計量分析",
+    "econometrics",
+    "econometric",
+    "GARCH",
+    "ARCH model",
+    "ARIMA",
+    "Granger causality",
+    "Granger 因果",
+    "Granger因果",
+    "panel regression",
+    "面板迴歸",
+    "向量自我迴歸",
+    "vector autoregression",
+    "instrumental variables",
+    "工具變數法",
+    "差異中的差異",
+    "difference-in-differences"
+  ],
+  "sources": [
+    {
+      "name": "RePEc IDEAS",
+      "url": "https://ideas.repec.org/",
+      "use": "Trace model definitions through working papers, journal versions and corrections. Read equations in the version actually cited."
+    },
+    {
+      "name": "arXiv Economics",
+      "url": "https://arxiv.org/archive/econ",
+      "use": "Find current derivations and counterexamples. Report preprint version, status and limits separately from journal evidence."
+    }
+  ],
+  "conventions": [
+    "Define the object, clock, information set, supports, conditioning variables and estimand before choosing an estimator.",
+    "Check identification, initialization, moments and inference assumptions. Show coefficient uncertainty, diagnostics, credible rivals and a result that would change the claim."
+  ]
+}

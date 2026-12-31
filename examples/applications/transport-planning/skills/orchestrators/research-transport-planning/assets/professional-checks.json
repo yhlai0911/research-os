@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "criteria": [
+    {
+      "id": "TRANSIT-001",
+      "stages": ["idea", "topic", "literature", "data", "design", "analysis", "writing", "review"],
+      "requirement": "Separate timetable reachability from actual operation and identify the service-day boundary.",
+      "retest": "Replay a late connection using the archived service calendar, exceptions and minimum transfer time."
+    }
+  ],
+  "specialists": []
+}

@@ -5,7 +5,63 @@ description: "Map a literature into theories, mechanisms, methods, data, finding
 
 # Literature Landscape
 
+Resolve identifiers with Crossref, inspect the publisher version and seek
+authorized repository or working versions via OpenAlex, institutional archives
+and field indexes. Match authors, sample, equations and version dates before
+borrowing details. Record query, access outcome, page/table and next route.
+Synthesize by competing predictions, explain disagreement using measurement,
+design and scope, and record a result that would reverse each synthesis.
+Treat abstracts as discovery evidence only. Never upgrade missing detail to absence.
+
+Before writing a synthesis, align each study's unit, comparison, outcome
+definition, horizon, design and uncertainty. Separate incomparable questions
+and repeated estimates from one sample. Explain disagreement by changing
+one assumption at a time. Never infer consensus by tallying significant
+results. State what observation would distinguish explanations and why the
+current study can supply it. For interpretive work compare source selection,
+historical position and competing readings instead of forcing effect sizes.
+
+Organize by competing explanations, not author lists. Follow citations,
+alternate terms and working versions. Compare variables, timing, sample,
+identification and conclusions side by side. Explain apparent conflicts
+through design differences. Log searches, rejected matches and unresolved
+access. Metadata cannot establish findings. Record DOI and exact version.
+
+Brokered paired survey requires synthesis.json (see gap-audit). In studies
+map each distinct work ID to file (frozen top-level txt or json filename),
+quote (exact source substring of 8+ characters), access (full, abstract or
+metadata), version (unique bibliographic identity), design, result, limit.
+Use at least two substantive works to make a comparison. Continue until
+the nearest objection and strongest rival are represented or flag blockage.
+
+For journal and thesis work, log exact queries, dates, rejected near matches
+and retrieval failures. Search by mechanism, outcome, local vocabulary and
+opposing finding. Follow references backward and citations forward. For the
+closest work reconstruct unit, design, comparison and inference from a located
+passage and exhibit. Seek public working versions, comparing author, title,
+sample and revisions. Separate abstract-only support. Write which decision
+changed, what would reverse it and what remains unknown. Return unsupported
+novelty claims to the survey owner even when the bibliography is long.
+
+Build a claim-level comparison before recommending a topic. Trace the defining
+work and corrections, the closest empirical implementation, opposing evidence
+and a credible rival. For each, identify the exact passage, unit, assumption,
+result, limitation and what decision it changes here. Distinguish author
+evidence from your inference. Document unavailable originals and remaining
+search routes. A missing paper is not a gap. State the strongest existing
+answer, then a discriminating observation that could overturn the proposed
+increment. Reject a gap supported solely by geography, date or a new tool.
+
 Before topic offers complete the landscape in [admission](../research-assistant/references/admission.md). Revisit the chosen question in a second pass.
+
+When the request names a method or model, start with its definition and
+research traditions before narrowing the application. Follow the
+[method-led survey](references/model-survey.md) on both passes. Submit
+the [model record](assets/model-survey.json) alongside the admission
+receipt. Run [model_survey.py](scripts/model_survey.py) against the
+original request and actual editions. Carry differences in constructs,
+units, assumptions, competing explanations and unresolved sources through
+the data check, learner choice, design, analysis and independent review.
 
 At the first survey and focused return, pin the exact propositions that
 could change the question, design or argument. Follow the [edition trail](references/editions.md)
@@ -101,3 +157,8 @@ Begin with `Status: complete|partial|blocked`, `Updated`, and scope. Include the
 - Reach practical saturation: one additional backward/forward citation pass and one reformulated query add no new material stream, mechanism, method, or dispute.
 - Re-read the landscape and verify every evidence claim ID against the resolved claims registry.
 - Set artifact status `complete` only after all preceding criteria pass.
+
+## Local resource routing
+
+Run applicable checks and retain output: [check_trace.py](scripts/check_trace.py).
+Use matching templates or fixtures before handoff: [editions.csv](assets/editions.csv), [reading-trace.json](assets/reading-trace.json).

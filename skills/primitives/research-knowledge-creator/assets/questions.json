@@ -1,0 +1,54 @@
+[
+  {
+    "field": "scope",
+    "stage": "purpose",
+    "ask": "Who should this help, in which field, and what should they be able to do?"
+  },
+  {
+    "field": "kind",
+    "stage": "purpose",
+    "ask": "Which primary capability should this provide? Choose a field, method, knowledge base, data workflow, writing guide or independent review rubric.",
+    "choices": ["domain", "method", "knowledge", "data", "writing", "review"]
+  },
+  {
+    "field": "include",
+    "stage": "boundary",
+    "ask": "What might a researcher actually say when they need this expertise?"
+  },
+  {
+    "field": "exclude",
+    "stage": "boundary",
+    "ask": "What similar request should stay outside its scope?"
+  },
+  {
+    "field": "source",
+    "stage": "evidence",
+    "ask": "Which authoritative guide, standard or original study should we follow? I can find public candidates for you."
+  },
+  {
+    "field": "convention",
+    "stage": "evidence",
+    "ask": "What should the researcher explain or report to satisfy that standard?"
+  },
+  {
+    "field": "stop",
+    "stage": "review",
+    "ask": "What concrete error would make a specialist return the work for revision?"
+  },
+  {
+    "field": "retest",
+    "stage": "review",
+    "ask": "After revision, what check would show whether that problem is fixed?"
+  },
+  {
+    "field": "rights",
+    "stage": "use",
+    "ask": "Which materials may I use? Can we prepare them for redistribution, keep them for authorized private use only, or are permissions still unclear?",
+    "choices": ["share", "private", "unknown"]
+  },
+  {
+    "field": "terms",
+    "stage": "use",
+    "ask": "What license, credit and reuse conditions may accompany this package?"
+  }
+]

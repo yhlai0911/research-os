@@ -3,10 +3,15 @@ import argparse
 import csv
 import json
 import re
+import runpy
 import unicodedata
 from datetime import date
 from pathlib import Path
 from urllib.parse import quote_plus, urlsplit
+
+# Also called through runpy by the installed assistant. Never resolve a helper
+# from a research project's working directory.
+_trace = runpy.run_path(str(Path(__file__).resolve().with_name("check_trace.py")))
 
 FIELDS = "family edition kind url access relation evidence locator claim caveat".split()
 FRONT_MATTER = re.compile(
@@ -174,8 +179,7 @@ def inspect_claims(rows, record, previous=None, *, root=None):
         if "extract" in reading:
             if root is None or part in ("blocked", "metadata"):
                 raise ValueError(f"{key}: need an inspected text and local record")
-            from check_trace import check_extract
-            check_extract(root, reading["extract"])
+            _trace["check_extract"](root, reading["extract"])
             extracts.append(key)
         cited = need.get("cited")
         if record["mode"] == "audit" and not cited:
@@ -246,10 +250,8 @@ if __name__ == "__main__":
                     raise ValueError("expected " + ",".join(FIELDS))
                 rows = list(reader)
             if a.claims:
-                from check_trace import distinct
-
                 def load(path):
-                    return json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=distinct)
+                    return json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=_trace["distinct"])
 
                 report = inspect_claims(rows, load(a.claims), load(a.previous) if a.previous else None,
                                         root=a.claims.resolve().parent)

@@ -1,7 +1,6 @@
 """Bind field conventions to a confirmed direction. Never install or execute a domain audit."""
 import hashlib
 import json
-import re
 import runpy
 import shlex
 import sys
@@ -17,22 +16,6 @@ if _entry.name == "dispatch.py" and _entry.is_file() and (
         _entry.with_name("field_fit.py").resolve() == Path(__file__).resolve()):
     SKILLS = _entry.parents[2]
 
-# Conservative topic cues. In particular, AI as a calendar marker, writing a
-# thesis, and the word "student" alone don't choose a discipline or method.
-CUES = {
-    "finance-social-science": r"財金|金融|證券|[臺台]股|股市|股票|股價|類股|資產定價|債券|社會科學|經濟學|"
-                              r"\b(financ(e|ial)|stocks?|equities|asset pricing|sector rotation|"
-                              r"social science|economics|taiex|twse)\b",
-    "education-psychology": r"教育|心理學|心理健康|學生缺課|課堂|教學|學習成效|心理計量|"
-                            r"\b(education(al)?|classroom|psycholog(y|ical)|psychometrics?|"
-                            r"student (attendance|absence|absenteeism)|student learning)\b",
-    "computing-engineering": r"資訊工程|軟體工程|電機工程|計算機科學|機器學習|深度學習|演算法|"
-                             r"\b(computer science|machine learning|deep learning|engineering|"
-                             r"algorithms?|software systems?)\b",
-    "humanities-history": r"文學史|歷史學|歷史文獻|史料|史學|檔案史|口述歷史|文本細讀|人文學|"
-                          r"\b(humanities|historiography|oral history|historical archives?|"
-                          r"literary (history|analysis)|close reading)\b",
-}
 STAGES = {
     "literature": "survey gap fact",
     "data": "data rights pilot",
@@ -61,6 +44,49 @@ def _folder(name):
 def _composer():
     path = SKILLS / "research-workspace-contract/scripts/compose_study.py"
     return runpy.run_path(str(path))
+
+
+def _applications():
+    return runpy.run_path(str(SKILLS / "research-workspace-contract/scripts/application_contract.py"))
+
+
+def missing_for(field, text):
+    """Detect new method needs when the selected design narrows an initial direction."""
+    if not text or not field or not field.get("strict"):
+        return []
+    api = _applications()
+    apps = api["registry"](SKILLS, _source())["applications"]
+    bound = set(field.get("application_sha256", {}))
+    return [name for name, spec in apps.items()
+            if spec["kind"] != "domain" and name not in bound and api["matches"](text, spec["cues"])]
+
+
+def requirements(field, need=None, text=""):
+    """Resolve only verified apps. A later topic can activate additional specialists."""
+    if not field or field.get("status") == "core" or not field.get("strict"):
+        return {}
+    if field["status"] != "active":
+        raise ValueError("resolve required applications before transferring work")
+    api = _applications()
+    stage = STAGE.get(need, need if need in STAGES else "idea") if need else None
+    def subset(rows):
+        return [r for r in rows if not stage or stage in r["stages"]]
+    result = {}
+    for choice in field["modules"]:
+        name = choice.partition(":")[0]
+        if not api["name_ok"](name):
+            raise ValueError("invalid application name")
+        app = api["verified_app"](SKILLS, name, _folder(name), _source())
+        if app["sha256"] != field["application_sha256"][name]:
+            raise ValueError(f"application changed: {name}")
+        app["criteria"] = subset(app["criteria"])
+        active = field["specialists"][name]
+        app["specialists"] = [
+            dict(item, criteria=subset(item["criteria"])) for item in app["specialists"]
+            if item["id"] in active or api["matches"](text, item["cues"])
+        ]
+        result[name] = app
+    return result
 
 
 def _saved(root):
@@ -99,8 +125,12 @@ def _install(names):
             or mode not in ("copy", "symlink") or Path(managed["target"]).resolve() != SKILLS.resolve()):
         raise ValueError("請核對安裝收據、目標與模式")
     commands = {}
+    api = _applications()
+    bundled = api["read"](api["INDEX"])["applications"]
     for name in names:
         common = ["--target", str(SKILLS), "--harness", harness, "--profile", name]
+        if name not in bundled:
+            common.extend(["--app-dir", "/absolute/path/to/" + name])
         install = ["uv", "run", "python", "scripts/install_skills.py", *common, "--mode", mode]
         commands[name] = dict(dry_run=shlex.join([*install, "--dry-run"]),
                               install=shlex.join(install),
@@ -124,15 +154,23 @@ def _compose(field, need=None):
     return result
 
 
-def bind(root, text, modules=None, destination=None):
+def bind(root, text, modules=None, destination=None, *, strict=False):
     """Pin explicit choices, the project selection, or one unambiguous confirmed field."""
     folded = unicodedata.normalize("NFKC", text).casefold()
-    cues = [name for name, pattern in CUES.items() if re.search(pattern, folded)]
     level = folded.split(maxsplit=1)[0] if folded.strip() else ""
     destination = destination or {"proposal": "proposal", "other": None}.get(level, "paper")
     field = dict(status="core", reason="generic", destination=destination,
-                 modules=[], module_sha256={}, suggestions=cues, prompt="依通用學術流程進行。")
+                 modules=[], module_sha256={}, suggestions=[], prompt="依通用學術流程進行。")
     try:
+        api = _applications()
+        index = api["registry"](SKILLS, _source())["applications"]
+        cues = [name for name, spec in index.items() if api["matches"](folded, spec["cues"])]
+        domains = [name for name in cues if index[name]["kind"] == "domain"]
+        extensions = [name for name in cues if index[name]["kind"] != "domain"]
+        cues = domains + extensions
+        field["suggestions"] = cues
+        if strict:
+            field.update(strict=True, application_sha256={}, specialists={})
         saved = _saved(root)
         field["saved"] = saved
         if modules:
@@ -141,31 +179,47 @@ def bind(root, text, modules=None, destination=None):
             choice, reason = saved, "context"
             if saved != ["none"] and cues and not set(cues).intersection(m.split(":")[0] for m in saved):
                 return dict(field, status="conflict", reason="direction",
-                            prompt="新方向與原專案領域不同。請確認沿用、切換領域或改用通用流程。")
-        elif len(cues) > 1:
+                            prompt="新方向與原專案領域不同。請確認專案及所需領域。")
+        elif len(domains if strict else cues) > 1:
             return dict(field, status="ambiguous", reason="multiple",
-                        prompt="涉及多個領域。請確認主要學門，其他可列輔助，也可只用通用流程。")
+                        prompt="涉及多個領域。請確認主次順序，列出各領域。")
         elif cues:
             choice, reason = cues, "direction"
         else:
             return field
         field["reason"] = reason
+        if strict and choice != ["none"]:
+            requested = {m.partition(":")[0] for m in choice}
+            choice = [*choice, *(m for m in extensions if m not in requested)]
+            # Domain conventions take priority. Methods can add checks, not override authorship.
+            choice.sort(key=lambda m: index.get(m.partition(":")[0], {}).get("kind") != "domain")
+        if strict and not set(cues) <= {m.partition(":")[0] for m in choice}:
+            return dict(field, status="conflict", reason="required-application",
+                        prompt="研究方向涉及必要應用，請確認主次後載入全部相關應用：" + "、".join(cues))
         if choice == ["none"]:
             return field
         # Retain an invalid explicit choice for a retry rather than dropping to core.
         field["modules"] = choice
         names = [m.partition(":")[0] for m in choice]
-        if len(set(names)) != len(names) or any(name not in CUES for name in names):
+        if len(set(names)) != len(names) or any(name not in index for name in names):
             raise ValueError("請選已支援的學門，每個學門僅能指定一條主題路徑")
         missing = [name for name in names if not (_folder(name) / "SKILL.md").is_file()]
         if missing:
             return dict(field, status="missing", missing=missing, install=_install(missing),
                         prompt="缺少領域模組 " + "、".join(missing) +
-                        "。可在授權範圍內從同版來源試裝，無衝突再安裝並驗證。也可明確選擇 --module none。")
+                        "。請在授權範圍內從同版來源試裝，無衝突再安裝並驗證。外部應用須指定原始套件。")
+        if strict:
+            for selection, name in zip(choice, names):
+                app = api["verified_app"](SKILLS, name, _folder(name), _source())
+                field["application_sha256"][name] = app["sha256"]
+                field["specialists"][name] = [
+                    sub["id"] for sub in app["specialists"]
+                    if selection.partition(":")[2] == sub["id"] or api["matches"](text, sub["cues"])
+                ]
         study = _compose(field)
         pins = {k: study[k] for k in ("module_sha256", "instruction_sha256", "framework_sha256")}
         return dict(field, **pins, status="active", prompt="已套用領域指引 " + "、".join(choice) +
-                    "。可更換或改用通用流程。")
+                    "。變更前需確認影響並重新核對證據。")
     except (ValueError, KeyError, OSError, TypeError) as exc:
         return dict(field, status="invalid", prompt="領域設定無法驗證，請檢查安裝、模組及研究紀錄。" + str(exc))
 
@@ -180,6 +234,7 @@ def refresh(root, field):
             raise ValueError("專案選擇已更新")
         if field["modules"]:
             _check(field, _compose(field))
+            requirements(field)
         return field
     except (ValueError, KeyError, OSError, TypeError) as exc:
         return dict(field, status="changed", prompt="領域資料有異動，請重新核對並綁定版本。" + str(exc))
@@ -198,4 +253,6 @@ def handoff(field, need):
         raise ValueError("resolve field before transferring work")
     study = _compose(field, need)
     _check(field, study)
+    if field.get("strict"):
+        study["applications"] = requirements(field, need)
     return study

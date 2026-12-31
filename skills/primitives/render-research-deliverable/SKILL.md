@@ -113,3 +113,8 @@ Artifact-specific states such as `outline`, `complete-draft`, `submission-ready`
 - Preserve the user's format or funder template; do not substitute a generic structure silently.
 - Stop before submission, upload, email, public release, authorship assignment, or spending.
 - Return to the Research Brief when rendering reveals a contradiction in the design; do not repair the contract only in downstream prose.
+
+## Local resource routing
+
+Run applicable checks and retain output: [render_reading_view.py](scripts/render_reading_view.py).
+Use matching templates or fixtures before handoff: [reading-view.html](assets/reading-view.html).

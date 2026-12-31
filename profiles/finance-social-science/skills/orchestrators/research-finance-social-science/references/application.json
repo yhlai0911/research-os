@@ -1,0 +1,68 @@
+{
+  "api": 1,
+  "id": "finance-social-science",
+  "kind": "domain",
+  "version": "0.1.0",
+  "requires_core": "2.0.0",
+  "requires_skills": [
+    "research-assistant",
+    "research-workspace-contract",
+    "literature-landscape",
+    "data-feasibility",
+    "research-review",
+    "research-writing"
+  ],
+  "cues": [
+    "財金",
+    "金融",
+    "證券",
+    "台股",
+    "臺股",
+    "股市",
+    "股票",
+    "股價",
+    "類股",
+    "資產定價",
+    "債券",
+    "社會科學",
+    "經濟學",
+    "期權",
+    "期貨",
+    "選擇權",
+    "finance",
+    "financial",
+    "stock",
+    "stocks",
+    "equities",
+    "asset pricing",
+    "sector rotation",
+    "social science",
+    "economics",
+    "taiex",
+    "twse",
+    "taifex",
+    "futures market",
+    "options market"
+  ],
+  "sources": [
+    {
+      "name": "EconPapers",
+      "url": "https://econpapers.repec.org/",
+      "use": "Trace publication families, working papers and published versions. Verify the actual version and locator for each claim."
+    },
+    {
+      "name": "Taiwan Futures Exchange",
+      "url": "https://www.taifex.com.tw/",
+      "use": "Check product documentation, data coverage, rights and release conditions only when relevant to the selected market."
+    },
+    {
+      "name": "Taiwan Open Access Journals",
+      "url": "https://toaj.stpi.niar.org.tw/",
+      "use": "Compare local venue conventions from full texts. Use abstracts only for claims they support."
+    }
+  ],
+  "conventions": [
+    "Reconcile dates, units and information sets before comparison. Retain original series alongside documented transformations.",
+    "Report the estimated object, parameter uncertainty, diagnostic failures and economic magnitude separately from prediction accuracy. For fieldwork report case selection, coding and alternative interpretations."
+  ]
+}

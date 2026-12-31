@@ -5,6 +5,49 @@ description: "Align research questions, estimands, constructs, data, models, ass
 
 # Methodology Designer
 
+Start from the intended inference. Name the independent unit and dependence
+structure before choosing a test. Specify the smallest meaningful change in
+natural units where justified, its practical implication and what uncertainty
+would leave undecided. Do not invent a threshold. A diagnostic p-value alone
+does not choose a model. Compare the prespecified analysis with a justified
+alternative on common support, then vary support separately. Mark exploratory
+changes and identify which conclusion each change can overturn.
+
+Before estimating, translate active disciplinary guidance into concrete
+failure tests. Define estimand, observations, transformations, timing,
+derivation, identifying assumptions, counterexample, independent calculation
+and the decision if a result fails. Prefer a rival that could change the
+interpretation. Do not hard-code one discipline's method in the core.
+
+Build plan.json from the unresolved questions, not a section count. Split
+each distinct controversy, derivation, diagnostic and implication into its
+own question when it needs separate evidence. Stress-test omitted questions
+from a hostile reader's perspective. Preserve abandoned directions and
+conditions that would reopen them. No quota or word ceiling.
+
+Brokered design requires burdens.json with delta copied from synthesis.json,
+tradeoff, rejected, reopen, tests and questions. Map tests by ID to distinct
+strings origin (exact design.md excerpt), assumption, rival, procedure,
+failure, consequence. Map every plan question verbatim to purpose, evidence,
+objection, stop (specific observable closure criterion), test (test ID).
+Assign all tests. Make purposes and stop conditions unique.
+
+Before fixing a procedure, write the strongest rival explanation and the
+observation that separates it from the proposed interpretation. Trace each
+construct to its measurement, sampling unit, transformation, procedure,
+uncertainty and stopping condition. For formal methods specify every
+relationship and restriction, the estimable form, parameter interpretation
+and an implementation crosswalk. For interpretive work expose selection,
+coding, negative cases and the inferential leap. Use the installed method
+application to choose diagnostics. Compare a defensible alternative using
+the same evidence base. A failed necessary condition reopens the design.
+Do not preserve the method name by quietly substituting a weaker question.
+
+For lifecycle 3 papers plan [empirical checks and responses](../../orchestrators/research-5-run/references/empirical.md)
+before execution. On `empirical-repair`, read the measured issues and frozen
+receipt first. Return one versioned `*-repair.json` with fresh linked evidence,
+preserving the primary estimate and restrictions for an independent reader.
+
 Apply the [comparison contract](../research-assistant/references/admission.md) after the focused survey. Explain which rival each method can separate and why a simpler one might suffice.
 
 For full studies use the [design challenge](../research-workspace-contract/references/mission.md).
@@ -81,3 +124,8 @@ Finish only when:
 - no row contains an unresolved silent dependency;
 - the saved methodology artifact, affected claim and decision records, and Artifact-index row are re-read and agree on IDs, paths, dependencies, and status; and
 - the run is reported `complete` only after that readback passes, otherwise `partial` or `blocked` according to the status rule above.
+
+## Local resource routing
+
+Run applicable checks and retain output: [check_contrast.py](scripts/check_contrast.py).
+Use matching templates or fixtures before handoff: [contrast.json](assets/contrast.json).

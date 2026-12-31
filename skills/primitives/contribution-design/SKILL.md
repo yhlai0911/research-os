@@ -5,6 +5,12 @@ description: "Design a defensible contribution delta against the closest literat
 
 # Contribution Design
 
+Try to eliminate the claimed increment. Reconstruct the nearest rival from
+its equation and table, matching sample, units and information set. Distinguish
+algebraic restatement, replication, changed estimand and new evidence. If the
+rival can reproduce the result or access is partial, narrow the title, abstract,
+introduction and conclusion together. Preserve a checkable reversal condition.
+
 Express each contribution as a **delta**: the closest literature establishes a baseline, this project changes it, and the change alters a material inference.
 
 ## Protect the workspace contract

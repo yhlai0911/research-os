@@ -16,6 +16,17 @@ For [guided delivery](../../primitives/research-assistant/references/guided-deli
 return the manuscript body, *-depth.json and PDF for the same version.
 Show the passage, its evidence and the strongest objection for each repair.
 
+For new journal-level work start the [journal cycle](../../primitives/research-writing/references/journal-cycle.md)
+before drafting. Use goal `journal`. Read the current outlet evidence and
+plan, commission a separate reader for the chapters, answer the findings
+and replay all rounds against the actual manuscript. On revision repeat the
+cycle on the new version. Recheck fit and give the final editor the current
+limitations. Keep publication page comparisons advisory.
+In guided lifecycle 3, assemble only after the assigned chapter reader
+returns their *-chapters.json. Preserve it and the preliminary draft in
+this version. Use the reader's recorded identifier in the depth ledger.
+Continue a legacy project under its recorded contract.
+
 For full research apply [article depth](../../primitives/research-writing/references/article-depth.md).
 For a Taiwanese degree use [Taiwan formats](../../primitives/research-writing/references/taiwan.md)
 instead of a journal preset. Keep school, degree, language and delivery medium separate.

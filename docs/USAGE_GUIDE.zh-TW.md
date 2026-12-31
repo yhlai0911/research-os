@@ -6,7 +6,7 @@ Research OS 不是「輸入題目，立刻吐出三十頁文字」的生成器�
 
 ## 1. 安裝與驗證
 
-Research OS 是 43 個 skills 的套件，不是單一 skill。Codex 的單一 skill GitHub 安裝器不能只靠 repository 根網址安裝整套 Research OS；請先 clone repository，再使用本專案的 catalog-driven 安裝器。這個流程不使用 Claude plugin，也不需要 `.claude-plugin/plugin.json`。
+Research OS 是 44 個 skills 的套件，不是單一 skill。Codex 的單一 skill GitHub 安裝器不能只靠 repository 根網址安裝整套 Research OS；請先 clone repository，再使用本專案的 catalog-driven 安裝器。這個流程不使用 Claude plugin，也不需要 `.claude-plugin/plugin.json`。
 
 直接把下面整段交給 Codex 即可：
 
@@ -14,12 +14,12 @@ Research OS 是 43 個 skills 的套件，不是單一 skill。Codex 的單一 s
 請從 https://github.com/yhlai0911/research-os 的 main 安裝完整 Research OS。
 只安裝到已確認研究專案的 .agents/skills；三個 install/verify 命令
 都帶同一 --target，位置未確認前不要寫入個人 skills 目錄。
-這是 43 個 skills 的集合，不是單一 skill。
+這是 44 個 skills 的集合，不是單一 skill。
 請 clone repository，以 uv 執行 install_skills.py 的 dry-run 與正式安裝，
 再執行 verify_install.py；遇到任何 conflict 必須停止，不得覆寫。
 不要使用單一 skill GitHub 安裝器處理 repository 根網址，
 也不要尋找或建立 .claude-plugin/plugin.json。
-完成時必須回報 source commit 與 INSTALL OK: 43 skills。
+完成時必須回報 source commit 與 INSTALL OK: 44 skills。
 ```
 
 若要在終端機手動安裝：
@@ -45,9 +45,9 @@ uv run python scripts/verify_install.py \
   --target /absolute/path/to/project/.agents/skills
 ```
 
-安裝器採 fail-closed：只要目標已有同名但內容不同的 skill，43 個 skills 整批停止，不覆寫既有資料，也不留下半套安裝。複製安裝會調整共享規範的相對連結並逐項讀取檢查。`INSTALL OK: 43 skills` 代表檔案與相依驗證通過，仍須在正確專案確認 Codex 是否發現、載入並實際呼叫技能，不能只憑此訊息宣稱實操成功。
+安裝器採 fail-closed：只要目標已有同名但內容不同的 skill，44 個 skills 整批停止，不覆寫既有資料，也不留下半套安裝。複製安裝會調整共享規範的相對連結並逐項讀取檢查。`INSTALL OK: 44 skills` 代表檔案與相依驗證通過，仍須在正確專案確認 Codex 是否發現、載入並實際呼叫技能，不能只憑此訊息宣稱實操成功。
 
-**目前版本：**`research-assistant` 已納入 `main` 的 43 個核心技能。建議先明確安裝到研究專案 `.agents/skills`；省略 target 的命令屬個人安裝，不是專案隔離。舊副本須核對來源 commit 與衝突後再更新，不會因遠端合併自動升級。
+**目前版本：**`research-assistant` 已納入本分支的 44 個核心技能。建議先明確安裝到研究專案 `.agents/skills`；省略 target 的命令屬個人安裝，不是專案隔離。舊副本須核對來源 commit 與衝突後再更新，不會因遠端合併自動升級。
 
 ### Windows PowerShell：只安裝到一個研究專案
 
@@ -75,7 +75,7 @@ uv run python scripts/install_skills.py --harness claude-code
 uv run python scripts/verify_install.py --harness claude-code
 ```
 
-這會將完整 43 skills 安裝到 `~/.claude/skills/`。若只供一個專案使用，三個 install／verify commands 都加上：
+這會將完整 44 skills 安裝到 `~/.claude/skills/`。若只供一個專案使用，三個 install／verify commands 都加上：
 
 ```bash
 --target /absolute/path/to/project/.claude/skills

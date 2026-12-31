@@ -1,0 +1,157 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Research OS application API v1",
+  "description": "Validate one parsed document. Select the definition for its expected path. Use application_contract.py and the installer for cross-file identity, compatibility, normalized uniqueness and local file checks.",
+  "oneOf": [
+    {"$ref": "#/$defs/application"},
+    {"$ref": "#/$defs/discipline"},
+    {"$ref": "#/$defs/professionalChecks"},
+    {"$ref": "#/$defs/catalog"}
+  ],
+  "$defs": {
+    "text": {"type": "string", "pattern": "\\S"},
+    "texts": {
+      "type": "array", "minItems": 1, "uniqueItems": true,
+      "items": {"$ref": "#/$defs/text"}
+    },
+    "appId": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$",
+      "not": {"enum": ["none", "core"]}
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^(?:0|[1-9][0-9]*)\\.(?:0|[1-9][0-9]*)\\.(?:0|[1-9][0-9]*)$"
+    },
+    "stage": {
+      "enum": ["idea", "literature", "data", "topic", "design", "analysis", "writing", "review"]
+    },
+    "application": {
+      "title": "references/application.json",
+      "type": "object", "additionalProperties": false,
+      "required": ["api", "id", "kind", "version", "requires_core", "requires_skills", "cues", "sources", "conventions"],
+      "properties": {
+        "api": {"type": "integer", "const": 1},
+        "id": {"$ref": "#/$defs/appId"},
+        "kind": {"enum": ["domain", "method", "knowledge", "data", "writing", "review"]},
+        "version": {"$ref": "#/$defs/version"},
+        "requires_core": {"$ref": "#/$defs/version"},
+        "requires_skills": {"$ref": "#/$defs/texts"},
+        "cues": {"$ref": "#/$defs/texts"},
+        "sources": {
+          "type": "array", "minItems": 1,
+          "items": {
+            "type": "object", "additionalProperties": false,
+            "required": ["name", "url", "use"],
+            "properties": {
+              "name": {"$ref": "#/$defs/text"},
+              "url": {"type": "string", "pattern": "^[Hh][Tt][Tt][Pp][Ss]://[^/?#\\s]+"},
+              "use": {"$ref": "#/$defs/text"}
+            }
+          }
+        },
+        "conventions": {"$ref": "#/$defs/texts"}
+      }
+    },
+    "discipline": {
+      "title": "references/discipline.json",
+      "description": "The composer accepts extra top-level metadata. Nested field sets are exact.",
+      "type": "object",
+      "required": ["schema", "module", "practice", "checks", "tracks"],
+      "properties": {
+        "schema": {"const": 1},
+        "module": {"$ref": "#/$defs/appId"},
+        "practice": {
+          "type": "object", "minProperties": 7,
+          "propertyNames": {"enum": ["framing", "search", "method", "voice", "structure", "plan", "citation"]},
+          "additionalProperties": {"$ref": "#/$defs/text"}
+        },
+        "checks": {
+          "type": "object", "minProperties": 8,
+          "propertyNames": {"$ref": "#/$defs/stage"},
+          "additionalProperties": {
+            "type": "object", "additionalProperties": false,
+            "required": ["test", "stop"],
+            "properties": {
+              "test": {"$ref": "#/$defs/text"},
+              "stop": {"$ref": "#/$defs/text"}
+            }
+          }
+        },
+        "tracks": {
+          "type": "object", "minProperties": 1,
+          "additionalProperties": {
+            "type": "object", "minProperties": 6,
+            "propertyNames": {"enum": ["question", "terms", "method", "writing", "countercheck", "return_if"]},
+            "additionalProperties": {"$ref": "#/$defs/text"}
+          }
+        }
+      }
+    },
+    "checkId": {"type": "string", "pattern": "^[a-zA-Z][a-zA-Z0-9-]*$"},
+    "criteria": {
+      "type": "array", "minItems": 1,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["id", "stages", "requirement", "retest"],
+        "properties": {
+          "id": {"$ref": "#/$defs/checkId"},
+          "stages": {
+            "type": "array", "minItems": 1, "uniqueItems": true,
+            "items": {"$ref": "#/$defs/stage"}
+          },
+          "requirement": {"$ref": "#/$defs/text"},
+          "retest": {"$ref": "#/$defs/text"}
+        }
+      }
+    },
+    "professionalChecks": {
+      "title": "assets/professional-checks.json",
+      "type": "object", "additionalProperties": false,
+      "required": ["schema", "criteria", "specialists"],
+      "properties": {
+        "schema": {"type": "integer", "const": 1},
+        "criteria": {"$ref": "#/$defs/criteria"},
+        "specialists": {
+          "type": "array",
+          "items": {
+            "type": "object", "additionalProperties": false,
+            "required": ["id", "cues", "guide", "criteria"],
+            "properties": {
+              "id": {"$ref": "#/$defs/checkId"},
+              "cues": {"$ref": "#/$defs/texts"},
+              "guide": {"type": "string", "pattern": "^references/[a-zA-Z0-9][a-zA-Z0-9_-]*\\.md$"},
+              "criteria": {"$ref": "#/$defs/criteria"}
+            }
+          }
+        }
+      }
+    },
+    "catalog": {
+      "title": "catalog.yaml",
+      "description": "Validate the parsed YAML mapping for a single application bundle.",
+      "type": "object", "additionalProperties": false,
+      "required": ["version", "profile", "requires_core", "skills"],
+      "properties": {
+        "version": {"$ref": "#/$defs/version"},
+        "profile": {"$ref": "#/$defs/appId"},
+        "requires_core": {"$ref": "#/$defs/version"},
+        "skills": {
+          "type": "array", "minItems": 1, "maxItems": 1,
+          "items": {
+            "type": "object", "additionalProperties": false,
+            "required": ["name", "bucket", "invocation"],
+            "properties": {
+              "name": {"type": "string", "pattern": "^research-[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"},
+              "bucket": {"const": "orchestrators"},
+              "invocation": {"const": "user"},
+              "display_name": {},
+              "short_description": {},
+              "default_prompt": {}
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -48,6 +48,7 @@ composition:
   render-research-deliverable: [citation-audit, research-review, research-writing, synthesize-research-brief]
   research-domain-modeling: [artifact-reconciliation, research-grilling]
   research-grilling: [artifact-reconciliation, research-setup]
+  research-knowledge-creator: [research-workspace-contract]
   research-review: [citation-audit, data-feasibility, ethics-reproducibility, identification-design]
   research-writing: [citation-audit, journal-fit]
   synthesize-research-brief: [artifact-reconciliation, research-grilling, research-workspace-contract]
@@ -62,6 +63,15 @@ skills:
     short_description: "Select research workflows and guide each verified next step"
     default_prompt: "Use $research-assistant to inspect my research state, select the appropriate Research OS skill, and guide me through its work within my stated scope."
     description: "Guide a researcher through Research OS by selecting, delegating to, and checking the applicable workflow. Use for research help from no topic, an idea, existing data, a draft or a continuation, including 我不會寫論文, 想做研究, 計畫書從哪開始 and 接續上次研究. Recover pending questions before handoff. Exclude standalone translation, proofreading, formatting and unrelated tasks."
+
+  - name: "research-knowledge-creator"
+    bucket: "primitives"
+    invocation: "model"
+    leading_word: "application authoring"
+    display_name: "Research Knowledge Creator"
+    short_description: "Build and test a Research OS field or method application"
+    default_prompt: "Use $research-knowledge-creator to help me turn field expertise into a reusable Research OS application."
+    description: "Create, revise, test or prepare a reusable Research OS domain, method, knowledge, data, writing or review application for sharing. Use when someone wants to teach Research OS their field, make a plugin, 建立領域應用, 把研究方法做成模組 or 分享自製學門技能. Interview the author about missing expertise, boundaries and rights. Exclude conducting a study or installing an existing application."
 
   # ---- one-time setup ----
 

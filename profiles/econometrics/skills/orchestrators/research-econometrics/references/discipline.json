@@ -1,0 +1,81 @@
+{
+  "module": "econometrics",
+  "schema": 1,
+  "practice": {
+    "plan": "Question and estimand | Model lineage and disagreement | Sampling process | Identifying assumptions | Estimation, diagnostics and uncertainty | Feasibility and fallback",
+    "framing": "Define the modeled object, unit, support and information set. Contrast the named model with the strongest alternative.",
+    "search": "Search original equations, expanded model names, distributional and estimation variants, counterexamples, local uses and corrections. Verify source editions and estimator documentation.",
+    "method": "Map each parameter to identifying information. State restrictions, inference assumptions, diagnostics and what would change the interpretation.",
+    "voice": "Separate parameter interpretation from prediction, associations and causal claims. State units and limitations beside estimates.",
+    "structure": "Motivation and rivals | Model and assumptions | Sample and timing | Estimation and uncertainty | Diagnostics and alternatives | Implications",
+    "citation": "Use the venue's citation style. Name equation numbers, parameterization, software version and estimator options."
+  },
+  "tracks": {
+    "duration": {
+      "countercheck": "Rebuild event boundaries and a fitted update. Verify model identity, support, moment assumptions and residual diagnostics. Remove the estimated state and check what evidence survives.",
+      "return_if": "A proxy changes the event clock without confirmation, the recursive mean is confused with a complete law, or raw frequencies carry the model claim.",
+      "question": "Which events and information set define a waiting time, and what model implication distinguishes the closest rival?",
+      "terms": "autoregressive conditional duration, interarrival times, event definition, likelihood, censoring, duration diagnostics",
+      "method": "Match observation support to the innovation or observation law. Derive moment conditions, reconcile timing, fit reference specifications and check the duration distribution.",
+      "writing": "Present the clock, recursion, observation law, likelihood and estimation table before diagnostics and comparisons. Show where a fitted quantity changes the answer."
+    },
+    "identification": {
+      "question": "What variation identifies the stated parameter or counterfactual?",
+      "terms": "instrument relevance, exclusion, parallel trends, selection, weak identification, interference",
+      "method": "Define the target population, assignment process and identifying assumptions. Map sources of variation to estimable parameters and dependence-aware uncertainty.",
+      "writing": "State treatment, comparison and support. Present the variation and threats before estimates, sensitivity and interpretation.",
+      "countercheck": "Reconstruct an identifying contrast. Test a plausible invalidation or bound the interpretation where direct tests cannot resolve it.",
+      "return_if": "The estimator cannot distinguish the stated effect from a plausible rival explanation."
+    },
+    "time-series": {
+      "question": "Which conditional mean, variance or transition can be learned from the observable history?",
+      "terms": "time series, conditional heteroskedasticity, distributed lags, integration, structural change, multivariate prediction",
+      "method": "Define the clock, transformation and lag selection. Check parameter constraints, dependence, stability, innovations and feasible out-of-time comparisons.",
+      "writing": "Give equations and conditioning sets. Report coefficient tables and diagnostic evidence before forecast, impulse or volatility interpretations.",
+      "countercheck": "Refit or reconstruct a forecast at its stated cutoff. Check residual dependence, breaks, common shocks and a feasible rival.",
+      "return_if": "Future observations, a nonstationary comparison or a mislabeled equation drive the result."
+    },
+    "statistics": {
+      "question": "Which quantity would answer the substantive question in the target population and over which independent units?",
+      "terms": "statistical inference, study design, descriptive statistics, estimation, missing data, uncertainty, sensitivity",
+      "method": "Inspect coding, distribution, dependence, weights and selection. Match the estimator and sampling law to the design. Quantify uncertainty and preserve negative evidence.",
+      "writing": "Show sample flow, observed distributions and effect estimates with units and denominators. State which uncertainty or design limitation affects the conclusion.",
+      "countercheck": "Recompute an influential summary and its uncertainty at the correct sampling unit. Test a rival treatment of missingness or multiplicity.",
+      "return_if": "The nominal sample size, assumed sampling law or reported contrast conflicts with the observed design."
+    }
+  },
+  "checks": {
+    "idea": {
+      "test": "Preserve the named model or method. List ambiguous meanings and the evidence needed to resolve them.",
+      "stop": "A convenient outcome has been added to the original problem without a decision."
+    },
+    "literature": {
+      "test": "Recover model definitions from primary sources, map variants and close rivals, find applications and failure evidence in the relevant population.",
+      "stop": "A title, unsupported equation or summary substitutes for checking the model."
+    },
+    "data": {
+      "test": "Map primitive observations to each model input. Inspect sampling intervals, measurement error, censoring, aggregation and sample-selection rules.",
+      "stop": "Granularity or support cannot deliver the claimed estimand."
+    },
+    "topic": {
+      "test": "Identify the substantive distinction or model implication to test. Present data feasibility and changes of model family explicitly.",
+      "stop": "The chosen option abandons a binding method or scope requirement."
+    },
+    "design": {
+      "test": "Derive the objective and assumptions for identification, moments and inference. Prespecify uncertainty, diagnostics, rival specifications and responses to failure.",
+      "stop": "A required assumption or comparison is neither defensible nor addressed by a specific sensitivity analysis."
+    },
+    "analysis": {
+      "test": "Reconstruct the fitted quantities, estimation sample and uncertainty. Examine failed fits, sensitivity, relevant residuals and model-based restrictions.",
+      "stop": "Convergence alone is the evidence of adequacy or a diagnostic failure invalidates the interpretation."
+    },
+    "writing": {
+      "test": "Expose the estimating equation, coefficient table, sample, diagnostics, comparison and limitations. For prospective research give the corresponding plan.",
+      "stop": "The main conclusion can be read as a model result although only descriptive quantities were obtained."
+    },
+    "review": {
+      "test": "Derive an independent falsification from the original request. Trace the observable, model identity, estimator and result through to the headline.",
+      "stop": "The paper answers a surrogate problem, or the central claim outruns the identified model evidence."
+    }
+  }
+}

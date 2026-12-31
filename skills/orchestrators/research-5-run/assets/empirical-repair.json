@@ -1,0 +1,23 @@
+{
+  "owner": "<actor>",
+  "receipt_sha256": "<hash from diagnostics>",
+  "preserve_primary": true,
+  "decisions": [
+    {
+      "id": "<exact issue ID>",
+      "action": "recheck",
+      "post_hoc": true,
+      "procedure": "<what changed and how to repeat it>",
+      "comparison": "<observed result and contrast with frozen analysis>",
+      "evidence": {"file": "<new result>", "line": "<positive integer>", "excerpt": "<verbatim>"},
+      "claim": "<what remains supportable, including limitations>"
+    },
+    {
+      "id": "<exact issue ID>",
+      "action": "limit",
+      "reason": "<why the stronger claim cannot survive>",
+      "evidence": {"file": "<new scope analysis>", "line": "<positive integer>", "excerpt": "<verbatim>"},
+      "claim": "<weaker claim or explicit withdrawal>"
+    }
+  ]
+}

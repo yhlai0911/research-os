@@ -1,0 +1,4 @@
+interface:
+  display_name: "Research Knowledge Creator"
+  short_description: "Build and test a Research OS field or method application"
+  default_prompt: "Use $research-knowledge-creator to help me turn field expertise into a reusable Research OS application."

@@ -1,6 +1,6 @@
 # Research assistant: a guide throughout the project
 
-[繁體中文](RESEARCH_ASSISTANT.zh-TW.md) · [Quickstart](QUICKSTART.en.md) · [All 43 skills](SKILL_CATALOG.md)
+[繁體中文](RESEARCH_ASSISTANT.zh-TW.md) · [Quickstart](QUICKSTART.en.md) · [All 44 skills](SKILL_CATALOG.md)
 
 `research-assistant` is included in the core on `main`. It reads current project evidence, selects and delegates to the applicable skill, checks that skill's real output, then guides the next step. The receiving skill performs the research. You need not learn every skill name before asking for help.
 

@@ -1,8 +1,8 @@
-# Finance and Social Science profile (optional)
+# Finance and Social Science application
 
 [繁體中文](README.zh-TW.md) · [Generic core](../../README.en.md)
 
-This separately versioned **0.1.0** extension requires Research OS core **2.0.0** from this checkout. It adds one command, `research-finance-social-science`, for an empirical-design validity audit. Core remains 43 generic skills; this profile is not installed by default and does not fork or replace them.
+This separately versioned **0.1.0** extension requires Research OS core **2.0.0** from this checkout. It adds one command, `research-finance-social-science`, for an empirical-design validity audit. Install the core and this subject application separately.
 
 ## Install and verify
 
@@ -26,6 +26,6 @@ The audit adapts to finance, quantitative social science, or qualitative/mixed m
 
 ## Same repository, separate scope
 
-The independent [catalog](catalog.yaml), [skill](skills/orchestrators/research-finance-social-science/SKILL.md), and conditional references are confined to this directory. Both editions are maintained in this repository: the generic core serves any research domain, while this explicitly selected extension adds finance/social-science checks. It depends on the compatible core rather than copying it. Use the parent repository's installer; this directory is not a standalone distribution or a separate repository.
+The [catalog](catalog.yaml) and [skill](skills/orchestrators/research-finance-social-science/SKILL.md) belong to a separately installed subject application. When the research question calls for derivatives expertise, apply the [contract and market checks](skills/orchestrators/research-finance-social-science/references/derivatives.md). When an econometric model is also required, load [econometrics](../econometrics/README.md) alongside finance. Evaluate both sets of criteria against the same project evidence and carry unresolved risks into independent review.
 
-This is a design aid, not validated evidence of research quality. Structural tests and install checks do not prove empirical conclusions, regulatory compliance, or publication readiness. The repository's [MIT license](../../LICENSE) applies; this profile does not create exclusive rights over the generic core.
+Installation checks verify files. Academic conclusions, regulatory compliance and publication decisions require separate assessment. The repository’s [MIT license](../../LICENSE) applies.

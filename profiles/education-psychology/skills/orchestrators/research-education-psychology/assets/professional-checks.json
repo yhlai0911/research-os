@@ -1,0 +1,62 @@
+{
+  "schema": 1,
+  "criteria": [
+    {
+      "id": "EDP-001",
+      "stages": ["idea", "literature", "topic", "design", "review"],
+      "requirement": "Separate the intended construct and use from participation, satisfaction or performance on a particular task. Compare definitions for this age, language, learning context and occasion.",
+      "retest": "Find the closest local validation or contradictory interpretation. Name a concrete observation that distinguishes the explanations."
+    },
+    {
+      "id": "EDP-002",
+      "stages": ["data", "topic", "design", "review"],
+      "requirement": "Identify recruitment, consent, applicable review, age-sensitive safeguards, teacher authority, recording rights and the limits on linking records.",
+      "retest": "Follow one eligible case through permission, retention and reporting without exposing identities. Resolve risk before collection or quotation."
+    },
+    {
+      "id": "EDP-003",
+      "stages": ["design", "analysis", "writing", "review"],
+      "requirement": "Explain assignment, exposure, fidelity, clustering and attrition for interventions. For interpretive work trace positionality, sampling and coding to contrasting participant accounts.",
+      "retest": "Revisit the weakest comparison with the correct assignment unit, or trace a discrepant excerpt through coding and alternative readings. Reassess transfer."
+    },
+    {
+      "id": "EDP-004",
+      "stages": ["analysis", "writing", "review"],
+      "requirement": "Link the central finding to actual observations and their timing. Separate immediate performance from retention and participant reports from measured change.",
+      "retest": "Check denominators by wave or anonymized evidence for a theme. Rephrase the conclusion for the support, uncertainty and setting actually observed."
+    }
+  ],
+  "specialists": [
+    {
+      "id": "psychometrics",
+      "cues": ["psychometrics", "psychometric", "measurement invariance", "instrument adaptation", "factor analysis", "item response theory", "differential item functioning", "量表編製", "量表驗證", "量表調適", "心理計量", "測量恆等", "測量不變", "因素分析", "試題反應理論", "差異試題功能"],
+      "guide": "references/psychometrics.md",
+      "criteria": [
+        {
+          "id": "PSY-001",
+          "stages": ["literature", "data", "topic", "design", "review"],
+          "requirement": "Trace the instrument edition, intended construct, adaptation rights, language and target population. Document revisions to prompts and response options.",
+          "retest": "Compare a changed item with the source version and local validation evidence. Locate any shift in meaning or intended use."
+        },
+        {
+          "id": "PSY-002",
+          "stages": ["design", "analysis", "review"],
+          "requirement": "Predefine item polarity, scoring, missing-item handling and dimensionality. Match response scale, estimator and respondent dependence.",
+          "retest": "Recompute an authorized example from item responses through scoring and examine a floor, ceiling or missing-response case."
+        },
+        {
+          "id": "PSY-003",
+          "stages": ["design", "analysis", "writing", "review"],
+          "requirement": "Evaluate score precision separately from validity evidence. Distinguish exploratory specification from independent confirmation and report uncertainty.",
+          "retest": "Challenge a plausible rival factor structure or external interpretation on appropriate data. Inspect local misfit beyond a global index."
+        },
+        {
+          "id": "PSY-004",
+          "stages": ["design", "analysis", "writing", "review"],
+          "requirement": "Justify comparability for each group or longitudinal contrast. Identify anchors and the equivalence assumptions the comparison needs.",
+          "retest": "Inspect a non-equivalent item or loading. Test whether the target contrast changes with a defensible alternative anchor set or withhold the comparison."
+        }
+      ]
+    }
+  ]
+}

@@ -5,6 +5,76 @@ description: "Write and revise evidence-led academic prose as a cumulative argum
 
 # Research Writing
 
+For route.json manuscripts use [section controller](scripts/sequence.py).
+Run next before every unit, save only after receiving the whole packet.
+Use [section revision](assets/section-revision.md) on a return. Finish
+with submit and pass the version to research-review. Never sign your review.
+
+For substantive drafting and revision, use the
+[argument revision exercise](references/argument-revision.md). Build the
+evidence outline before composing. Reverse-outline the actual prose after
+drafting. If a paragraph can disappear without changing the inference,
+merge or replace it. If an inference requires an unstated premise,
+recover the evidence, derive it or narrow the conclusion.
+
+Before each subsection reopen synthesis.json, burdens.json, challenges.json
+when present, plus the entire prior manuscript. State the prior inference
+at risk. Develop the strongest opposing case, the actual evidence, the
+warrant linking it to the answer and what changes for the next question.
+Let contested claims drive length. Expand derivations, compare conflicting
+studies and show how the interpretation changes under the strongest rival.
+Do not stop after a paragraph count or one edit. If a new problem emerges,
+expand the affected section, revise downstream conclusions and retest.
+
+Brokered draft and revision require draft-audit.json and revision-audit.json
+respectively, keyed by each .part stem. Store answer and counter as separate
+exact excerpts (8+ characters each) in that part and the manuscript, plus
+decision (supported or bounded). Carry every adverse or inconclusive linked
+test as bounded. Review the section's stop criterion against the text.
+Resolve feasible gaps first. Merely quoting a passage never proves quality.
+
+For every research article front-load the evidence map. Use the central
+question to connect sections, test each new assertion against a located
+source or exhibit, and make the abstract survive the least favorable
+credible check. See https://doi.org/10.1371/journal.pcbi.1005619 for
+writing principles. Treat a successful script as a trace, not a verdict.
+In brokered trials use the mandatory return cycle in references/folio.md.
+
+For journal or thesis depth, load [subsection development](references/folio.md)
+at planning, each new subsection and each return. Never finish an entire
+chapter in a single writing task. Reopen evidence when the next question
+requires it. Apply the same discipline when no script is available.
+
+For a complete empirical article in TeX, run the
+[cumulative chapter procedure](references/cumulative.md) before delivery.
+For other genres preserve this full-context and revision discipline using
+the commissioned section order, without imposing an empirical structure.
+
+In a full article or thesis develop each substantive section separately,
+then reread the assembled text for missing links. Compare the functions,
+exhibit interpretation and argumentative depth of accessible peer articles.
+Do not impose a global space budget. Explain the puzzle through competing
+predictions, reconstruct the closest design before asserting a difference,
+derive each consequential method choice, and interpret exhibits with units,
+uncertainty and a rival reading. Develop implications that survive the
+strongest objection. State what evidence would change the conclusion.
+For every compressed inference record its exact passage, missing premise,
+evidence and revised passage in the author response. Recheck the final
+source after edits. Delete repetition and unsupported expansion.
+
+Draft from the argument, not the task diary. In the introduction make two
+plausible accounts predict different observations. Synthesize studies by
+disagreement and explain why their evidence fails to settle this question.
+Derive the operational framework from that disagreement. Give the reader
+enough detail to reconstruct the principal analysis without opening code.
+Explain why every restriction is warranted. Present the entire primary
+result before a decomposition or robustness exercise. Each central exhibit
+needs units, sample, uncertainty, scope and a sentence interpreting magnitude
+against a substantive benchmark. In discussion return to named studies and
+argue which explanations survive, with the strongest counterexample. State
+what would change the conclusion. Read the rendered pages for broken logic
+as well as layout. Do not equate section presence or length with depth.
+
 Apply the [level and chapter tests](../research-review/references/level.md)
 to each substantive handoff. Mapped passages without an independently reconstructed
 argument cannot justify degree readiness.
@@ -31,6 +101,13 @@ before outlining. Run the [chapter cycle](references/chapter-cycle.md) from
 planning through whole-text review. Verify the goal-specific evidence links
 with scripts/check_depth.py on each version. Never
 inflate a short note or relabel an incomplete paper based on a page count.
+For journal-level work use the [journal cycle](references/journal-cycle.md)
+from outlet calibration through independent chapter readings and revisions.
+Return the current fit and unresolved concerns to the final editor.
+On a guided `article_step=draft` submit the preliminary before.tex (or
+before.md or before.txt) and a byte-for-byte copy of comparison.json in
+the new paper version directory. Leave chapter assessment to the separate
+reader. Render the paper only after answering their findings.
 For Taiwanese theses use [Taiwan formats](references/taiwan.md) in place of
 the journal layout. Preserve the field's argument and evidence requirements.
 
@@ -124,3 +201,9 @@ Finish only when:
 - the saved draft, affected claim and decision records, and Artifact-index row are re-read and agree on target identity, IDs, paths, claim strength, and status; and
 - interactive-mode source identity, accepted blocks, and user edits are preserved; and
 - the run is reported `complete` only after that readback passes, otherwise `partial` or `blocked` according to the status rule above.
+
+## Local resource routing
+
+Read relevant guidance before deciding: [journal-practice.md](references/journal-practice.md), [manuscripts.json](references/manuscripts.json).
+Run applicable checks and retain output: [chapters.py](scripts/chapters.py), [check_latex_delivery.py](scripts/check_latex_delivery.py), [check_manuscript.py](scripts/check_manuscript.py), [check_table_values.py](scripts/check_table_values.py), [delivery.py](scripts/delivery.py), [develop.py](scripts/develop.py), [folio.py](scripts/folio.py), [journal_cycle.py](scripts/journal_cycle.py), [lineage.py](scripts/lineage.py), [obligations.py](scripts/obligations.py), [setup_manuscript.py](scripts/setup_manuscript.py).
+Use matching templates or fixtures before handoff: [academic-zh.tex](assets/academic-zh.tex), [academic.tex](assets/academic.tex), [build.sh](assets/build.sh), [depth.json](assets/depth.json), [education-apa.tex](assets/education-apa.tex), [engineering-ieee.tex](assets/engineering-ieee.tex), [finance-cover.tex](assets/finance-cover.tex), [finance-jf.tex](assets/finance-jf.tex), [finance-review.tex](assets/finance-review.tex), [history-hj.tex](assets/history-hj.tex), [manuscript-review.md](assets/manuscript-review.md), [plan-zh.tex](assets/plan-zh.tex), [plan.tex](assets/plan.tex), [table-values.json](assets/table-values.json).

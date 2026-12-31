@@ -7,6 +7,12 @@ Use for every new direction without a settled question, including a new degree s
 Confirm deliverable, actual user level, interest and constraints. If the learner has only a direction, stop narrowing. Do not suggest a favorite indicator or require technical preferences. Use an authorized journal with dispatch.py intake "master confirmed direction and source" (course, master, doctoral, journal, proposal or other). Pin the real project and reviewer roles. For a read-only conversation carry the same evidence in context and disclose the lack of durable checks.
 
 For a full commission include --deliverable paper, plan or proposal on intake.
+After start, reuse the original request by giving only the level. Record each
+required method literally with --method. Apply the
+[model survey](../../literature-landscape/references/model-survey.md) at both
+literature stages. Include model_checks on every access route. Preserve
+method identity even when the best data are inaccessible. If no compatible
+route remains, reopen evidence gathering before offering options.
 Use [field selection](field-fit.md) and follow [guided delivery](guided-delivery.md).
 For master, doctoral, journal and proposal commissions apply [claim scope](claim-scope.md)
 from comparison through defense. Record the rival, discriminating evidence
@@ -18,6 +24,45 @@ actual artifacts before accepting finish. Attach one versioned *.admission.json
 alongside the actual artifacts. A fresh intake preserves history and starts
 an empty decision chain. If a choice changes, start a new intake and retire
 affected receipts before further execution.
+
+## Preserve fixed scope
+
+At lifecycle 3 intake keep the user's exact words in the confirmed direction.
+Mark only explicit requirements, such as a topic, population, method, outlet
+or level, with one `--require` per excerpt. Keep a preference, example or
+analyst assumption open. Omit the flag when nothing is fixed.
+
+```bash
+uv run --no-project python "$ASSISTANT/scripts/dispatch.py" --root "$ROOT" --journal "$DB" \
+  --actor guide intake "journal teacher turnover using panel data" --deliverable paper \
+  --require "teacher turnover" --require "panel data"
+```
+
+When excerpts exist, include a requirements array on **every** options row
+and independently on every screen reviews row, including rejected designs.
+For each excerpt give one requirement, status and reason. This example
+documents a missing data check in a proposed study.
+
+```json
+{"requirements":[
+  {"requirement":"teacher turnover","status":"addressed","reason":"Outcome records exits from teaching, excluding transfers between schools."},
+  {"requirement":"panel data","status":"uncertain","reason":"The register has yearly totals. Stable teacher IDs remain unverified."}
+]}
+```
+
+Use addressed for a supported fit, uncertain for an unresolved dependency,
+and incompatible for a concrete conflict. Explain how the actual design,
+measurement, method and sources meet or miss the requirement. The independent
+reader checks the original request and artifacts afresh. Inspect substance
+even when a title repeats every word in the request.
+
+Only offer IDs assessed as addressed on all excerpts by both roles and
+supported by the ordinary review. Compute single_survivor after filtering.
+Discuss exclusions separately and keep those IDs out of the choice prompt.
+If no option survives, return to the relevant research stage with reasons.
+Keep the fixed scope and seek another defensible design or evidence source.
+Report any remaining infeasibility. Reopen scope as a separate intake only
+on the researcher's explicit request, carrying all still-active requirements.
 
 ## Evidence and ownership
 

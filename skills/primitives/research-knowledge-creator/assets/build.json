@@ -1,0 +1,13 @@
+{
+  "id": "schedule-calendar",
+  "title": "Service calendar checks",
+  "version": "1.0.0",
+  "cues": ["service calendar", "跨日班次"],
+  "authority": "GTFS Schedule reference",
+  "stage": "data",
+  "include": ["Check a service calendar.", "核對跨日班次的服務日期"],
+  "exclude": ["Check the map legend."],
+  "stages": {},
+  "criteria": [],
+  "sources": []
+}

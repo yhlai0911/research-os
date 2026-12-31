@@ -1,0 +1,16 @@
+{
+  "api": 1,
+  "id": "transport-planning",
+  "kind": "domain",
+  "version": "1.0.0",
+  "requires_core": "2.0.0",
+  "requires_skills": ["research-assistant", "data-feasibility", "research-review"],
+  "cues": ["GTFS", "transit access", "公共運輸可及性"],
+  "sources": [
+    {"name": "GTFS Schedule", "url": "https://gtfs.org/documentation/schedule/reference/", "use": "Verify field semantics and the service day on the applicable release."}
+  ],
+  "conventions": [
+    "State the service date, time zone, transfer penalties and catchment.",
+    "Distinguish scheduled service from actual operation and boardings."
+  ]
+}

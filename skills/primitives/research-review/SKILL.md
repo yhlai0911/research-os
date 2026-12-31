@@ -5,7 +5,67 @@ description: "Review research as a skeptical journal panel across contribution, 
 
 # Research Review
 
+When a commissioned draft arrives, use [independent review](assets/independent-review.json)
+and [discrimination](references/discrimination.md). Return a reader report
+with issues keyed by persistent ID, decision, reason, and actionable retest.
+On each revision reopen the entire changed argument and compare the diff.
+Only accept against the new manuscript hash with a located quote. Forward
+remaining items to research-writing even when the numerical score is high.
+
+For matched studies include the complete revised section decisions as
+`units` in the external report for settle.py. Missing coverage remains open.
+For natural commissions inherit the audit pending list and every earlier
+report. Assign new IDs for new defects. Include the manuscript hash, exact
+passage and independent retest before closing any ID. Author claims alone
+cannot close questions. Check the reader identity outside the project.
+
+When a return exposes missing expertise, identify the failed inference,
+the smallest counterexample and the skill that owns the decision. Route
+these to research-knowledge-creator for external comparison. A frozen
+experiment queues this after unblinding. Recheck the original and a transfer
+case before recommending adoption. Distinguish unreported procedures from
+evidence of absence. Test whether the argument survives its most plausible
+alternative, including the abstract, captions and closing recommendation.
+
+Where available inspect synthesis.json, burdens.json, challenges.json and
+the version's audit. Reconstruct the nearest comparison, try defeating the
+contribution, look for missing questions that the author's plan concealed,
+and recompute the method's most failure-prone branch independently. Check
+the stated stop criterion, counterargument and downstream claim for every
+unit. Return thin summaries and recoverable missing work to the author.
+Mark access-limited claims unresolved until scoped honestly.
+
+For full manuscripts and returns load [section review](references/returns.md).
+Do not promote a receipt to an academic verdict. In matched trials keep
+the original data allowlist through re-review. Missing data remains open.
+
+For quality comparisons and matched trials apply
+[discrimination and negative controls](references/discrimination.md).
+Keep unresolved substantive objections visible even at high scores.
+
+Read the manuscript unaided first. Restate the question and reconstruct
+the main method and result from its pages. List what only the code reveals.
+Try to defeat the main interpretation using the closest competing study,
+a defensible alternative and at least one adverse observation. Map defects
+to owner, location, affected claims, minimum repair and a falsifiable recheck.
+Distinguish a failed prerequisite from a cosmetic omission. Do not clear a
+critical defect because files match or a limitation was disclosed. A delta
+review closes only the reviewed change. Keep prior objections in the handoff.
+Follow [return rules](../research-assistant/references/scholarship.md).
+
+For an assigned final journal editor, follow the [fresh editorial reading](references/editor.md)
+before opening a manuscript or prior opinions. Freeze the original-question
+tests using the [blind criteria](assets/editor-blind.json), then use
+[editor_verdict.py](scripts/editor_verdict.py) for the full-version opinion.
+This role has separate completion criteria and never replaces the panel or
+reference audit.
+
 For topic, defense and manuscript review apply [level and value checks](../research-assistant/references/admission.md). Independently challenge close substitutes before design correctness. Reject cosmetic alternatives and unsupported originality.
+
+For professional_for, use the [independent application review](references/professional.md)
+and its supplied template. Review the original commission directly. Test the
+strongest objection even if the writer has narrowed the claim. Return a
+specialist report separately from editorial, manuscript and citation readings.
 
 At first submission request code, source and edition registers, correction and
 sample bridges, model settings, rights, rebuild command and output fingerprints.
@@ -169,3 +229,9 @@ Finish only when:
 - the saved review and all affected claim records cross-reference the pinned target;
 - the saved review, comparison packet when present, affected claim records, and Artifact-index row are re-read and agree on base/target identity, packet hash, IDs, paths, verdict, and status; and
 - the run is reported `complete` only after that readback passes, otherwise `partial` or `blocked` according to the status rule above.
+
+## Local resource routing
+
+Read relevant guidance before deciding: [nstc.md](references/nstc.md).
+Run applicable checks and retain output: [blind_copy.py](scripts/blind_copy.py), [compare_ratings.py](scripts/compare_ratings.py), [discriminate.py](scripts/discriminate.py), [prefix_audit.py](scripts/prefix_audit.py), [score_review.py](scripts/score_review.py), [settle.py](scripts/settle.py), [units.py](scripts/units.py).
+Use matching templates or fixtures before handoff: [paired-review.json](assets/paired-review.json), [review.zh-TW.xlsx](assets/review.zh-TW.xlsx), [rubrics.json](assets/rubrics.json).

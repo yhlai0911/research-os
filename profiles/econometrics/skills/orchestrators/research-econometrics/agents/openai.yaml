@@ -1,0 +1,6 @@
+interface:
+  display_name: "Econometric Model Review"
+  short_description: "Review model identity, inference and diagnostics"
+  default_prompt: "Use $research-econometrics to audit this study’s econometric model."
+policy:
+  allow_implicit_invocation: false

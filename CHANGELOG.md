@@ -4,6 +4,12 @@ All notable changes to Research OS are recorded here.
 
 ## Unreleased
 
+- Route authorized new projects, evidenced learner decisions and manuscript
+  revisions from the same journal. Distinguish local dispatch from host selection.
+- Add outlet comparison, a journal-specific writing standard, independent
+  chapter readings, empirical repair and a separate final editorial opinion.
+  Carry limits and evidence across versions. Preserve earlier contracts.
+
 - Recover guided missions from a single live journal, with a writer's
   version-specific readback after review. Retain failed attempts and link
   proven retries in standalone traces without rewriting history.

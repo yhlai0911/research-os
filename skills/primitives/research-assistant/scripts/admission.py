@@ -1,4 +1,5 @@
 """Evidence order for a new direction. A receipt proves provenance, never merit."""
+import hashlib
 import json
 import re
 import unicodedata
@@ -22,10 +23,31 @@ LEVEL_TEST = {"master": "replication", "doctoral": "originality",
 
 
 def need_intake(text):
+    if (re.search(r"實證研究|empirical study", text, re.I)
+            and re.search(r"《[^》]+》|target journal|期刊投稿", text, re.I)):
+        return True
     return (re.search(r"新手|從零|不會寫|沒寫過|沒(?:有)?經驗|不知道怎麼|沒(?:有)?題目|"
                       r"第一次寫|只(?:有|知道).{0,8}方向|還沒定題|題目還沒定|從哪裡開始|"
                       r"beginner|never written|no topic|from scratch|first (?:thesis|dissertation|proposal)", text, re.I)
-            and re.search(r"論文|計[畫劃]書|thesis|dissertation|proposal", text, re.I))
+            and re.search(r"論文|計[畫劃]書|期刊|學刊|實證研究|thesis|dissertation|proposal|journal paper", text, re.I))
+
+
+def check_requirements(text, lifecycle, requirements):
+    """Retain the excerpts explicitly marked as fixed by the intake actor."""
+    if requirements is None or requirements == []:
+        return []
+    if lifecycle < 3 or not isinstance(requirements, list):
+        raise ValueError("use --require only on a lifecycle 3 intake")
+    parts = text.split(maxsplit=1)
+    fixed = []
+    for excerpt in requirements:
+        excerpt = excerpt.strip() if isinstance(excerpt, str) else ""
+        if not excerpt or len(parts) != 2 or excerpt not in parts[1]:
+            raise ValueError("each requirement must be a literal excerpt of the confirmed direction")
+        if excerpt in fixed:
+            raise ValueError("duplicate requirement")
+        fixed.append(excerpt)
+    return fixed
 
 
 def progress(events, tasks, stale):
@@ -36,11 +58,25 @@ def progress(events, tasks, stale):
         return dict(next="intake", need=None, intake=start["seq"], completed={}, approved=False)
     state = dict(level=start["level"], direction=start["text"], intake=start["seq"],
                  protocol=start.get("protocol", 1),
+                 lifecycle=start.get("lifecycle", 0),
                  deliverable=start.get("deliverable"),
                  completed={}, options=[], choice=None, next="landscape", approved=False)
+    if start.get("commission"):
+        state["commission"] = start["commission"]
+    if start.get("requirements"):
+        version = 4 if "commission" in state else state["lifecycle"]
+        state["requirements"] = check_requirements(start["text"], version, start["requirements"])
     for e in events[start["seq"]:]:
         step = state["next"]
         if step == "choice" and e["op"] == "select":
+            if state["lifecycle"] >= 3:
+                state["selection_evidence"] = decision(events[:e["seq"]-1], state, e["task"], e["actor"])
+                reviewed = tasks[state["completed"]["screen"]]["result"]["receipt"]["reviews"]
+                action = choice_action(state["selection_evidence"]["reply"]["text"], e["text"],
+                                       [r["id"] for r in reviewed])
+                if (e["text"] not in state["options"] or not action
+                        or (action == "explain") != bool(e.get("explanation"))):
+                    raise ValueError("selection does not match recorded learner choice")
             state.update(choice=e["text"], next="question", selection=e["seq"],
                          selection_reply=e.get("task"))
         if e["op"] != "finish":
@@ -53,7 +89,7 @@ def progress(events, tasks, stale):
             continue
         receipt = e["receipt"]
         repair = e.get("repair")
-        if step in ("screen", "defense") and receipt.get("verdict") == "revise":
+        if not repair and step in ("screen", "defense") and receipt.get("verdict") == "revise":
             repair = receipt
         if repair:
             state["revise"] = repair["return_to"]
@@ -65,6 +101,7 @@ def progress(events, tasks, stale):
                 state.update(choice=None, options=[])
                 state.pop("selection", None)
                 state.pop("selection_reply", None)
+                state.pop("selection_evidence", None)
             continue
         state.pop("revise", None)
         state.pop("reason", None)
@@ -77,7 +114,7 @@ def progress(events, tasks, stale):
         after = tasks[state["completed"]["screen"]]["result"]["seq"]
         reply = next((e for e in reversed(events[after:]) if e["op"] == "reply"
                       and "topic" not in e), None)
-        if reply and reply["task"] > after:
+        if reply and reply["task"] > after and (state["lifecycle"] < 3 or "choice_evidence" in reply):
             reviewed = tasks[state["completed"]["screen"]]["result"]["receipt"]["reviews"]
             for option in state["options"]:
                 if learner_question(reply["text"], option, [r["id"] for r in reviewed]):
@@ -133,7 +170,8 @@ def choice_action(text, option, options):
     if option not in options or option.casefold() in ("continue", "yes", "ok", "no"):
         return None
     match = re.fullmatch(
-        r"((?:我(?:要|決定)?選(?:擇)?|i (?:choose|pick|select)\b)\s*(?:(?:方案|option\b)\s*)?)?"
+        r"((?:我(?:要|想|決定)?選(?:擇)?(?:這一?[輪轮次]的?|本[輪轮次]的?)?|i (?:choose|pick|select)\b)"
+        r"\s*(?:(?:方案|option\b)\s*)?)?"
         + re.escape(option) + r"(?:\s*方案)?(?:([。.,!])\s*(.*))?", answer, re.S | re.I)
     if not match:
         return None
@@ -147,11 +185,30 @@ def choice_action(text, option, options):
     independent = declaration and separator != ","
     if not independent and not re.match(r"因為|理由|我(?:比較)?(?:好奇|想知道|想了解|想看)|because\b", rest):
         return None
-    if not re.search(r"\w", rest) or WITHDRAWAL.search(rest) or RECONSIDER.search(rest):
+    # A research question about an outcome and a delegated measurement choice
+    # need not revoke an explicit decision. Never mask denial, a new option,
+    # reconsideration of the topic itself or a request to stop.
+    if not re.search(r"\w", rest) or WITHDRAWAL.search(rest):
+        return None
+    if independent:
+        # An embedded research outcome is not a question about which option to pick.
+        # Normalize only the outcome phrase, leaving any withdrawal or condition visible.
+        if re.search(r"我(?:比較)?想(?:知道|了解)", rest):
+            rest = re.sub(r"((?:各自|分別)?)(?:怎麼|如何)(變化|變動|變|反應|演變|發展)"
+                          r"(?:,才會讓)?(?=[,。!]|$|[^。!?]{1,25}。)", r"\1\2", rest)
+        # A reason for the already identified option is not a second vote.
+        # Keep the rest intact so a condition, a new option or a withdrawal wins.
+        rest = re.sub(r"(^|[。.!]\s*)我選(?:擇)?這(?:一)?(?:題|個方案)是因為(?=\s*\w)",
+                      r"\1理由是", rest)
+        rest = re.sub(r"(我(?:比較)?想知道[^。!?\n]{1,75}?)是不是(?=(?:也|會|更|比較|較|容易|可能))",
+                      r"\1是否", rest)
+        rest = re.sub(r"(?:請你|請)?幫我選(?:擇)?(?=(?:有根據的|合理的?|合適的?|一個)?"
+                      r"(?:門檻|標準|量尺|指標|基準|衡量方式|定義)(?:[,。!?\s]|$))", "協助決定", rest)
+    if RECONSIDER.search(rest):
         return None
     action = "select"
     for sentence in re.split(r"(?<=[。.!?])|\n", rest):
-        if QUESTION.search(sentence):
+        if QUESTION.search(sentence) or re.search(r"用白話(?:解釋|說明)|解釋一下|說明一下", sentence):
             if (not independent or not MEANING.search(sentence)
                     or re.search(r"選項|方案|我的選擇|\b(?:choice|option|decision|topic)\b", sentence)):
                 return None
@@ -169,7 +226,79 @@ def explicit_choice(text, option, options):
     return choice_action(text, option, options) == "select"
 
 
-def check_choice(events, state, reply, option, answer=None):
+def identity(actor):
+    """Compare declared actors. These local labels cannot verify a person's identity."""
+    return unicodedata.normalize("NFKC", actor).strip().casefold()
+
+
+def reference(event):
+    row = {key: event[key] for key in ("seq", "task", "actor", "op", "text", "root", "utc")}
+    body = json.dumps(row, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+    return dict(seq=event["seq"], actor=event["actor"], text=event["text"],
+                sha256=hashlib.sha256(body.encode()).hexdigest())
+
+
+def bind_choice(events, state, question, learner):
+    """Only an addressed invitation about this screened menu can authorize selection."""
+    current = state.get("lifecycle", 0) >= 3 and state.get("next") == "choice"
+    if learner is None:
+        if current and question.get("task") == state["completed"]["screen"]:
+            raise ValueError("address this choice question with --learner")
+        return {}
+    if not current or question.get("task") != state["completed"]["screen"]:
+        raise ValueError("ask after review with --task <current screen open seq> --learner <actor>")
+    require({"learner": learner}, "learner")
+    team = {identity(e["actor"]) for e in events[state["intake"]-1:] if e["op"] in ("open", "intake")}
+    if identity(learner) in team | {identity(question["actor"])}:
+        raise ValueError("use a learner distinct from the team and questioner")
+    prompt = unicodedata.normalize("NFKC", question["text"]).translate(CHOICE_VARIANTS)
+    # A venue name containing 選擇權 or an indefinite English article is not an invitation or ID.
+    invitation = re.search(r"選(?!擇[權权]|項)|挑|哪(?:一)?(?:個|題|項)|\b(?:choose|pick|select|prefer|which)\b",
+                           prompt, re.I)
+    ids = set(re.findall(r"[A-Za-z0-9_-]+", prompt))
+    if not invitation or not ids.issuperset(state["options"]):
+        raise ValueError("invite a choice listing all eligible option IDs")
+    binding = dict(intake=state["intake"], screen=question["task"], learner=learner,
+                   options=state["options"], question=reference(question))
+    if state.get("requirements"):
+        screen = next(e["receipt"] for e in events if e["op"] == "finish" and e["task"] == question["task"])
+        excluded = {row["id"] for row in screen["reviews"]} - set(state["options"])
+        if ids & excluded:
+            raise ValueError("keep ineligible IDs out of the choice invitation")
+        binding["requirements"] = state["requirements"]
+    return dict(choice_prompt=binding)
+
+
+def verify_reply(events, state, reply):
+    question = events[reply["task"]-1]
+    prompt = question.get("choice_prompt")
+    if not prompt:
+        return {}
+    if identity(reply["actor"]) != identity(prompt["learner"]):
+        raise ValueError("only the named learner can reply to this choice question")
+    # Let a learner close a pending question after evidence changed, without consent.
+    if state.get("next") != "choice" or state["completed"]["screen"] != prompt["screen"]:
+        return {}
+    current = bind_choice(events, state, question, prompt["learner"])
+    if question["op"] != "ask" or current.get("choice_prompt") != prompt:
+        raise ValueError("changed choice question or screen")
+    return dict(choice_evidence=dict(prompt, reply=reference(reply)))
+
+
+def decision(events, state, seq, actor):
+    reply = next((e for e in reversed(events) if e["op"] == "reply" and "topic" not in e), None)
+    if not reply or reply["seq"] != seq or "choice_evidence" not in reply:
+        raise ValueError("use the latest reply to the screened choice question addressed with --learner")
+    question = events[reply["task"]-1]
+    if not actor or identity(actor) != identity(question["actor"]):
+        raise ValueError("the original questioner must record the learner's choice")
+    evidence = verify_reply(events, state, reply).get("choice_evidence")
+    if not evidence or evidence != reply["choice_evidence"]:
+        raise ValueError("changed learner response or choice question")
+    return evidence
+
+
+def check_choice(events, state, reply, option, answer=None, actor=None):
     if state["next"] != "choice" or option not in state["options"]:
         raise ValueError("choose a reviewed option")
     screen = state["completed"]["screen"]
@@ -181,6 +310,8 @@ def check_choice(events, state, reply, option, answer=None):
     if reply not in responses or reply != max(responses) or responses[reply]["task"] <= next(
             e["seq"] for e in events if e["op"] == "finish" and e["task"] == screen):
         raise ValueError("use the latest answer to a question asked after review")
+    if state.get("lifecycle", 0) >= 3:
+        decision(events, state, reply, actor)
     pending = state.get("pending_choice", {})
     if pending.get("reply") == reply and pending.get("option") == option:
         if not answer:
@@ -222,6 +353,21 @@ def distinct_fields(pairs):
             raise ValueError("duplicate receipt field: " + key)
         doc[key] = value
     return doc
+
+
+def scope_issues(rows, requirements, stage):
+    """Both readers assess each excerpt independently, including for rejected options."""
+    issues = []
+    for row in rows:
+        checks = records(row, "requirements", "requirement status reason")
+        if len(checks) != len(requirements) or {c["requirement"] for c in checks} != set(requirements):
+            raise ValueError("assess every confirmed requirement exactly once for " + row["id"])
+        for check in checks:
+            if check["status"] not in ("addressed", "incompatible", "uncertain"):
+                raise ValueError("classify each requirement as addressed, incompatible or uncertain")
+            if check["status"] != "addressed":
+                issues.append(dict(check, stage=stage, id=row["id"]))
+    return issues
 
 
 def verify(path, stage, state, tasks):
@@ -285,6 +431,8 @@ def verify(path, stage, state, tasks):
             if any(r[key] not in {a["id"] for a in prior(source)[field]} for r in rows):
                 raise ValueError("unknown " + key)
         require(doc, "contrast")
+        if state.get("requirements"):
+            scope_issues(rows, state["requirements"], stage)
         if rigorous:
             contrast.classify(rows)
             for option in rows:
@@ -297,15 +445,26 @@ def verify(path, stage, state, tasks):
         if {r["id"] for r in rows} != expected or any(
                 r["disposition"] not in ("offer", "return") for r in rows):
             raise ValueError("judge every target")
+        if stage == "screen" and state.get("requirements"):
+            fixed = state["requirements"]
+            issues = (scope_issues(prior("options")["options"], fixed, "options")
+                      + scope_issues(rows, fixed, stage))
+            doc["scope_issues"] = issues
+            blocked = {issue["id"] for issue in issues}
+            # Preserve submitted reviews. Apply contrast and feasibility checks to the real offers.
+            rows = [dict(r, disposition="return") if r["id"] in blocked else r for r in rows]
         eligible = [r["id"] for r in rows if r["disposition"] == "offer"]
         if doc["verdict"] == "revise":
             key = doc.get("return_to")
             if key not in state["completed"] or key == "screen":
                 raise ValueError("name the earlier stage to redo")
+        elif stage == "screen" and state.get("requirements") and not eligible and doc["verdict"] == "recommend":
+            # No endorsement is possible. Keep the failed screen for the return to research.
+            return dict(doc, eligible=[])
         elif doc["verdict"] != "recommend" or doc.get("recommendation") not in eligible:
             raise ValueError("no supported recommendation")
         if stage == "screen" and state["level"] in ADVANCED:
-            contrast.validate(prior("options"), prior("landscape"), doc)
+            contrast.validate(prior("options"), prior("landscape"), dict(doc, reviews=rows))
         if rigorous and doc["verdict"] == "recommend":
             routes = {r["id"]: r for r in prior("access")["routes"]}
             proposals = {o["id"]: o for o in prior("options")["options"]}
@@ -355,6 +514,12 @@ def verify(path, stage, state, tasks):
 
 def repair_for(stage, doc, state):
     """Keep the receipt intact, return to evidence before offering a false choice."""
+    if stage == "screen" and state.get("requirements") and not doc["eligible"]:
+        details = [f"{i['id']} ({i['stage']}) {i['requirement']} — {i['status']}: {i['reason']}"
+                   for i in doc["scope_issues"]]
+        return dict(return_to=doc["return_to"] if doc["verdict"] == "revise" else "options",
+                    reason="\n".join(["No eligible offer. Retain the confirmed requirements.",
+                                      doc["reason"], *details]))
     if state.get("protocol", 1) < 2 or state["level"] not in ADVANCED:
         return None
     if stage == "options" and contrast.shared_proxy(doc["options"]):

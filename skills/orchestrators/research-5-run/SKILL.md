@@ -5,6 +5,15 @@ description: Claim and execute one eligible research workpackage with bounded au
 
 # Step 5 - Run a Task
 
+In brokered paired analysis create challenges.json keyed exactly by the
+tests in burdens.json. Each row needs code (exact run.py substring),
+observation (exact results.csv substring), independent (separate calculation
+or counterexample), discrepancy, verdict (supported, refuted or bounded)
+and consequence (exact analysis.md passage). Each exact excerpt must have
+8+ characters. Preserve adverse results and failed attempts. Repeating
+the original software call is not an independent check. Revisit design
+and derivative claims whenever an assumption fails.
+
 For daily OHLC series run [market checks](../../primitives/data-feasibility/references/market-data.md)
 on the complete permitted data before aggregation. Bind anomalies to actual
 observations and compare the refit under the same estimator. Preserve the
@@ -73,6 +82,12 @@ Do not silently broaden scope. A newly discovered design decision stops executio
 
 ## Test the package and the project
 
+For a guided lifecycle 3 paper read [empirical diagnostics](references/empirical.md)
+before sealing each eligible package. Include exactly one versioned
+`*-diagnostics.json` and its inputs as outputs, even for data-only work.
+Compute applicable checks on the actual observations. Preserve the findings
+for automatic methods routing and independent review.
+
 Run the package-local acceptance checks and its predeclared falsifier. Then run the project-level integration, reproducibility, or consistency check named in the package. Invoke `$research-review` when the package changes a load-bearing contribution, theory, identification, measurement, result, or destination-readiness claim.
 
 Classify the domain result:
@@ -117,3 +132,8 @@ If execution stops before sealing, preserve the active claim and exact continuat
 - no commit, push, submission, upload, purchase, message, or institutional commitment occurred without separate authority.
 
 Hand off one eligible package to `research-5-run`, an unresolved gate to its owner, or an accepted set to `research-6-review` according to the routing table. Name the required evidence and stop. Never run either workflow yourself.
+
+## Local resource routing
+
+Run applicable checks and retain output: [check_empirical.py](scripts/check_empirical.py).
+Use matching templates or fixtures before handoff: [empirical-repair-review.json](assets/empirical-repair-review.json), [empirical-repair.json](assets/empirical-repair.json), [estimation-diagnostics.json](assets/estimation-diagnostics.json), [execution-receipt.json](assets/execution-receipt.json), [non-estimation-diagnostics.json](assets/non-estimation-diagnostics.json).

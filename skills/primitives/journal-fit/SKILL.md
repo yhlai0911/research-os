@@ -5,6 +5,20 @@ description: "Match a research contribution, evidence standard, method, and narr
 
 # Journal Fit
 
+Before outlining, construct a comparison table of actual papers and refresh
+it at review. Select comparable questions and methods, explain exclusions,
+record DOI or publisher locator, publication status, page range and access.
+Use abstracts only for observable claims. For full texts cite page-specific
+examples of the puzzle, nearest comparison, derivation, exhibit and challenge.
+Separate same-venue evidence from outside methodological exemplars. Give
+the writer a concrete task and the referee a falsification check per chapter.
+Never infer section lengths from total pages. Report sample limitations.
+When available run python scripts/peers.py peers.json on a local array of
+title, url, access, target (boolean), pages (inclusive pair for target),
+text (local filename for full text separated by form feeds) and anchors
+(pairs of one-based page and literal passage for full text). Check venue
+identity and publication status separately. Record limitations in benchmark.md.
+
 Choose an **audience**, not a prestige label. Match what the project changes, how it knows, and who must care.
 
 ## Load the research contract
@@ -18,7 +32,17 @@ Preserve the resolved claims registry's `schema_version`, declared `statuses`, e
 
 ## Build the outlet set
 
-1. Identify three to five plausible journals spanning the real disciplinary boundary. Include a safer fit when appropriate.
+For a named or confirmed target load [comparable articles](references/comparables.md)
+before setting scope and again for each manuscript version. Use the one-outlet
+branch throughout. Compare articles within that venue and report remaining
+risks, preserving the researcher's choice. Skip the shortlist, ranking and
+fallback requirements below unless alternatives were requested. Before a draft
+exists, pin the brief and planned version, then recheck the resulting draft.
+On a guided `article_step=outlet` return the verified comparison.json in
+the resolved reviews directory. The chapter writer will copy this exact
+record into the new manuscript version before independent reading.
+
+1. For an open venue search identify three to five plausible journals spanning the real disciplinary boundary. Include a safer fit when appropriate.
 2. Verify current aims and scope, article types, author instructions, data and code policies, ethics requirements, fees, and submission constraints from official journal or publisher pages.
 3. Inspect recent relevant articles or official issue contents to test revealed audience fit. Do not rely on scope prose alone.
 4. Record the date of every volatile fact.
@@ -36,7 +60,7 @@ Reuse the current registered fit review for the same paper, or create `<paper-id
 
 Register the outcome and read it back per the writeback protocol.
 
-Set artifact status `complete` only when the shortlist and ranking have current primary-source support; use `partial` when nonfatal volatile facts or outlet comparisons remain unresolved, and `blocked` when the paper, contribution, official requirements, or required resolved path cannot be verified.
+Set artifact status `complete` only when the applicable recommendation has current primary-source support and the draft was rechecked. Use `partial` when nonfatal facts, outlet comparisons or manuscript confirmation remain unresolved, and `blocked` when the contribution, official requirements or required resolved path cannot be verified. Keep scope and access limits on a provisional plan.
 
 ## Stop conditions
 
@@ -50,7 +74,7 @@ Set artifact status `complete` only when the shortlist and ranking have current 
 
 Finish only when:
 
-- three to five plausible outlets have current primary-source evidence;
+- the target or three to five candidate outlets have current primary-source evidence;
 - every outlet is assessed on all substantive and operational dimensions;
 - facts and inferences are visibly separated and dated;
 - each recommendation names required changes and disqualifiers;
@@ -58,3 +82,8 @@ Finish only when:
 - any confirmed target decision points to the saved fit review;
 - the saved fit review, affected claim and decision records, and Artifact-index row are re-read and agree on target identity, IDs, paths, evidence dates, recommendation, and status; and
 - the run is reported `complete` only after that readback passes, otherwise `partial` or `blocked` according to the status rule above.
+
+## Local resource routing
+
+Run applicable checks and retain output: [compare.py](scripts/compare.py).
+Use matching templates or fixtures before handoff: [comparison.json](assets/comparison.json).

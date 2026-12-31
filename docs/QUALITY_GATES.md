@@ -25,6 +25,7 @@ Run:
 
 ```bash
 uv run python scripts/sync_catalog.py --check
+uv run python scripts/applications.py index
 uv run python scripts/validate_repository.py
 uv run pytest
 ```
@@ -32,6 +33,17 @@ uv run pytest
 The catalog, generated metadata, docs, project version, and discovered skill directories must agree exactly.
 
 The Matt port map must name the pinned upstream commit, contain exactly the 41 upstream skills in that commit once each, point every retained mechanism to an existing Research OS skill, and give an explicit reason for every rejected domain-specific behavior.
+
+## Application and specialist review
+
+The [application contract](APPLICATIONS.zh-TW.md) applies equally to bundled and community packages. Each release candidate must demonstrate these checks.
+
+1. Validate the skill identity, version, exact core compatibility, dependencies, stage practices, source guidance, check IDs and local specialist guides. Regenerate the bundled discovery index only for changes to bundled metadata or core inventory.
+2. Test a positive trigger, near miss, mixed domain and method, missing requirement, and a changed file after binding. A generic path cannot waive a matched professional requirement. Independent application receipts must coexist with the core.
+3. Verify a portable third-party round trip in a fresh target. Confirm that discovery, validation and installation leave application scripts unexecuted. Reject archive paths outside the declared package, mismatched checksums, shadowing, symlinks, and unfinished drafts. Review the content and sharing rights before use.
+4. For an academic deliverable, map each required criterion to evidence and a reproducible retest. Require an independent specialist to check the frozen work, state objections and specify evidence that would reverse the verdict. A valid manifest, successful installation, page count or rubric score cannot establish scholarly adequacy.
+
+The automated contract and interoperability checks are in `tests/test_app_ecosystem.py`. Separate expert review establishes substantive quality.
 
 ## Research artifact gate
 
@@ -59,7 +71,7 @@ Before release, forward evaluations run the public prompts against fresh agents 
 
 The public installation path must:
 
-1. identify Research OS as a 43-skill suite rather than one root skill;
+1. identify the 44 core skills and distinguish separately installed applications,
 2. default to `$CODEX_HOME/skills` or `~/.codex/skills` without a placeholder;
 3. fail before writing when any destination or ownership marker conflicts;
 4. install every catalogued `SKILL.md` and `agents/openai.yaml`;

@@ -6,6 +6,29 @@ from test_continuity import call, d  # noqa: F401
 from test_guided_recovery import study  # noqa: F401
 
 
+@pytest.mark.parametrize("reply,expected", [
+    ("我選這一輪的 A。", "select"),
+    ("我選 A。我理解是每天都可以檢查。我選這題是因為能看到準確度。", "select"),
+    ("我選 A。我選擇這個方案是因為可以驗證負結果。", "select"),
+    ("我选 A。我选这题是因为有比较的基准。", "select"),
+    ("我選 A。我選這題是因為還沒看 B。", None),
+    ("我選 A。我選這題是因為有資料。但我想換題。", None),
+    ("我選 A。我選這題是因為有資料。取消。", None),
+    ("我選 A。我選這題是因為有資料才會做。", None),
+    ("我選 A。如果我選這題是因為好做呢？", None),
+    ("我選本輪的Ａ。我想知道換老師以後，學生是不是也比較容易缺課。請你幫我選有根據的標準，也用白話解釋一下。", "explain"),
+    ("我選這次的 A。請你幫我選合適的指標。", "select"),
+    ("我選這次的 A。請你幫我選合適的指標。先停。", None),
+    ("我選本輪 A。我想知道是不是應該改選其他方向。", None),
+    ("我選這一輪的 A。請你再幫我選一個題目。", None),
+    ("我選上輪的 A。", None),
+    ("我選這一輪的 A。上次是 B。", None),
+    ("我選這一輪的 A。其實我不是要這個。", None)
+])
+def test_current_round_and_delegated_measurement(reply, expected):
+    assert d.admission.choice_action(reply, "A", ["A", "B"]) == expected
+
+
 ROTATION = ("我選 X。甲不漲了，換乙開始漲，這就是我想的接棒。"
             "我比較好奇 ChatGPT 出來以後，這樣輪流漲的情況有沒有變得更常見。"
             "漲多少我倒是沒那麼在意。")

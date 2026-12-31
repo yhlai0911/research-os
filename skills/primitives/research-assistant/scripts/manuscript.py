@@ -122,9 +122,15 @@ def finding(root, task, hashes, state):
     if len(reports) != 1:
         raise ValueError("attach one versioned " + CHECKS[need])
     text = resolve(root, reports[0]).read_text(encoding="utf-8")
+    # Match the editorial check before handing off, while the reader can still correct a
+    # superseded report. A TeX target may have its own hash beside the rendered digest.
     status = re.match(r"Status: (complete|partial|blocked)\s*$", text, re.M)
     if not status or state["pdf_sha256"] not in text:
         raise ValueError("report needs status and exact PDF hash")
+    if task.get("lifecycle"):
+        header = re.split(r"(?im)^(?:base\b|previous\b|#)", text, 1)[0]
+        if not re.search(r"(?<!\w)" + state["pdf_sha256"] + r"(?!\w)", header):
+            raise ValueError("place the current exact PDF hash before any base version or section")
     result = dict(status=status[1], report=reports[0])
     if need == "citations":
         # Completing an inventory can expose a contradiction. Require the reader's
