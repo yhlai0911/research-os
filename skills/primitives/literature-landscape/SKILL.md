@@ -157,3 +157,8 @@ Begin with `Status: complete|partial|blocked`, `Updated`, and scope. Include the
 - Reach practical saturation: one additional backward/forward citation pass and one reformulated query add no new material stream, mechanism, method, or dispute.
 - Re-read the landscape and verify every evidence claim ID against the resolved claims registry.
 - Set artifact status `complete` only after all preceding criteria pass.
+
+## Local resource routing
+
+Run applicable checks and retain output: [check_trace.py](scripts/check_trace.py).
+Use matching templates or fixtures before handoff: [editions.csv](assets/editions.csv), [reading-trace.json](assets/reading-trace.json).

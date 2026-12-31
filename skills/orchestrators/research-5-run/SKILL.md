@@ -132,3 +132,8 @@ If execution stops before sealing, preserve the active claim and exact continuat
 - no commit, push, submission, upload, purchase, message, or institutional commitment occurred without separate authority.
 
 Hand off one eligible package to `research-5-run`, an unresolved gate to its owner, or an accepted set to `research-6-review` according to the routing table. Name the required evidence and stop. Never run either workflow yourself.
+
+## Local resource routing
+
+Run applicable checks and retain output: [check_empirical.py](scripts/check_empirical.py).
+Use matching templates or fixtures before handoff: [empirical-repair-review.json](assets/empirical-repair-review.json), [empirical-repair.json](assets/empirical-repair.json), [estimation-diagnostics.json](assets/estimation-diagnostics.json), [execution-receipt.json](assets/execution-receipt.json), [non-estimation-diagnostics.json](assets/non-estimation-diagnostics.json).

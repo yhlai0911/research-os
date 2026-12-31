@@ -5,6 +5,11 @@ description: "Write and revise evidence-led academic prose as a cumulative argum
 
 # Research Writing
 
+For route.json manuscripts use [section controller](scripts/sequence.py).
+Run next before every unit, save only after receiving the whole packet.
+Use [section revision](assets/section-revision.md) on a return. Finish
+with submit and pass the version to research-review. Never sign your review.
+
 For substantive drafting and revision, use the
 [argument revision exercise](references/argument-revision.md). Build the
 evidence outline before composing. Reverse-outline the actual prose after
@@ -196,3 +201,9 @@ Finish only when:
 - the saved draft, affected claim and decision records, and Artifact-index row are re-read and agree on target identity, IDs, paths, claim strength, and status; and
 - interactive-mode source identity, accepted blocks, and user edits are preserved; and
 - the run is reported `complete` only after that readback passes, otherwise `partial` or `blocked` according to the status rule above.
+
+## Local resource routing
+
+Read relevant guidance before deciding: [journal-practice.md](references/journal-practice.md), [manuscripts.json](references/manuscripts.json).
+Run applicable checks and retain output: [chapters.py](scripts/chapters.py), [check_latex_delivery.py](scripts/check_latex_delivery.py), [check_manuscript.py](scripts/check_manuscript.py), [check_table_values.py](scripts/check_table_values.py), [delivery.py](scripts/delivery.py), [develop.py](scripts/develop.py), [folio.py](scripts/folio.py), [journal_cycle.py](scripts/journal_cycle.py), [lineage.py](scripts/lineage.py), [obligations.py](scripts/obligations.py), [setup_manuscript.py](scripts/setup_manuscript.py).
+Use matching templates or fixtures before handoff: [academic-zh.tex](assets/academic-zh.tex), [academic.tex](assets/academic.tex), [build.sh](assets/build.sh), [depth.json](assets/depth.json), [education-apa.tex](assets/education-apa.tex), [engineering-ieee.tex](assets/engineering-ieee.tex), [finance-cover.tex](assets/finance-cover.tex), [finance-jf.tex](assets/finance-jf.tex), [finance-review.tex](assets/finance-review.tex), [history-hj.tex](assets/history-hj.tex), [manuscript-review.md](assets/manuscript-review.md), [plan-zh.tex](assets/plan-zh.tex), [plan.tex](assets/plan.tex), [table-values.json](assets/table-values.json).

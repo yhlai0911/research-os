@@ -82,3 +82,8 @@ Finish only when:
 - any confirmed target decision points to the saved fit review;
 - the saved fit review, affected claim and decision records, and Artifact-index row are re-read and agree on target identity, IDs, paths, evidence dates, recommendation, and status; and
 - the run is reported `complete` only after that readback passes, otherwise `partial` or `blocked` according to the status rule above.
+
+## Local resource routing
+
+Run applicable checks and retain output: [compare.py](scripts/compare.py).
+Use matching templates or fixtures before handoff: [comparison.json](assets/comparison.json).

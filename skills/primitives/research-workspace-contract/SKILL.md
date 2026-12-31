@@ -80,3 +80,9 @@ Use `complete` only when all required paths and index rows read back. Use `parti
 - Stop at a type or content conflict; never overwrite it.
 - Stop before migration, deletion, remote writes, or publication.
 - Report a missing required adapter key instead of probing the baseline path.
+
+## Local resource routing
+
+Read relevant guidance before deciding: [application-v1.schema.json](references/application-v1.schema.json), [applications.json](references/applications.json), [research-dialogue.md](references/research-dialogue.md), [study-framework.json](references/study-framework.json), [workpackage-gates.md](references/workpackage-gates.md).
+Run applicable checks and retain output: [application_contract.py](scripts/application_contract.py), [atomic_claim.py](scripts/atomic_claim.py), [build_comparison_packet.py](scripts/build_comparison_packet.py), [compose_study.py](scripts/compose_study.py), [next_step.py](scripts/next_step.py).
+Use matching templates or fixtures before handoff: [CONTEXT.md](assets/CONTEXT.md), [claims.yaml](assets/claims.yaml), [config.yaml](assets/config.yaml), [decision-record.md](assets/decision-record.md), [evidence-worksheet.md](assets/evidence-worksheet.md), [handoff.md](assets/handoff.md), [map.md](assets/map.md), [proposal.md](assets/proposal.md), [research-brief.md](assets/research-brief.md), [research-plan.md](assets/research-plan.md), [research-progress.json](assets/research-progress.json), [review.md](assets/review.md), [section-worksheet.md](assets/section-worksheet.md), [workpackage.md](assets/workpackage.md).

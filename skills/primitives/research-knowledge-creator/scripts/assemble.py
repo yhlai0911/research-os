@@ -113,6 +113,9 @@ def workflow(plan):
     previous = "commission and source register"
     for stage in ("idea", "literature", "topic", "data", "design", "analysis", "writing", "review"):
         rule = plan["stages"][stage]
+        if rule["test"].strip().lower().rstrip(".。") in {
+                "do good work", "做好研究", "把研究做好", "todo", "check"}:
+            raise ValueError("provide a discriminating stage test")
         lines.append(f"- {stage} consumes {previous}. Test: {rule['test']} "
                      f"Return if: {rule['stop']} Emit {stage} evidence with locator, "
                      "failed checks and next owner. Invalidate dependent results on change.")

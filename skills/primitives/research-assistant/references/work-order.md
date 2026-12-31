@@ -1,5 +1,27 @@
 # From request to independent return
 
+For an empirical journal article follow this cumulative route. The command
+S below denotes python $SK/research-writing/scripts/sequence.py in a flat
+installation. A trusted host records every complete stdout via
+research-writing/scripts/delivery.py issue into read-only RESEARCH_RECEIPTS.
+No receipts means provisional work only. Never write the receipt store.
+
+* First run S read REL for EACH key of route.json files, as separate shell
+  calls with no pipes, wrappers or trailing output. Read the full output.
+  S next repeats the first missing resource. A missing host must be reported.
+* Complete the research below before drafting. Freeze scope, survey, design
+  and evidence. Then S next by itself delivers the next goal and full prefix.
+  Write that one section as a TeX fragment. Run S save NAME NAME.tex, then
+  S next separately. Repeat until finished. Never batch-write the manuscript.
+  Use as many paragraphs and exhibits per question as the evidence warrants.
+* Place all saved fragments literally in main.tex with abstract first,
+  references and full exhibits. Compile, produce uses.json and run S submit.
+  Only submit checks the ordered section record. Audit alone is preliminary.
+  Return unresolved claims with the draft. On independent return, preserve
+  the previous directory. In a copy move the affected section records and all
+  following records to an archive, then repeat from next. A changed input
+  invalidates the whole sequence. Hand the new PDF back for independent review.
+
 Use the installed skills listed in route.json. Read each SKILL.md and selected
 reference in full before its task. Materialize the research, not a checklist.
 Use the current authorized library first, then pursue legal full texts when

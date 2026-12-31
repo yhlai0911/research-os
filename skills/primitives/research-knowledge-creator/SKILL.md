@@ -5,6 +5,14 @@ description: "Create, revise, test or prepare a reusable Research OS domain, met
 
 # Research Knowledge Creator
 
+When building a professional package, interview for jurisdiction, specific
+decisions, authorized editions and counterexamples. Extract the approved
+plan with [assembly](scripts/assemble.py). For each stage prepare a row as in
+[qualification](references/qualification.md). Use
+`python scripts/qualify.py answers.json plan.json cases.json LIBRARY DEST`
+instead of direct assembly. Direct builds remain experimental. Route a
+held-out example to research-review before recommending distribution.
+
 Before release, replay the compiled execution sequence with a real example
 and a near miss. Check that each source supports its rule and each rule changes
 an observable decision. Capture input, output locator, failure, owner, repair
@@ -82,3 +90,8 @@ below for a requested skeleton or editing an existing application.
 4. Report the tested version, evidence, limitations and next action. Share the
    archive only with verified distribution rights and explicit authorization
    for that destination. Preserve a private draft when sharing is unavailable.
+
+## Local resource routing
+
+Run applicable checks and retain output: [check_learning.py](scripts/check_learning.py), [compare_examples.py](scripts/compare_examples.py), [library.py](scripts/library.py), [materials.py](scripts/materials.py), [recall.py](scripts/recall.py), [route_examples.py](scripts/route_examples.py), [studio.py](scripts/studio.py).
+Use matching templates or fixtures before handoff: [build.json](assets/build.json).

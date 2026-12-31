@@ -62,3 +62,7 @@ inapplicable test from the design. Distinguish a negative result from an
 unexecuted check. Return missing evidence, changed constructs or model
 substitution to the appropriate owner with a concrete repair. A favorable
 recommendation does not grant permission to publish or trade.
+
+## Local resource routing
+
+Run applicable checks and retain output: [contrast.py](scripts/contrast.py).

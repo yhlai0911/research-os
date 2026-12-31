@@ -5,6 +5,12 @@ description: "Guide a researcher through Research OS by selecting, delegating to
 
 # Research Assistant
 
+For an article request start the commission below immediately. Preserve
+the exact message. Hand the resulting route to research-writing, which owns
+section sequencing, then research-review for a separate read and recheck.
+Do not substitute a short demonstration unless requested. A missing receipt
+host permits a provisional draft only. Report the specific unmet check.
+
 For a natural-language manuscript commission on a flat installation run
 `python scripts/commission_flow.py start REQUEST.txt` from an empty project
 using the absolute script path. Follow the emitted [work order](references/work-order.md).
@@ -149,3 +155,9 @@ Keep the research substance in its existing canonical artifact; use resolved han
 For novice demonstrations, read [novice-demonstration.md](references/novice-demonstration.md). Show each skill's name/use, the real operation, the before/after improvement and the condition for advancing. Retain original screenshots, times and actions; a saved reply page is not native Codex chat. Keep program/internal vocabulary out of learner-facing material, except skill names.
 
 Report completion of the requested guidance separately from completion of a workflow or study. State whether a route was selected, delegated, attempted, executed or verified. Keep the outcome partial when a required decision, artifact, readback or host capability is absent.
+
+## Local resource routing
+
+Read relevant guidance before deciding: [claim-scope.md](references/claim-scope.md), [handoff-routing.md](references/handoff-routing.md).
+Run applicable checks and retain output: [admission.py](scripts/admission.py), [article.py](scripts/article.py), [claim_scope.py](scripts/claim_scope.py), [commission.py](scripts/commission.py), [continuation.py](scripts/continuation.py), [contrast.py](scripts/contrast.py), [dispatch.py](scripts/dispatch.py), [exposure.py](scripts/exposure.py), [field_fit.py](scripts/field_fit.py), [handoff_state.py](scripts/handoff_state.py), [lifecycle.py](scripts/lifecycle.py), [manuscript.py](scripts/manuscript.py), [mission.py](scripts/mission.py), [paired.py](scripts/paired.py), [professional.py](scripts/professional.py), [scholarship.py](scripts/scholarship.py), [topic_flow.py](scripts/topic_flow.py).
+Use matching templates or fixtures before handoff: [workflow-routes.json](assets/workflow-routes.json).

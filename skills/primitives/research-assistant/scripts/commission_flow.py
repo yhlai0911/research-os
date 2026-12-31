@@ -29,7 +29,7 @@ def route(root, request):
     files.append(root / "research-writing/references/argument-revision.md")
     for name in selected:
         for rel in ("references/knowledge.md", "references/discipline.json",
-                    "assets/professional-checks.json"):
+                    "assets/professional-checks.json", "assets/qualification.json"):
             if (root/name/rel).is_file():
                 files.append(root/name/rel)
     return dict(request=request, skills=selected,
@@ -134,6 +134,7 @@ if __name__ == "__main__":
         with open("route.json", "x") as f:
             json.dump(plan, f, ensure_ascii=False, indent=2)
         print(plan["skills"])
+        print("Use research-writing/scripts/sequence.py next before writing any prose.")
         print((HOME/"research-assistant/references/work-order.md").read_text())
     elif sys.argv[1:] == ["audit"]:
         print(json.dumps(audit(HOME, Path.cwd(), Path(os.environ["RESEARCH_INPUTS"])),

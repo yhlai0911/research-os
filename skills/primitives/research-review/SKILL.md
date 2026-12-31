@@ -5,6 +5,13 @@ description: "Review research as a skeptical journal panel across contribution, 
 
 # Research Review
 
+When a commissioned draft arrives, use [independent review](assets/independent-review.json)
+and [discrimination](references/discrimination.md). Return a reader report
+with issues keyed by persistent ID, decision, reason, and actionable retest.
+On each revision reopen the entire changed argument and compare the diff.
+Only accept against the new manuscript hash with a located quote. Forward
+remaining items to research-writing even when the numerical score is high.
+
 For matched studies include the complete revised section decisions as
 `units` in the external report for settle.py. Missing coverage remains open.
 For natural commissions inherit the audit pending list and every earlier
@@ -222,3 +229,9 @@ Finish only when:
 - the saved review and all affected claim records cross-reference the pinned target;
 - the saved review, comparison packet when present, affected claim records, and Artifact-index row are re-read and agree on base/target identity, packet hash, IDs, paths, verdict, and status; and
 - the run is reported `complete` only after that readback passes, otherwise `partial` or `blocked` according to the status rule above.
+
+## Local resource routing
+
+Read relevant guidance before deciding: [nstc.md](references/nstc.md).
+Run applicable checks and retain output: [blind_copy.py](scripts/blind_copy.py), [compare_ratings.py](scripts/compare_ratings.py), [discriminate.py](scripts/discriminate.py), [prefix_audit.py](scripts/prefix_audit.py), [score_review.py](scripts/score_review.py), [settle.py](scripts/settle.py), [units.py](scripts/units.py).
+Use matching templates or fixtures before handoff: [paired-review.json](assets/paired-review.json), [review.zh-TW.xlsx](assets/review.zh-TW.xlsx), [rubrics.json](assets/rubrics.json).

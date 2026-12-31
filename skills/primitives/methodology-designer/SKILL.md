@@ -124,3 +124,8 @@ Finish only when:
 - no row contains an unresolved silent dependency;
 - the saved methodology artifact, affected claim and decision records, and Artifact-index row are re-read and agree on IDs, paths, dependencies, and status; and
 - the run is reported `complete` only after that readback passes, otherwise `partial` or `blocked` according to the status rule above.
+
+## Local resource routing
+
+Run applicable checks and retain output: [check_contrast.py](scripts/check_contrast.py).
+Use matching templates or fixtures before handoff: [contrast.json](assets/contrast.json).
