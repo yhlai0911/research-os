@@ -48,8 +48,22 @@ def reconcile(project, report, manifest, actor):
             raise ValueError("ambiguous reply")
         if row["decision"] != "accepted" or response[0] == "open":
             pending.append(issue)
+    pending.extend(inherit(project, report))
     return {"reader":report["reader"], "rechecked":issues, "pending":pending,
             "new_issues":report["new_issues"], "advisory":True}
+
+
+def inherit(project, report):
+    import runpy
+    carry = ["new:" + str(item) for item in report["new_issues"]]
+    book = project / "revision-book"
+    if not book.is_dir():
+        return carry + ["section:missing-book"]
+    if not report.get("units"):
+        return carry + ["section:missing-review"]
+    inspect = runpy.run_path(str(Path(__file__).with_name("units.py")))["inspect"]
+    result = inspect(book, report["units"])
+    return carry + ["section:" + name for name in result["pending"]]
 
 
 if __name__ == "__main__":

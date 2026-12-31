@@ -5,6 +5,13 @@ description: "Review research as a skeptical journal panel across contribution, 
 
 # Research Review
 
+For matched studies include the complete revised section decisions as
+`units` in the external report for settle.py. Missing coverage remains open.
+For natural commissions inherit the audit pending list and every earlier
+report. Assign new IDs for new defects. Include the manuscript hash, exact
+passage and independent retest before closing any ID. Author claims alone
+cannot close questions. Check the reader identity outside the project.
+
 When a return exposes missing expertise, identify the failed inference,
 the smallest counterexample and the skill that owns the decision. Route
 these to research-knowledge-creator for external comparison. A frozen

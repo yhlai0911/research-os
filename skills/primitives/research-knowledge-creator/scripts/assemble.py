@@ -107,6 +107,22 @@ def contracts(answers, plan, index):
             "assets/professional-checks.json": checks}
 
 
+def workflow(plan):
+    """Compile stage dependencies from the approved plan, never execute package code."""
+    lines = []
+    previous = "commission and source register"
+    for stage in ("idea", "literature", "topic", "data", "design", "analysis", "writing", "review"):
+        rule = plan["stages"][stage]
+        lines.append(f"- {stage} consumes {previous}. Test: {rule['test']} "
+                     f"Return if: {rule['stop']} Emit {stage} evidence with locator, "
+                     "failed checks and next owner. Invalidate dependent results on change.")
+        for criterion in plan["criteria"]:
+            if stage in criterion["stages"]:
+                lines.append(f"  - {criterion['id']} Recheck: {criterion['retest']}")
+        previous = stage + " evidence"
+    return "\n".join(lines)
+
+
 def write_instructions(folder, answers, plan):
     title = plan["title"]
     description = f"Apply {title} when the task involves " + ", ".join(plan["cues"]) + "."
@@ -132,6 +148,10 @@ research question and available material before applying a method.
 4. Hand off the version, evidence locations and open objections. An independent
    reader repeats each [required check](assets/professional-checks.json) on the
    same materials. Record the result and reopen any unsupported claim.
+
+## Execution sequence
+
+{workflow(plan)}
 
 ## Reporting convention
 

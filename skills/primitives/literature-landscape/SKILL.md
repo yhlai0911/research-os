@@ -5,6 +5,14 @@ description: "Map a literature into theories, mechanisms, methods, data, finding
 
 # Literature Landscape
 
+Resolve identifiers with Crossref, inspect the publisher version and seek
+authorized repository or working versions via OpenAlex, institutional archives
+and field indexes. Match authors, sample, equations and version dates before
+borrowing details. Record query, access outcome, page/table and next route.
+Synthesize by competing predictions, explain disagreement using measurement,
+design and scope, and record a result that would reverse each synthesis.
+Treat abstracts as discovery evidence only. Never upgrade missing detail to absence.
+
 Before writing a synthesis, align each study's unit, comparison, outcome
 definition, horizon, design and uncertainty. Separate incomparable questions
 and repeated estimates from one sample. Explain disagreement by changing

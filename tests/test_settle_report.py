@@ -29,7 +29,7 @@ def test_settlement(tmp_path):
         run()
     report["issues"]["R1"] = dict(decision="accepted", quote=files["main.tex"],
                                   test="read again", reason="bounded")
-    assert run()["pending"] == ["R1"]
+    assert run()["pending"] == ["R1", "section:missing-book"]
     report["reader"] = "U"
     with pytest.raises(ValueError):
         run()

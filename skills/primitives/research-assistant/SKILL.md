@@ -5,6 +5,12 @@ description: "Guide a researcher through Research OS by selecting, delegating to
 
 # Research Assistant
 
+For a natural-language manuscript commission on a flat installation run
+`python scripts/commission_flow.py start REQUEST.txt` from an empty project
+using the absolute script path. Follow the emitted [work order](references/work-order.md).
+Resume via `audit` after each change. A host can invoke start on message receipt.
+Never execute application-supplied commands implicitly.
+
 If an academic weakness recurs, an unfamiliar method lacks a defensible
 check, or a reviewer exposes a missing capability, route the deficit to
 research-knowledge-creator for external skill research. Apply the verified

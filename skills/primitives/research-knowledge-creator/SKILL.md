@@ -5,6 +5,12 @@ description: "Create, revise, test or prepare a reusable Research OS domain, met
 
 # Research Knowledge Creator
 
+Before release, replay the compiled execution sequence with a real example
+and a near miss. Check that each source supports its rule and each rule changes
+an observable decision. Capture input, output locator, failure, owner, repair
+and rerun. Keep the package experimental if a domain step only repeats a
+generic instruction. Do not enable implicit execution of community code.
+
 On an unfamiliar technique, repeated weak section, or review finding
 attributable to a missing decision rule, proactively search public skills
 and authoritative methods guidance using [external practice](references/external-practice.md).
